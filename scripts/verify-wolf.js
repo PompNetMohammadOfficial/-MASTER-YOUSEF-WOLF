@@ -18,7 +18,7 @@ const checks = [
   ['Premium CSS injection variable exists', worker.includes('WOLF_LOGIN_CSS')],
   ['Core WOLF CSS injection exists', worker.includes('WOLF_CSS')],
   ['Official Persian creator credit exists', css.includes('کدنویسی شده توسط تیم پمپ نت محمد')],
-  ['Mobile layout rules exist', css.includes('@media (max-width: 640px)')],
+  ['Mobile layout rules exist', css.includes('@media (max-width: 640px)')],\n  ['Subscription page uses the WOLF black/gold/red palette', css.includes('html.wolf-sub-page') && css.includes('--wolf-ui-gold') === false && css.includes('rgba(181,44,56,.18)')],
   ['Reduced-motion accessibility exists', css.includes('prefers-reduced-motion: reduce')],
   ['Worker main points to the existing core', wrangler.includes('main = "panel-silence-worker.js"')],
   ['KV binding is configured', wrangler.includes('[[kv_namespaces]]') && wrangler.includes('binding = "KV"')],
