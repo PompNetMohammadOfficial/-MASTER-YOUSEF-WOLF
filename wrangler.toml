@@ -1,4 +1,4 @@
-name = "panel-silence3"
+name = "master-yousef-wolf"
 main = "panel-silence-worker.js"
 compatibility_date = "2024-11-06"
 compatibility_flags = ["nodejs_compat"]
@@ -20,12 +20,13 @@ storage = "sqlite"
 BRAND_FULL = "MASTER YOUSEF WOLF"
 BRAND_NAME = "MASTER YOUSEF"
 GEMINI_MODEL = "gemini-1.5-flash"
-PUBLIC_URL = "panel-silence3.panel-silence.workers.dev"
-SUPPORT_URL = "@Kmnbvczx0090 | @vpnstan2"
-TELEGRAM_CHANNEL = "https://t.me/vpnstan1"
+PUBLIC_URL = "https://master-yousef-wolf.g7781222.workers.dev"
+SUPPORT_URL = "https://t.me/NovaTunneli"
+TELEGRAM_CHANNEL = "https://t.me/NovaTunneli"
 TG_ADMIN_ID = "7300596847"
 
-# Required secrets (set with: npx wrangler secret put SECRET_NAME)
+# Required runtime secrets: configure with Wrangler secret put.
+# Never place real values in this file or commit them:
 # TG_BOT_TOKEN
 # UUID
 # GEMINI_API_KEY
