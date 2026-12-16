@@ -30,3 +30,7 @@ TG_ADMIN_ID = "7300596847"
 # TG_BOT_TOKEN
 # UUID
 # GEMINI_API_KEY
+
+# Persist Worker logs in Cloudflare Observability
+[observability]
+enabled = true
