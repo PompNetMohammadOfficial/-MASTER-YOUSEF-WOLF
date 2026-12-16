@@ -2,8 +2,6 @@
 'use strict';
 
 // Narrow, verified repair for the broken multiline WOLF_JS string.
-// The source contains escaped newlines inside a quoted string, but one physical
-// line break after the footer was missing a JavaScript line-continuation slash.
 // Refuse to edit if the surrounding source no longer matches exactly.
 const fs = require('node:fs');
 const path = require('node:path');
@@ -15,7 +13,9 @@ const start = lines.findIndex((line) => line.startsWith('  const WOLF_JS = "'));
 if (start < 0) throw new Error('Expected WOLF_JS string was not found; refusing to modify source.');
 
 const marker = "ساخته شده با قدرت توسط مستر یوسف";
-const footer = lines.findIndex((line, index) => index > start && line.includes(marker));
+const footer = lines[start].includes(marker)
+  ? start
+  : lines.findIndex((line, index) => index > start && line.includes(marker));
 if (footer < 0) throw new Error('Expected MASTER YOUSEF footer marker was not found; refusing to modify source.');
 
 const next = lines[footer + 1] || '';
