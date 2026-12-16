@@ -26,6 +26,9 @@ const checks = [
   ['Premium WOLF command visual layer exists', css.includes('WOLF / GENIX-INSPIRED COMMAND EXPERIENCE') && css.includes('--wolf-forge-light: #ffe6ad;')],
   ['WOLF forge pulse animation exists', css.includes('@keyframes wolfForgePulse')],
   ['Mobile command layout is present', css.includes('@media (max-width: 760px)')],
+  ['Signature UI V2 dashboard theme exists', css.includes('MASTER YOUSEF WOLF — SIGNATURE UI V2') && css.includes('--wolf-v2-gold-bright: #ffebbd;')],
+  ['Signature UI V2 subscription page theme exists', css.includes('html.wolf-sub-page :is(.card,.panel,.box,.sub-card,#subcard)')],
+  ['Signature UI V2 mobile layout exists', css.includes('@media (max-width: 760px)') && css.includes('max-width: 100% !important;')],
   ['Worker main points to the existing core', wrangler.includes('main = "panel-silence-worker.js"')],
   ['KV binding is configured', wrangler.includes('[[kv_namespaces]]') && wrangler.includes('binding = "KV"')],
   ['LiveCounter binding is configured', wrangler.includes('name = "LiveCounter"') && wrangler.includes('class_name = "LiveCounter"')]
