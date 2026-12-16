@@ -24,7 +24,7 @@ const footer = lines[start].includes(marker)
 if (footer < 0) throw new Error('Expected MASTER YOUSEF footer marker was not found; refusing to modify source.');
 
 const next = lines[footer + 1] || '';
-if (!next.startsWith("        + '<div class=\\\"wolf-foot-sub\\\" style=")) {
+if (!next.includes('wolf-foot-sub') || !next.trimStart().startsWith('+')) {
   throw new Error('Unexpected line after WOLF_JS footer; refusing to modify source.');
 }
 if (lines[footer].endsWith('\\')) {
