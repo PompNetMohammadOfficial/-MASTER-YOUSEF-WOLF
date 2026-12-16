@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 'use strict';
 
-// Static release gate. It does not claim to test login, subscriptions or QR at runtime.
+// Static release gate only. It does not test live login, user creation,
+// subscriptions, QR generation, traffic accounting, or client connectivity.
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -12,13 +13,14 @@ const css = read('branding/wolf-ui.css');
 const wrangler = read('wrangler.toml');
 
 const checks = [
-  ['Worker entry export exists', worker.includes('export{sn as default}')],
+  ['Worker default export exists', worker.includes('export{sn as default}')],
   ['LiveCounter Durable Object class exists', worker.includes('export class LiveCounter')],
   ['HTML branding hook exists', worker.includes('function rewriteHtml(body)')],
-  ['Premium CSS injection variable exists', worker.includes('WOLF_LOGIN_CSS')],
-  ['Core WOLF CSS injection exists', worker.includes('WOLF_CSS')],
+  ['Login CSS injection hook exists', worker.includes('WOLF_LOGIN_CSS')],
+  ['Core WOLF CSS injection hook exists', worker.includes('WOLF_CSS')],
   ['Official Persian creator credit exists', css.includes('کدنویسی شده توسط تیم پمپ نت محمد')],
-  ['Mobile layout rules exist', css.includes('@media (max-width: 640px)')],\n  ['Subscription page uses the WOLF black/gold/red palette', css.includes('html.wolf-sub-page') && css.includes('--wolf-ui-gold') === false && css.includes('rgba(181,44,56,.18)')],
+  ['Mobile layout rules exist', css.includes('@media (max-width: 640px)')],
+  ['Subscription page uses WOLF palette', css.includes('html.wolf-sub-page') && css.includes('--blue: #b52c38;') && css.includes('--cyan: #e7bd63;')],
   ['Reduced-motion accessibility exists', css.includes('prefers-reduced-motion: reduce')],
   ['Worker main points to the existing core', wrangler.includes('main = "panel-silence-worker.js"')],
   ['KV binding is configured', wrangler.includes('[[kv_namespaces]]') && wrangler.includes('binding = "KV"')],
@@ -31,4 +33,4 @@ for (const [label, ok] of checks) {
   if (!ok) failed = true;
 }
 if (failed) process.exit(1);
-process.stdout.write('Static release checks passed. Runtime behavior still requires live endpoint tests.\n');
+process.stdout.write('Static release checks passed. Live runtime tests are still required.\n');
