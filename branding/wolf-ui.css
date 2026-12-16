@@ -209,3 +209,48 @@ html:not(.wolf-sub-page) body :is(.text-muted,.text-secondary,.muted,.help-text)
     max-width: min(86vw, 320px);
   }
 }
+
+/* WOLF subscription page palette — overrides the inherited upstream neon theme */
+html.wolf-sub-page {
+  --bg0: #08080b;
+  --bg1: #111015;
+  --bg2: #19161a;
+  --txt: #f5f0e7;
+  --mut: #aaa39a;
+  --line: rgba(231,189,99,.22);
+  --blue: #b52c38;
+  --cyan: #e7bd63;
+  --purple: #b52c38;
+  --gold: #ffe2a0;
+  --green: #8fc9a0;
+  --red: #c83d48;
+  --pink: #b52c38;
+  --card: rgba(20,18,21,.88);
+  --shadow: 0 18px 60px rgba(0,0,0,.58);
+  background: #08080b !important;
+  color: #f5f0e7 !important;
+}
+html.wolf-sub-page body {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(181,44,56,.18), transparent 44%),
+    radial-gradient(ellipse at 90% 85%, rgba(231,189,99,.10), transparent 38%),
+    linear-gradient(155deg,#08080b 0%,#111015 54%,#08080b 100%) !important;
+  color: #f5f0e7 !important;
+  font-family: Vazirmatn, IRANSans, system-ui, sans-serif !important;
+}
+html.wolf-sub-page :is(.card,.panel,.wrap,.box,.user-card,.subscription-card) {
+  border-color: rgba(231,189,99,.25) !important;
+  box-shadow: 0 16px 42px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.035) !important;
+}
+html.wolf-sub-page :is(h1,h2,h3,.title,.name) {
+  color: #ffe2a0 !important;
+}
+html.wolf-sub-page :is(button,.btn,a.button,[type="submit"]) {
+  border-color: rgba(231,189,99,.36) !important;
+  background-image: linear-gradient(115deg,rgba(181,44,56,.25),rgba(231,189,99,.12)) !important;
+  color: #fff3d4 !important;
+}
+@media (max-width: 640px) {
+  html.wolf-sub-page .wrap { padding: 10px !important; }
+  html.wolf-sub-page :is(.card,.panel,.box) { border-radius: 15px !important; }
+}
