@@ -154,3 +154,58 @@ html:not(.wolf-sub-page) body::before {
   border-bottom: 1px solid rgba(231,189,99,.35);
   box-shadow: 0 5px 24px rgba(0,0,0,.24), 0 1px 14px rgba(181,44,56,.08);
 }
+
+/* WOLF premium interaction layer — presentation only */
+html:not(.wolf-sub-page) body :is(nav a,.sidebar a,.side-menu a,[role="navigation"] a) {
+  color: rgba(245,240,231,.82);
+  border-radius: 10px;
+  transition: color .18s ease, background .18s ease, transform .18s ease;
+}
+html:not(.wolf-sub-page) body :is(nav a,.sidebar a,.side-menu a,[role="navigation"] a):hover,
+html:not(.wolf-sub-page) body :is(nav a,.sidebar a,.side-menu a,[role="navigation"] a)[aria-current="page"],
+html:not(.wolf-sub-page) body :is(nav a,.sidebar a,.side-menu a,[role="navigation"] a).active {
+  color: #ffe2a0 !important;
+  background: linear-gradient(100deg, rgba(181,44,56,.16), rgba(231,189,99,.10)) !important;
+  box-shadow: inset 2px 0 0 #e7bd63, 0 5px 18px rgba(0,0,0,.16);
+}
+html:not(.wolf-sub-page) body :is(.card,.stat-card,.dashboard-card,.panel-card,.metric-card,.user-card,.widget):hover {
+  border-color: rgba(231,189,99,.42) !important;
+  transform: translateY(-2px);
+  transition: border-color .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+html:not(.wolf-sub-page) body :is(button,.btn,[type="button"],[type="submit"]) {
+  min-height: 40px;
+  background-image: linear-gradient(115deg, rgba(181,44,56,.16), rgba(231,189,99,.10));
+}
+html:not(.wolf-sub-page) body :is(button,.btn,[type="button"],[type="submit"]):focus-visible,
+html:not(.wolf-sub-page) body a:focus-visible,
+html:not(.wolf-sub-page) body input:focus-visible,
+html:not(.wolf-sub-page) body select:focus-visible,
+html:not(.wolf-sub-page) body textarea:focus-visible {
+  outline: 2px solid #ffe2a0 !important;
+  outline-offset: 3px;
+}
+html:not(.wolf-sub-page) body :is(.table-responsive,.table-container) {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 14px;
+}
+html:not(.wolf-sub-page) body tbody tr:hover {
+  background: rgba(231,189,99,.055);
+}
+html:not(.wolf-sub-page) body :is(.text-muted,.text-secondary,.muted,.help-text) {
+  color: #aaa39a !important;
+}
+@media (max-width: 640px) {
+  html:not(.wolf-sub-page) body::before {
+    padding: 9px 10px;
+    font-size: 11px;
+  }
+  html:not(.wolf-sub-page) body :is(button,.btn,[type="button"],[type="submit"]) {
+    min-height: 44px;
+  }
+  html:not(.wolf-sub-page) body :is(.sidebar,.side-menu) {
+    max-width: min(86vw, 320px);
+  }
+}
