@@ -23,6 +23,9 @@ const checks = [
   ['Mobile layout rules exist', css.includes('@media (max-width: 640px)')],
   ['Subscription page uses WOLF palette', css.includes('html.wolf-sub-page') && css.includes('--blue: #b52c38;') && css.includes('--cyan: #e7bd63;')],
   ['Reduced-motion accessibility exists', css.includes('prefers-reduced-motion: reduce')],
+  ['Premium WOLF command visual layer exists', css.includes('WOLF / GENIX-INSPIRED COMMAND EXPERIENCE') && css.includes('--wolf-forge-light: #ffe6ad;')],
+  ['WOLF forge pulse animation exists', css.includes('@keyframes wolfForgePulse')],
+  ['Mobile command layout is present', css.includes('@media (max-width: 760px)')],
   ['Worker main points to the existing core', wrangler.includes('main = "panel-silence-worker.js"')],
   ['KV binding is configured', wrangler.includes('[[kv_namespaces]]') && wrangler.includes('binding = "KV"')],
   ['LiveCounter binding is configured', wrangler.includes('name = "LiveCounter"') && wrangler.includes('class_name = "LiveCounter"')]
