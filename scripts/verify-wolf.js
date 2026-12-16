@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 
-// Static release gate. This does not claim to test login, subscriptions or QR at runtime.
+// Static release gate. It does not claim to test login, subscriptions or QR at runtime.
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -20,15 +20,15 @@ const checks = [
   ['Official Persian creator credit exists', css.includes('کدنویسی شده توسط تیم پمپ نت محمد')],
   ['Mobile layout rules exist', css.includes('@media (max-width: 640px)')],
   ['Reduced-motion accessibility exists', css.includes('prefers-reduced-motion: reduce')],
-  ['Worker main points to the existing core', /^main = "panel-silence-worker\\.js"$/m.test(wrangler)],
-  ['KV binding is configured', /\\[\\[kv_namespaces\\]\\][\\s\\S]*?binding = "KV"/.test(wrangler)],
-  ['LiveCounter binding is configured', /name = "LiveCounter"[\\s\\S]*?class_name = "LiveCounter"/.test(wrangler)]
+  ['Worker main points to the existing core', wrangler.includes('main = "panel-silence-worker.js"')],
+  ['KV binding is configured', wrangler.includes('[[kv_namespaces]]') && wrangler.includes('binding = "KV"')],
+  ['LiveCounter binding is configured', wrangler.includes('name = "LiveCounter"') && wrangler.includes('class_name = "LiveCounter"')]
 ];
 
 let failed = false;
 for (const [label, ok] of checks) {
-  process.stdout.write((ok ? 'PASS  ' : 'FAIL  ') + label + '\\n');
+  process.stdout.write((ok ? 'PASS  ' : 'FAIL  ') + label + '\n');
   if (!ok) failed = true;
 }
 if (failed) process.exit(1);
-process.stdout.write('Static release checks passed. Runtime behavior still requires live endpoint tests.\\n');
+process.stdout.write('Static release checks passed. Runtime behavior still requires live endpoint tests.\n');
