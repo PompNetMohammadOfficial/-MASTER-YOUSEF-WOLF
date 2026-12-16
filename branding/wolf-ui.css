@@ -479,3 +479,179 @@ html:not(.wolf-sub-page) body :is(.stat-card,.dashboard-card,.metric-card):nth-c
     animation: none !important;
   }
 }
+
+/* ==========================================================
+   MASTER YOUSEF WOLF — SIGNATURE UI V2
+   Login / command dashboard / user tables / subscription pages.
+   Styling only: existing forms, endpoints and application actions stay intact.
+   ========================================================== */
+:root {
+  --wolf-v2-bg: #08080b;
+  --wolf-v2-surface: rgba(20,19,23,.88);
+  --wolf-v2-surface-raised: rgba(31,28,30,.94);
+  --wolf-v2-gold: #dfb86e;
+  --wolf-v2-gold-bright: #ffebbd;
+  --wolf-v2-red: #a92135;
+  --wolf-v2-ink: #f5f0e7;
+  --wolf-v2-muted: #aaa39a;
+  --wolf-v2-stroke: rgba(223,184,110,.20);
+}
+html:not(.wolf-sub-page) body {
+  color: var(--wolf-v2-ink) !important;
+  background-color: var(--wolf-v2-bg) !important;
+  background-image:
+    radial-gradient(ellipse at 50% -20%,rgba(169,33,53,.22),transparent 46%),
+    radial-gradient(ellipse at 100% 35%,rgba(223,184,110,.075),transparent 28%),
+    linear-gradient(145deg,#07070a 0%,#111014 48%,#08080b 100%) !important;
+}
+html:not(.wolf-sub-page) body :is(.container,.container-fluid,.main-container,.dashboard-container,.content-wrapper,.page-content) {
+  max-width: 1440px;
+  margin-inline: auto;
+  padding-inline: clamp(12px,2.4vw,30px);
+}
+html:not(.wolf-sub-page) body :is(header,.header,.topbar,.navbar,.app-header,.main-header) {
+  min-height: 58px;
+  border-bottom: 1px solid var(--wolf-v2-stroke) !important;
+  background: linear-gradient(100deg,rgba(8,8,11,.98),rgba(31,24,24,.96),rgba(8,8,11,.98)) !important;
+}
+html:not(.wolf-sub-page) body :is(.sidebar,.side-menu,.sidenav,.navigation) {
+  border-inline-end: 1px solid var(--wolf-v2-stroke) !important;
+  background: linear-gradient(180deg,rgba(18,17,20,.98),rgba(8,8,11,.99)) !important;
+}
+html:not(.wolf-sub-page) body :is(.card,.stat-card,.dashboard-card,.panel-card,.metric-card,.user-card,.widget,.modal-content,.login-card,.auth-card,.box,.panel) {
+  border: 1px solid var(--wolf-v2-stroke) !important;
+  border-radius: 18px !important;
+  background: linear-gradient(145deg,rgba(34,30,31,.90),rgba(12,12,16,.96)) !important;
+  box-shadow: 0 18px 48px rgba(0,0,0,.34),inset 0 1px 0 rgba(255,255,255,.045) !important;
+}
+html:not(.wolf-sub-page) body :is(h1,h2,h3,h4,.title,.page-title,.card-title) {
+  color: var(--wolf-v2-gold-bright) !important;
+}
+html:not(.wolf-sub-page) body :is(.stat-card,.metric-card,.dashboard-card) {
+  min-height: 112px;
+  padding: clamp(14px,2vw,22px) !important;
+}
+html:not(.wolf-sub-page) body :is(.stat-card,.metric-card,.dashboard-card) :is(.value,.number,.count,.stat-value,.metric-value) {
+  color: var(--wolf-v2-gold-bright) !important;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 20px rgba(223,184,110,.16);
+}
+html:not(.wolf-sub-page) body :is(button,.btn,[type="button"],[type="submit"],a.btn) {
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid rgba(255,226,170,.30) !important;
+  border-radius: 12px !important;
+  color: #fff1d2 !important;
+  background: linear-gradient(115deg,#751b2a,#a92135 52%,#641724) !important;
+  box-shadow: 0 8px 22px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.10) !important;
+  font-weight: 800;
+}
+html:not(.wolf-sub-page) body :is(button,.btn,[type="button"],[type="submit"],a.btn):active {
+  transform: translateY(1px);
+}
+html:not(.wolf-sub-page) body :is(.btn-success,.success,[data-variant="success"]) {
+  color: #e8ffe9 !important;
+  border-color: rgba(126,199,143,.34) !important;
+  background: linear-gradient(115deg,#174b35,#20734c) !important;
+}
+html:not(.wolf-sub-page) body :is(.btn-danger,.danger,[data-variant="danger"]) {
+  color: #ffe9e9 !important;
+  border-color: rgba(240,110,120,.34) !important;
+  background: linear-gradient(115deg,#651824,#a92135) !important;
+}
+html:not(.wolf-sub-page) body :is(input,select,textarea) {
+  min-height: 44px;
+  padding: 10px 12px;
+  color: var(--wolf-v2-ink) !important;
+  background: rgba(5,5,8,.84) !important;
+  border: 1px solid rgba(223,184,110,.24) !important;
+  border-radius: 11px !important;
+}
+html:not(.wolf-sub-page) body :is(input,select,textarea)::placeholder {
+  color: #817a73 !important;
+}
+html:not(.wolf-sub-page) body :is(input,select,textarea):focus {
+  border-color: var(--wolf-v2-gold) !important;
+  box-shadow: 0 0 0 3px rgba(223,184,110,.12) !important;
+}
+html:not(.wolf-sub-page) body table {
+  width: 100%;
+  border: 1px solid var(--wolf-v2-stroke) !important;
+  border-radius: 15px !important;
+  border-spacing: 0;
+  overflow: hidden;
+  background: rgba(12,11,14,.62);
+}
+html:not(.wolf-sub-page) body :is(th,thead td) {
+  color: var(--wolf-v2-gold-bright) !important;
+  background: linear-gradient(100deg,rgba(169,33,53,.18),rgba(223,184,110,.09)) !important;
+  border-bottom: 1px solid var(--wolf-v2-stroke) !important;
+}
+html:not(.wolf-sub-page) body :is(td,th) {
+  padding: 11px 12px;
+  border-color: rgba(223,184,110,.10) !important;
+}
+html:not(.wolf-sub-page) body tbody tr:nth-child(even) {
+  background: rgba(255,255,255,.018);
+}
+html:not(.wolf-sub-page) body tbody tr:hover {
+  background: rgba(223,184,110,.055);
+}
+html:not(.wolf-sub-page) body :is(.badge,.tag,.status,.chip,.label) {
+  border-radius: 999px;
+  border: 1px solid var(--wolf-v2-stroke);
+  background: rgba(223,184,110,.08);
+  color: var(--wolf-v2-gold-bright);
+}
+html:not(.wolf-sub-page) body form:has(input[type="password"]) {
+  width: min(460px,calc(100vw - 28px));
+  margin: clamp(24px,8vh,84px) auto !important;
+  padding: clamp(20px,4vw,34px) !important;
+  border: 1px solid rgba(255,226,170,.34) !important;
+  border-radius: 24px !important;
+  background: radial-gradient(ellipse at 50% 0,rgba(223,184,110,.13),transparent 48%),linear-gradient(145deg,rgba(34,29,30,.97),rgba(8,8,11,.99)) !important;
+  box-shadow: 0 28px 88px rgba(0,0,0,.62),0 0 44px rgba(169,33,53,.11) !important;
+}
+html.wolf-sub-page body {
+  color: var(--wolf-v2-ink) !important;
+  background-color: var(--wolf-v2-bg) !important;
+}
+html.wolf-sub-page :is(.card,.panel,.box,.sub-card,#subcard) {
+  border: 1px solid var(--wolf-v2-stroke) !important;
+  border-radius: 20px !important;
+  background: linear-gradient(145deg,rgba(32,28,30,.92),rgba(10,10,14,.97)) !important;
+  box-shadow: 0 20px 60px rgba(0,0,0,.48) !important;
+}
+html.wolf-sub-page :is(h1,h2,h3,.title) {
+  color: var(--wolf-v2-gold-bright) !important;
+}
+@media (max-width: 760px) {
+  html:not(.wolf-sub-page) body :is(.container,.container-fluid,.main-container,.dashboard-container,.content-wrapper,.page-content) {
+    padding-inline: 10px;
+  }
+  html:not(.wolf-sub-page) body :is(.card,.stat-card,.dashboard-card,.panel-card,.metric-card,.user-card,.widget) {
+    border-radius: 15px !important;
+  }
+  html:not(.wolf-sub-page) body :is(button,.btn,[type="button"],[type="submit"],a.btn) {
+    min-height: 46px;
+  }
+  html:not(.wolf-sub-page) body table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  html.wolf-sub-page :is(.wrap,.container,.container-fluid) {
+    width: auto !important;
+    max-width: 100% !important;
+    padding-inline: 10px !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not(.wolf-sub-page) body *,
+  html.wolf-sub-page body * {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
