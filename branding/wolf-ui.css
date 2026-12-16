@@ -134,3 +134,23 @@ html:not(.wolf-sub-page) body :is(.badge,.tag,.status,.chip) {
     animation-duration: .01ms !important;
   }
 }
+
+/* Official creator credit bar */
+html:not(.wolf-sub-page) body::before {
+  content: "کدنویسی شده توسط تیم پمپ نت محمد  •  MASTER YOUSEF WOLF";
+  display: block;
+  position: relative;
+  z-index: 20;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 14px;
+  text-align: center;
+  direction: rtl;
+  color: #f3d28e;
+  font-size: 12px;
+  font-weight: 850;
+  letter-spacing: .15px;
+  background: linear-gradient(90deg, rgba(7,7,11,.96), rgba(38,23,20,.96), rgba(7,7,11,.96));
+  border-bottom: 1px solid rgba(231,189,99,.35);
+  box-shadow: 0 5px 24px rgba(0,0,0,.24), 0 1px 14px rgba(181,44,56,.08);
+}
