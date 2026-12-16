@@ -1,0 +1,43 @@
+#!/usr/bin/env node
+'use strict';
+
+// Static release gate only. It does not test live login, user creation,
+// subscriptions, QR generation, traffic accounting, or client connectivity.
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.resolve(__dirname, '..');
+const read = (name) => fs.readFileSync(path.join(root, name), 'utf8');
+const worker = read('panel-silence-worker.js');
+const css = read('branding/wolf-ui.css');
+const wrangler = read('wrangler.toml');
+
+const checks = [
+  ['Worker default export exists', worker.includes('export{sn as default}')],
+  ['LiveCounter Durable Object class exists', worker.includes('export class LiveCounter')],
+  ['HTML branding hook exists', worker.includes('function rewriteHtml(body)')],
+  ['Login CSS injection hook exists', worker.includes('WOLF_LOGIN_CSS')],
+  ['Core WOLF CSS injection hook exists', worker.includes('WOLF_CSS')],
+  ['Official Persian creator credit exists', css.includes('کدنویسی شده توسط تیم پمپ نت محمد')],
+  ['Legacy support link redirects to official WOLF channel', worker.includes("body = body.split('https://t.me/SUKOT1344').join('https://t.me/NovaTunneli');")],
+  ['Mobile layout rules exist', css.includes('@media (max-width: 640px)')],
+  ['Subscription page uses WOLF palette', css.includes('html.wolf-sub-page') && css.includes('--blue: #b52c38;') && css.includes('--cyan: #e7bd63;')],
+  ['Reduced-motion accessibility exists', css.includes('prefers-reduced-motion: reduce')],
+  ['Premium WOLF command visual layer exists', css.includes('WOLF / GENIX-INSPIRED COMMAND EXPERIENCE') && css.includes('--wolf-forge-light: #ffe6ad;')],
+  ['WOLF forge pulse animation exists', css.includes('@keyframes wolfForgePulse')],
+  ['Mobile command layout is present', css.includes('@media (max-width: 760px)')],
+  ['Signature UI V2 dashboard theme exists', css.includes('MASTER YOUSEF WOLF — SIGNATURE UI V2') && css.includes('--wolf-v2-gold-bright: #ffebbd;')],
+  ['Signature UI V2 subscription page theme exists', css.includes('html.wolf-sub-page :is(.card,.panel,.box,.sub-card,#subcard)')],
+  ['Signature UI V2 mobile layout exists', css.includes('@media (max-width: 760px)') && css.includes('max-width: 100% !important;')],
+  ['Worker main points to the existing core', wrangler.includes('main = "panel-silence-worker.js"')],
+  ['KV binding is configured', wrangler.includes('[[kv_namespaces]]') && wrangler.includes('binding = "KV"')],
+  ['LiveCounter binding is configured', wrangler.includes('name = "LiveCounter"') && wrangler.includes('class_name = "LiveCounter"')]
+];
+
+let failed = false;
+for (const [label, ok] of checks) {
+  process.stdout.write((ok ? 'PASS  ' : 'FAIL  ') + label + '\n');
+  if (!ok) failed = true;
+}
+if (failed) process.exit(1);
+process.stdout.write('Static release checks passed. Live runtime tests are still required.\n');
