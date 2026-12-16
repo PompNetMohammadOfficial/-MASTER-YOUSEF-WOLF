@@ -1,12 +1,17 @@
 name: Deploy MASTER YOUSEF WOLF Worker
 
 on:
-  # Production deploys happen automatically only after changes reach main.
-  push:
-    branches:
-      - main
-  # Keep a manual deploy option for recovery and controlled releases.
+  # Production is deployed only when the owner manually confirms it.
   workflow_dispatch:
+    inputs:
+      confirm_production:
+        description: "Confirm deployment to the production Cloudflare Worker"
+        required: true
+        type: choice
+        options:
+          - "no"
+          - "yes"
+        default: "no"
 
 permissions:
   contents: read
@@ -17,6 +22,7 @@ concurrency:
 
 jobs:
   deploy:
+    if: ${{ inputs.confirm_production == 'yes' }}
     runs-on: ubuntu-latest
     environment: production
     timeout-minutes: 20
