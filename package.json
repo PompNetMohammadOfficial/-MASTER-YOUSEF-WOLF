@@ -4,10 +4,10 @@
   "version": "1.0.0",
   "description": "MASTER YOUSEF WOLF Cloudflare Worker panel",
   "scripts": {
-    "dev": "wrangler dev",
-    "deploy": "wrangler deploy",
+    "dev": "node scripts/repair-worker.js && wrangler dev",
+    "deploy": "node scripts/repair-worker.js && wrangler deploy",
     "tail": "wrangler tail",
-    "check": "wrangler deploy --dry-run"
+    "check": "node scripts/repair-worker.js && wrangler deploy --dry-run"
   },
   "devDependencies": {
     "wrangler": "^4.0.0"

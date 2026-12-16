@@ -1,64 +1,65 @@
-# 🐺 MASTER YOUSEF WOLF PANEL
+# 🐺 MASTER YOUSEF WOLF
 
-**MASTER YOUSEF WOLF** is a Cloudflare Worker-based panel project. The existing Worker is retained while exposed credentials and visible creator credits are being cleaned up safely.
+**MASTER YOUSEF WOLF** is a Cloudflare Workers panel project.
 
-**Creator credit:** Created by Pomp Net Mohammad
+**ساخته و طراحی شده توسط تیم Pomp Net Mohammad**
 
----
+> نام محصول و برند رابط کاربری فقط **MASTER YOUSEF WOLF** است. نام Pomp Net Mohammad فقط به‌عنوان اعتبار تیم سازنده نمایش داده می‌شود.
 
-## فارسی
+## وضعیت واقعی پروژه
 
-این مخزن پروژه پنل **MASTER YOUSEF WOLF** بر پایه Cloudflare Workers است. فایل Worker اصلی در این مرحله حفظ شده تا منطق فعلی پنل، کاربران و اشتراک‌ها با بازنویسی عجولانه از بین نرود.
+| بخش | وضعیت |
+|---|---|
+| فایل Worker اصلی | `panel-silence-worker.js`؛ حفظ شده و مبهم‌سازی شده است |
+| قالب متغیرها | `.env.example` و `.dev.vars.example` موجودند |
+| پیکربندی Cloudflare | `wrangler.toml` موجود است |
+| بازطراحی کامل رابط پنل | انجام نشده و تأیید نشده است |
+| ورود مدیر در محیط زنده | تست نشده |
+| ساخت و مدیریت کاربران/کانفیگ | تست نشده |
+| لینک اشتراک | تست واقعی نشده |
+| تولید و محتوای QR | تست واقعی نشده |
+| محاسبه حجم و انقضا | تست واقعی نشده |
+| انتشار نسخه جدید | انجام نشده است |
 
-**امضای سازنده:** Created by Pomp Net Mohammad
+وجود فایل یا تابع در کد، به معنی کارکرد تأییدشده آن نیست. هیچ آمار، نتیجه تست یا انتشار موفقی ادعا نمی‌شود.
 
-### وضعیت واقعی پروژه
+## راه‌اندازی توسعه
 
-- فایل اجرایی فعلی: panel-silence-worker.js
-- پیکربندی Cloudflare: wrangler.toml
-- فضای KV و Durable Object در پیکربندی تعریف شده‌اند.
-- فایل‌های نمونه متغیرهای محیطی اضافه شده‌اند.
-- مقادیر حساس از wrangler.toml حذف شده و باید به‌صورت Secret تنظیم شوند.
-- وجود قابلیت در کد به‌تنهایی به معنی تست موفق آن نیست؛ ورود مدیر، ساخت/ویرایش کانفیگ، ساب‌لینک، QR و مصرف حجم هنوز نیازمند تست عملی هستند.
-
-### راه‌اندازی
-
-راهنمای نصب و تنظیم Secretها در docs/INSTALL.md قرار دارد.
+نیازمند Node.js 20 یا جدیدتر و دسترسی مجاز Cloudflare است.
 
 ```bash
 npm install
-npx wrangler secret put TG_BOT_TOKEN
-npx wrangler secret put UUID
-npx wrangler secret put GEMINI_API_KEY
+cp .dev.vars.example .dev.vars
 npm run dev
 ```
 
-برای بررسی ساخت Worker:
+مقادیر واقعی را فقط در فایل محلی `.dev.vars` یا در Cloudflare Worker Secrets قرار دهید؛ هرگز آن‌ها را در Git commit نکنید.
+
+## بررسی ساخت
 
 ```bash
 npm run check
 ```
 
-برای انتشار پس از تکمیل تنظیمات و تست:
+این فرمان فقط بررسی ساخت Wrangler را انجام می‌دهد و جایگزین تست عملکردی پنل نیست.
+
+## انتشار
+
+انتشار فقط پس از بررسی تنظیمات حساب Cloudflare، اتصال KV و Durable Object، چرخاندن اعتبارنامه‌های افشاشده و انجام تست‌های عملی مجاز است:
 
 ```bash
 npm run deploy
 ```
 
-> **هشدار امنیتی:** توکن‌هایی که قبلاً در تاریخچه Git قرار گرفته‌اند باید در سرویس اصلی باطل و تعویض شوند. حذف فایل یا مقدار از نسخه فعلی مخزن، نسخه‌های قدیمی Git را پاک نمی‌کند. توکن جدید را در Commit یا پیام عمومی قرار ندهید.
+**وضعیت فعلی: نسخه جدید منتشر نشده است.**
+
+## هشدار امنیتی فوری
+
+در شاخه قدیمی `wolf-redesign` اطلاعات ورود پنل به‌صورت متن آشکار در README ثبت شده بود. آن رمز را افشاشده فرض کنید و فوراً در پنل زنده تغییر دهید. اگر توکن Cloudflare موجود در مستندات/اسکریپت قدیمی واقعی بوده، آن را باطل و جایگزین کنید. حذف از فایل فعلی، تاریخچه Git را پاک نمی‌کند.
+
+جزئیات و چک‌لیست در [SECURITY.md](SECURITY.md) آمده است.
 
 ---
 
-## English
-
-This repository contains the **MASTER YOUSEF WOLF** Cloudflare Worker panel.
-
-- Main runtime: panel-silence-worker.js
-- Cloudflare configuration: wrangler.toml
-- Runtime credentials must be configured as Wrangler secrets.
-- The current Worker has been preserved to avoid breaking existing behavior.
-- Subscription, QR generation, configuration management, authentication, and traffic accounting must be verified with live functional tests before being described as production-ready.
-
-See docs/INSTALL.md for installation and secrets setup.
-
-**Creator credit:** Created by Pomp Net Mohammad
+**MASTER YOUSEF WOLF** 🐺  
+*ساخته و طراحی شده توسط تیم Pomp Net Mohammad*
