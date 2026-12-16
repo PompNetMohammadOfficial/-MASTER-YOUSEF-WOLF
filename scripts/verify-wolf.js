@@ -19,6 +19,7 @@ const checks = [
   ['Login CSS injection hook exists', worker.includes('WOLF_LOGIN_CSS')],
   ['Core WOLF CSS injection hook exists', worker.includes('WOLF_CSS')],
   ['Official Persian creator credit exists', css.includes('کدنویسی شده توسط تیم پمپ نت محمد')],
+  ['Legacy support link redirects to official WOLF channel', worker.includes("body = body.split('https://t.me/SUKOT1344').join('https://t.me/NovaTunneli');")],
   ['Mobile layout rules exist', css.includes('@media (max-width: 640px)')],
   ['Subscription page uses WOLF palette', css.includes('html.wolf-sub-page') && css.includes('--blue: #b52c38;') && css.includes('--cyan: #e7bd63;')],
   ['Reduced-motion accessibility exists', css.includes('prefers-reduced-motion: reduce')],
