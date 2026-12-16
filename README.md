@@ -2,128 +2,152 @@
 
 <div align="center">
 
+<img src="assets/master-yousef-wolf-banner.svg" alt="MASTER YOUSEF WOLF — Signature Edition" width="100%"/>
+
 # 🐺 MASTER YOUSEF WOLF
 ### ULTIMATE PANEL • SIGNATURE EDITION
 
-**A bold wolf identity. A focused control experience. Built for the edge.**
+**A fierce identity. A focused control experience. Built for the edge.**
 
 [![Cloudflare Workers](https://img.shields.io/badge/Runtime-Cloudflare%20Workers-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)](https://workers.cloudflare.com/)
 [![Wrangler](https://img.shields.io/badge/Deploy-Wrangler-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)](https://developers.cloudflare.com/workers/wrangler/)
-[![Platform](https://img.shields.io/badge/Platform-Edge%20Cloud-black?style=for-the-badge)](https://www.cloudflare.com/)
+[![Design](https://img.shields.io/badge/Design-WOLF%20SIGNATURE-9b1c2a?style=for-the-badge)](#-visual-identity)
 
 **کدنویسی شده توسط تیم پمپ نت محمد**
 
-*نام و هویت محصول: MASTER YOUSEF WOLF*
+*نام و هویت اختصاصی محصول: MASTER YOUSEF WOLF*
 
 </div>
 
 ---
 
-## ⚔️ THE WOLF IDENTITY
+## 🐺 درباره پروژه | ABOUT THE PANEL
 
-**MASTER YOUSEF WOLF** is a Cloudflare Workers-based panel project with a distinctive dark visual direction and a dedicated wolf identity.
+**MASTER YOUSEF WOLF** یک پروژه پنل مدیریتی مبتنی بر Cloudflare Workers است که با هویت بصری مستقل، ظاهر اختصاصی و تمرکز بر تجربه کاربری موبایل ارائه می‌شود.
 
-- 🐺 **Signature branding** — a consistent MASTER YOUSEF WOLF identity.
-- 🖤 **Dark interface direction** — focused on contrast, clarity, and mobile layouts.
-- 👑 **Dedicated styling layer** — custom interface styles are maintained separately in `branding/wolf-ui.css`.
-- ☁️ **Edge deployment workflow** — manual production deployment through GitHub Actions and Wrangler.
-- 🔐 **Security-first configuration** — credentials belong in GitHub/Cloudflare secrets, never in source files.
+هدف این نسخه، ساخت تجربه‌ای متمایز و حرفه‌ای است: رابطی تاریک و سینمایی، جزئیات فلزی، نشان گرگ تاج‌دار و ترکیب رنگ مشکی، طلایی و قرمز. لایه طراحی اختصاصی از منطق اصلی Worker جدا نگه داشته شده تا تغییرات ظاهری تا حد امکان بدون دست‌کاری بی‌مورد هسته برنامه انجام شوند.
 
-## ✦ VISUAL SIGNATURE
+> **شعار پروژه:** قدرت در هویت، دقت در کنترل، شفافیت در عملکرد.
 
-The visual layer uses a premium dark foundation with metallic-gold highlights and restrained crimson accents. The styling is designed to give the panel a strong identity without changing the underlying Worker logic.
+## 👑 هویت بصری | VISUAL IDENTITY
 
-| Design element | Direction |
+<div align="center">
+<img src="assets/master-yousef-wolf-logo.svg" alt="MASTER YOUSEF WOLF emblem" width="260"/>
+</div>
+
+- **نشان اصلی:** گرگ تاج‌دار؛ نماد تمرکز، اقتدار و هویت مستقل پروژه.
+- **رنگ پایه:** مشکی عمیق و خاکستری زغالی.
+- **رنگ امضا:** طلایی متالیک برای جزئیات ممتاز.
+- **رنگ انرژی:** قرمز زرشکی برای تأکیدها و عناصر کلیدی.
+- **تجربه نمایش:** طراحی واکنش‌گرا با اولویت نمایشگرهای موبایل.
+- **امضای سازنده:** کدنویسی شده توسط تیم پمپ نت محمد.
+
+## ✦ ویژگی‌های طراحی و ساختار
+
+| بخش | توضیحات |
 |---|---|
-| Core identity | MASTER YOUSEF WOLF |
-| Visual tone | Dark / premium / cinematic |
-| Accent language | Gold + crimson |
-| Layout priority | Responsive, mobile-first |
-| Styling source | `branding/wolf-ui.css` |
+| هویت اختصاصی | نام، نشان و زبان بصری MASTER YOUSEF WOLF |
+| رابط کاربری | پوسته تاریک با تأکیدهای طلایی و قرمز |
+| لایه استایل | فایل مستقل `branding/wolf-ui.css` |
+| اجرای لبه‌ای | ساختار مبتنی بر Cloudflare Workers |
+| انتشار | گردش‌کار دستی GitHub Actions و Wrangler |
+| امنیت | نگهداری اطلاعات محرمانه در Secrets، نه داخل کد |
 
-## 🧭 PROJECT MAP
+## 🧭 نقشه فایل‌های پروژه
 
-| Path | Purpose |
+| مسیر | کاربرد |
 |---|---|
-| `panel-silence-worker.js` | Main Worker application |
-| `branding/wolf-ui.css` | MASTER YOUSEF WOLF visual styling |
-| `scripts/repair-worker.js` | Worker response styling/branding integration |
-| `scripts/verify-wolf.js` | Static branding verification |
-| `.github/workflows/deploy-worker.yml` | Manual Cloudflare deployment workflow |
-| `wrangler.toml` | Wrangler / Worker configuration |
+| `panel-silence-worker.js` | برنامه اصلی Worker |
+| `branding/wolf-ui.css` | استایل اختصاصی MASTER YOUSEF WOLF |
+| `assets/master-yousef-wolf-logo.svg` | نشان برداری اصلی پروژه |
+| `assets/master-yousef-wolf-banner.svg` | بنر README |
+| `scripts/repair-worker.js` | اتصال لایه استایل/برندینگ به پاسخ Worker |
+| `scripts/verify-wolf.js` | بررسی ایستای برندینگ |
+| `.github/workflows/deploy-worker.yml` | گردش‌کار انتشار دستی |
+| `wrangler.toml` | تنظیمات Wrangler و Worker |
 
-## 🚦 VERIFIED PROJECT STATUS
+## 🚦 وضعیت شفاف پروژه | VERIFIED STATUS
 
-This table separates repository changes from live production behavior. A file existing in the repository does not prove that a feature works on the deployed service.
+این جدول بین وجود فایل‌ها، بررسی خودکار و عملکرد واقعی سرویس تفاوت قائل می‌شود.
 
-| Area | Current evidence |
+| مورد | وضعیت شواهد |
 |---|---|
-| WOLF signature styling | Present in `branding/wolf-ui.css` on `main` |
-| Branding verification script | Present on `main` |
-| GitHub Actions validation | Latest previously checked main validation run succeeded |
-| Production deployment | **Not yet confirmed** |
-| Live administrator login | Not tested |
-| User and configuration management | Not tested on live service |
-| Subscription links and QR | Not tested on live service |
-| Traffic / expiry accounting | Not tested on live service |
-| V2Ray client connection | Not tested |
+| فایل‌های لوگو و بنر | در شاخه `main` ثبت شده‌اند |
+| استایل WOLF | در `branding/wolf-ui.css` موجود است |
+| اسکریپت بررسی برندینگ | در مخزن موجود است |
+| بررسی خودکار قبلی شاخه main | اجرای بررسی‌شده قبلی موفق بوده است |
+| انتشار Production روی Cloudflare | هنوز تأیید نشده |
+| ورود مدیر در سرویس زنده | هنوز تست نشده |
+| مدیریت کاربران و تنظیمات | هنوز در سرویس زنده تست نشده |
+| لینک اشتراک و QR | هنوز در سرویس زنده تست نشده |
+| محاسبه ترافیک و انقضا | هنوز در سرویس زنده تست نشده |
+| اتصال کلاینت V2Ray | هنوز تست نشده |
 
-> **Transparency rule:** only a successful live test can move a runtime feature from “not tested” to “verified”.
+**اصل شفافیت:** ظاهر اختصاصی به‌تنهایی تضمین‌کننده عملکرد عملیاتی نیست. هر قابلیت فقط پس از تست واقعی روی سرویس منتشرشده، تأییدشده محسوب می‌شود.
 
-## 🧪 LOCAL CHECKS
+## 🧪 بررسی محلی
 
-Requirements: a supported Node.js version and npm.
+پیش‌نیاز: نسخه پشتیبانی‌شده Node.js و npm.
 
 ```bash
 npm install
 npm run check
 ```
 
-For local development:
+برای اجرای محلی:
 
 ```bash
 cp .dev.vars.example .dev.vars
 npm run dev
 ```
 
-Keep real values in local `.dev.vars` or the appropriate Cloudflare secret store. Never commit credentials.
+مقادیر واقعی و محرمانه را فقط در فایل محلیِ خارج از Git یا Secret Manager مناسب قرار دهید؛ هرگز آن‌ها را Commit نکنید.
 
-## ☁️ CLOUDFLARE DEPLOYMENT
+## ☁️ انتشار روی Cloudflare
 
-Production deployment is intentionally manual.
+انتشار Production عمداً دستی است:
 
-1. Open the repository's **Settings → Environments**.
-2. Create or open the environment named exactly `production`.
-3. Add these as **Environment secrets inside production**:
+1. در GitHub وارد **Settings → Environments** شوید.
+2. محیطی با نام دقیق `production` بسازید یا همان محیط را باز کنید.
+3. این دو مورد را به‌عنوان **Environment secrets داخل production** اضافه کنید:
    - `CLOUDFLARE_API_TOKEN`
    - `CLOUDFLARE_ACCOUNT_ID`
-4. Open **Actions → Deploy Worker**.
-5. Select `yes` for the production confirmation and run the workflow.
-6. Confirm the workflow finishes successfully, then test the deployed Worker URL.
+4. از بخش Actions گردش‌کار **Deploy Worker** را باز کنید.
+5. مقدار تأیید انتشار را روی `yes` بگذارید و اجرا کنید.
+6. موفقیت اجرای Workflow و پاسخ آدرس زنده Worker را جداگانه بررسی کنید.
 
-**Important:** creating GitHub Environments named after the secret keys is not the same as adding secrets to the `production` environment.
+**توجه:** ساختن دو Environment با نام این کلیدها، با ساختن Secretهایی با همین نام داخل محیط `production` یکسان نیست.
 
-- [Open GitHub Actions](../../actions/workflows/deploy-worker.yml)
-- [Open production environment settings](../../settings/environments)
-- [Cloudflare Workers dashboard](https://dash.cloudflare.com/?to=/:account/workers-and-pages)
+- [مشاهده GitHub Actions](../../actions/workflows/deploy-worker.yml)
+- [تنظیمات Environmentها](../../settings/environments)
+- [داشبورد Cloudflare Workers](https://dash.cloudflare.com/?to=/:account/workers-and-pages)
 
-The Worker deployment is not considered complete until the workflow succeeds and the live endpoint is checked.
+انتشار تا زمانی که Workflow موفق نشود و آدرس زنده بررسی نشود، کامل اعلام نمی‌شود.
 
-## 🔐 SECURITY STANDARD
+## 🔐 استاندارد امنیت
 
-- Never publish Cloudflare API tokens, bot tokens, administrator passwords, private keys, or real user credentials.
-- If a credential was exposed, revoke or rotate it; deleting it from the latest file is not enough if it remains in Git history.
-- Store production credentials only in the relevant secret manager.
-- Do not use real customer data in screenshots, examples, or test fixtures.
+- توکن Cloudflare، رمز مدیر، کلید خصوصی و اطلاعات کاربران را در README، کد یا تصویر عمومی قرار ندهید.
+- اگر اطلاعات محرمانه‌ای افشا شد، آن را باطل یا تعویض کنید؛ حذف از آخرین نسخه فایل کافی نیست.
+- برای تنظیمات Production از Secret Manager استفاده کنید.
+- از اطلاعات واقعی کاربران در نمونه‌ها و تصاویر نمایشی استفاده نکنید.
 
-## 🏴 PROJECT CREDIT
+## 📡 ارتباط و دنبال‌کردن پروژه
+
+- Telegram: [@NovaTunneli](https://t.me/NovaTunneli)
+- Instagram: [mohammad_panel_pomp_net](https://instagram.com/mohammad_panel_pomp_net)
+- YouTube: [pompnetmohammad_m](https://youtube.com/@pompnetmohammad_m)
+
+---
 
 <div align="center">
 
-### 🐺 MASTER YOUSEF WOLF
+<img src="assets/master-yousef-wolf-logo.svg" alt="MASTER YOUSEF WOLF" width="150"/>
 
+### 🐺 MASTER YOUSEF WOLF
 **کدنویسی شده توسط تیم پمپ نت محمد**
 
 *Built with focus. Styled with purpose. Operated with transparency.*
+
+**WOLF SIGNATURE • BLACK / GOLD / CRIMSON**
 
 </div>
