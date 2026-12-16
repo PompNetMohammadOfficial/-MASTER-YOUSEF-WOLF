@@ -2,7 +2,7 @@
 
 **MASTER YOUSEF WOLF** — Cloudflare Workers panel.
 
-**ساخته و طراحی شده توسط تیم Pomp Net Mohammad**
+**کدنویسی شده توسط تیم پمپ نت محمد**
 
 > برند محصول و رابط کاربری: **MASTER YOUSEF WOLF**. نام تیم سازنده فقط در بخش اعتبار سازنده نمایش داده می‌شود.
 
@@ -58,4 +58,4 @@ Workflow انتشار به‌صورت دستی از GitHub Actions اجرا می
 ---
 
 **MASTER YOUSEF WOLF** 🐺  
-*ساخته و طراحی شده توسط تیم Pomp Net Mohammad*
+*کدنویسی شده توسط تیم پمپ نت محمد*
