@@ -24,7 +24,7 @@ const footer = lines[start].includes(marker)
 if (footer < 0) throw new Error('Expected MASTER YOUSEF footer marker was not found; refusing to modify source.');
 
 const next = lines[footer + 1] || '';
-if (!next.startsWith('        + \'<div class=\\\\\"wolf-foot-sub\\\\\" style=')) {
+if (!next.startsWith("        + '<div class=\\\"wolf-foot-sub\\\" style=")) {
   throw new Error('Unexpected line after WOLF_JS footer; refusing to modify source.');
 }
 if (lines[footer].endsWith('\\')) {
@@ -59,8 +59,8 @@ if (source.includes(declarationPrefix)) {
   changed = true;
 }
 
-const oldInjection = "'<style id=\\\"wolf-brand-css\\\">' + WOLF_CSS + '</style>'";
-const newInjection = "'<style id=\\\"wolf-brand-css\\\">' + WOLF_CSS + WOLF_LOGIN_CSS + '</style>'";
+const oldInjection = "'<style id=\"wolf-brand-css\">' + WOLF_CSS + '</style>'";
+const newInjection = "'<style id=\"wolf-brand-css\">' + WOLF_CSS + WOLF_LOGIN_CSS + '</style>'";
 if (source.includes(oldInjection)) {
   source = source.replace(oldInjection, newInjection);
   changed = true;
