@@ -18,7 +18,7 @@ const replaceAll = (before, after, label) => {
   if (count > 0) {
     source = source.split(before).join(after);
     changed = true;
-    process.stdout.write('REPAIR  ' + label + ' (' + count + ')\\n');
+    process.stdout.write('REPAIR  ' + label + ' (' + count + ')\n');
   }
 };
 
@@ -41,19 +41,19 @@ const declarationPrefix = '  const WOLF_LOGIN_CSS = ';
 const declaration = declarationPrefix + JSON.stringify(css) + ';';
 if (source.includes(declarationPrefix)) {
   const declarationStart = source.indexOf(declarationPrefix);
-  const declarationEnd = source.indexOf('\\n', declarationStart);
+  const declarationEnd = source.indexOf('\n', declarationStart);
   if (declarationEnd < 0) throw new Error('WOLF_LOGIN_CSS declaration is incomplete.');
   if (source.slice(declarationStart, declarationEnd) !== declaration) {
     source = source.slice(0, declarationStart) + declaration + source.slice(declarationEnd);
     changed = true;
   }
 } else {
-  source = source.replace(rewriteMarker, declaration + '\\n\\n' + rewriteMarker);
+  source = source.replace(rewriteMarker, declaration + '\n\n' + rewriteMarker);
   changed = true;
 }
 
-const oldInjection = "'<style id=\\"wolf-brand-css\\">' + WOLF_CSS + '</style>'";
-const newInjection = "'<style id=\\"wolf-brand-css\\">' + WOLF_CSS + WOLF_LOGIN_CSS + '</style>'";
+const oldInjection = `'<style id="wolf-brand-css">' + WOLF_CSS + '</style>'`;
+const newInjection = `'<style id="wolf-brand-css">' + WOLF_CSS + WOLF_LOGIN_CSS + '</style>'`;
 if (source.includes(oldInjection)) {
   source = source.replace(oldInjection, newInjection);
   changed = true;
@@ -63,7 +63,7 @@ if (source.includes(oldInjection)) {
 
 if (changed) {
   fs.writeFileSync(workerFile, source, 'utf8');
-  process.stdout.write('Applied idempotent MASTER YOUSEF branding repair.\\n');
+  process.stdout.write('Applied idempotent MASTER YOUSEF branding repair.\n');
 } else {
   process.stdout.write('MASTER YOUSEF branding repair already applied.\\n');
 }
