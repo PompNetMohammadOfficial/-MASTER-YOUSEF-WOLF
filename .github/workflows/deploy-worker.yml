@@ -1,7 +1,7 @@
 name: Deploy MASTER YOUSEF WOLF Worker
 
 on:
-  # Production is deployed only when the owner manually confirms it.
+  # Production deployment is manual and restricted to the reviewed release branch.
   workflow_dispatch:
     inputs:
       confirm_production:
@@ -22,30 +22,40 @@ concurrency:
 
 jobs:
   deploy:
-    if: ${{ inputs.confirm_production == 'yes' }}
+    if: ${{ github.ref == 'refs/heads/wolf-release-safe-final-20261219' && inputs.confirm_production == 'yes' }}
     runs-on: ubuntu-latest
     environment: production
     timeout-minutes: 20
     steps:
-      - name: Checkout
+      - name: Checkout reviewed release branch
         uses: actions/checkout@v4
+        with:
+          ref: wolf-release-safe-final-20261219
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "24"
-          cache: "npm"
 
       - name: Install dependencies
-        run: npm install
+        run: npm install --no-audit --no-fund
 
       - name: Verify Cloudflare credentials are configured
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        shell: bash
         run: |
-          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Missing CLOUDFLARE_API_TOKEN in the production environment secrets."; exit 1; }
-          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "::error::Missing CLOUDFLARE_ACCOUNT_ID in the production environment secrets."; exit 1; }
+          set -euo pipefail
+          if [[ -z "${CLOUDFLARE_API_TOKEN:-}" ]]; then
+            echo "::error::Missing CLOUDFLARE_API_TOKEN in GitHub Environment 'production'."
+            exit 1
+          fi
+          if [[ -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]]; then
+            echo "::error::Missing CLOUDFLARE_ACCOUNT_ID in GitHub Environment 'production'."
+            exit 1
+          fi
+          echo "Both required Cloudflare secret names are available; values are not displayed."
 
       - name: Validate Worker build
         run: npm run check
