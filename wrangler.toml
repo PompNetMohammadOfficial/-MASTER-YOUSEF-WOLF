@@ -21,16 +21,15 @@ BRAND_FULL = "MASTER YOUSEF WOLF"
 BRAND_NAME = "MASTER YOUSEF"
 GEMINI_MODEL = "gemini-1.5-flash"
 PUBLIC_URL = "https://master-yousef-wolf.g7781222.workers.dev"
-SUPPORT_URL = "https://t.me/NovaTunneli"
-TELEGRAM_CHANNEL = "https://t.me/NovaTunneli"
+SUPPORT_URL = "https://t.me/Kmnbvczx0090"
+TELEGRAM_CHANNEL = "https://t.me/vpnstan1"
 TG_ADMIN_ID = "7300596847"
 
-# Required runtime secrets: configure with Wrangler secret put.
-# Never place real values in this file or commit them:
+# Required runtime secrets. Configure in the Cloudflare Worker or GitHub
+# production environment; never put secret values in this file or commit them.
 # TG_BOT_TOKEN
 # UUID
 # GEMINI_API_KEY
 
-# Persist Worker logs in Cloudflare Observability
 [observability]
 enabled = true
