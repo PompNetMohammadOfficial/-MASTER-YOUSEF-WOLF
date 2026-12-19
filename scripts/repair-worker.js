@@ -65,5 +65,5 @@ if (changed) {
   fs.writeFileSync(workerFile, source, 'utf8');
   process.stdout.write('Applied idempotent MASTER YOUSEF branding repair.\n');
 } else {
-  process.stdout.write('MASTER YOUSEF branding repair already applied.\\n');
+  process.stdout.write('MASTER YOUSEF branding repair already applied.\n');
 }
