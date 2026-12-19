@@ -19,7 +19,7 @@ const checks = [
   ['Login CSS injection hook exists', worker.includes('WOLF_LOGIN_CSS')],
   ['Core WOLF CSS injection hook exists', worker.includes('WOLF_CSS')],
   ['Official Persian creator credit exists', css.includes('کدنویسی شده توسط تیم پمپ نت محمد')],
-  ['Legacy support link redirects to official WOLF channel', worker.includes("body = body.split('https://t.me/SUKOT1344').join('https://t.me/NovaTunneli');")],
+  ['Legacy support link redirects to official WOLF channel', worker.includes("body = body.split('https://t.me/SUKOT1344').join('https://t.me/vpnstan1');")],
   ['Mobile layout rules exist', css.includes('@media (max-width: 640px)')],
   ['Subscription page uses WOLF palette', css.includes('html.wolf-sub-page') && css.includes('--blue: #b52c38;') && css.includes('--cyan: #e7bd63;')],
   ['Reduced-motion accessibility exists', css.includes('prefers-reduced-motion: reduce')],
@@ -30,6 +30,8 @@ const checks = [
   ['Signature UI V2 subscription page theme exists', css.includes('html.wolf-sub-page :is(.card,.panel,.box,.sub-card,#subcard)')],
   ['Signature UI V2 mobile layout exists', css.includes('@media (max-width: 760px)') && css.includes('max-width: 100% !important;')],
   ['Worker main points to the existing core', wrangler.includes('main = "panel-silence-worker.js"')],
+  ['Official support URL is configured', wrangler.includes('SUPPORT_URL = "https://t.me/Kmnbvczx0090"')],
+  ['Official Telegram channel is configured', wrangler.includes('TELEGRAM_CHANNEL = "https://t.me/vpnstan1"')],
   ['KV binding is configured', wrangler.includes('[[kv_namespaces]]') && wrangler.includes('binding = "KV"')],
   ['LiveCounter binding is configured', wrangler.includes('name = "LiveCounter"') && wrangler.includes('class_name = "LiveCounter"')]
 ];
