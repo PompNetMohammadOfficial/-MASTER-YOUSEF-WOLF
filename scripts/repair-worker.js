@@ -40,7 +40,7 @@ source = lines.join('\n');
 // Correct the legacy upstream support link to the project's configured official channel.
 // Refuse unexpected source variants instead of applying a broad or blind replacement.
 const oldTelegramTarget = "body = body.split('https://t.me/SUKOT1344').join('https://t.me/vpnstan1');";
-const newTelegramTarget = "body = body.split('https://t.me/SUKOT1344').join('https://t.me/NovaTunneli');";
+const newTelegramTarget = "body = body.split('https://t.me/SUKOT1344').join('https://t.me/vpnstan1');";
 if (source.includes(oldTelegramTarget)) {
   source = source.replace(oldTelegramTarget, newTelegramTarget);
   changed = true;
