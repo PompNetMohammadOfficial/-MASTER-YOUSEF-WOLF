@@ -1,7 +1,7 @@
 name: Deploy MASTER YOUSEF WOLF Worker
 
 on:
-  # Production deployment is manual and restricted to the reviewed release branch.
+  # Production deployment is manual and requires an explicit confirmation.
   workflow_dispatch:
     inputs:
       confirm_production:
@@ -22,15 +22,15 @@ concurrency:
 
 jobs:
   deploy:
-    if: ${{ github.ref == 'refs/heads/wolf-release-safe-final-20261219' && inputs.confirm_production == 'yes' }}
+    if: ${{ github.ref == 'refs/heads/main' && inputs.confirm_production == 'yes' }}
     runs-on: ubuntu-latest
     environment: production
     timeout-minutes: 20
     steps:
-      - name: Checkout reviewed release branch
+      - name: Checkout approved main branch
         uses: actions/checkout@v4
         with:
-          ref: wolf-release-safe-final-20261219
+          ref: main
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
