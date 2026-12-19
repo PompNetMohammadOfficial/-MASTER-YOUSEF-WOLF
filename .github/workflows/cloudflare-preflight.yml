@@ -47,9 +47,10 @@ jobs:
             console.log('PASS: Cloudflare API token is active; values remain hidden.');
 
             const kvId = '2201c97b22f246af9863c188eac94658';
-            const kv = await cf('/accounts/' + encodeURIComponent(account) + '/storage/kv/namespaces/' + kvId, 'Configured KV namespace lookup');
-            if (!kv.result || kv.result.id !== kvId) throw new Error('Configured KV namespace ID did not match the returned resource.');
-            console.log('PASS: configured KV namespace exists and is readable.');
+            const kvList = await cf('/accounts/' + encodeURIComponent(account) + '/storage/kv/namespaces?per_page=1000', 'Workers KV namespace listing');
+            const kv = (kvList.result || []).find(item => item.id === kvId);
+            if (!kv) throw new Error('The configured KV namespace ID is not present in the accessible account.');
+            console.log('PASS: configured KV namespace exists in the accessible account and is readable.');
 
             const durable = await cf('/accounts/' + encodeURIComponent(account) + '/workers/durable_objects/namespaces?per_page=1000', 'Durable Object namespace lookup');
             const namespaces = durable.result || [];
