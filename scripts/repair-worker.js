@@ -37,15 +37,11 @@ if (lines[footer].endsWith('\\')) {
 }
 source = lines.join('\n');
 
-// Correct the legacy upstream support link to the project's configured official channel.
-// Refuse unexpected source variants instead of applying a broad or blind replacement.
-const oldTelegramTarget = "body = body.split('https://t.me/SUKOT1344').join('https://t.me/vpnstan1');";
-const newTelegramTarget = "body = body.split('https://t.me/SUKOT1344').join('https://t.me/NovaTunneli');";
-if (source.includes(oldTelegramTarget)) {
-  source = source.replace(oldTelegramTarget, newTelegramTarget);
-  changed = true;
-} else if (!source.includes(newTelegramTarget)) {
-  throw new Error('Expected legacy Telegram link mapping was not found; refusing to modify source.');
+// Preserve the project's verified official Telegram channel mapping.
+// Do not rewrite it to an unrelated legacy support identity.
+const officialTelegramTarget = "body = body.split('https://t.me/SUKOT1344').join('https://t.me/vpnstan1');";
+if (!source.includes(officialTelegramTarget)) {
+  throw new Error('Expected official Telegram channel mapping was not found; refusing to modify source.');
 }
 
 // Inject a separate CSS asset into the existing HTML response pipeline.
