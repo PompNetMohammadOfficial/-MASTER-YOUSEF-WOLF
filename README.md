@@ -133,7 +133,8 @@ npm run dev
 
 ## 📡 ارتباط و دنبال‌کردن پروژه
 
-- Telegram: [@NovaTunneli](https://t.me/NovaTunneli)
+- Support: [@Kmnbvczx0090](https://t.me/Kmnbvczx0090)
+- Telegram channel: [@vpnstan1](https://t.me/vpnstan1)
 - Instagram: [mohammad_panel_pomp_net](https://instagram.com/mohammad_panel_pomp_net)
 - YouTube: [pompnetmohammad_m](https://youtube.com/@pompnetmohammad_m)
 
