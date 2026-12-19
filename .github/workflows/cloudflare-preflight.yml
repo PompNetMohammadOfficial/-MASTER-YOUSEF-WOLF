@@ -41,8 +41,7 @@ jobs:
           }
 
           (async () => {
-            const accountCheck = await cf('/accounts/' + encodeURIComponent(account));
-            console.log('PASS: Cloudflare token authenticated and account is accessible.');
+            console.log('PASS: Cloudflare credentials are present; verifying the configured account through its KV resource.');
 
             const kvId = '2201c97b22f246af9863c188eac94658';
             const kv = await cf('/accounts/' + encodeURIComponent(account) + '/storage/kv/namespaces/' + kvId);
