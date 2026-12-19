@@ -1,36 +1,23 @@
 #!/usr/bin/env node
 'use strict';
 
-// Narrow, verified repair for the broken multiline WOLF_JS string.
-// Refuse to edit if the surrounding source no longer matches exactly.
+// Read-only validation. Never rewrites the production Worker source.
 const fs = require('node:fs');
 const path = require('node:path');
+const { spawnSync } = require('node:child_process');
 
 const file = path.resolve(__dirname, '..', 'panel-silence-worker.js');
+if (!fs.existsSync(file)) {
+  throw new Error('Production Worker entrypoint is missing: panel-silence-worker.js');
+}
 const source = fs.readFileSync(file, 'utf8');
-const lines = source.split(/\r?\n/);
-const start = lines.findIndex((line) => line.startsWith('  const WOLF_JS = "'));
-if (start < 0) throw new Error('Expected WOLF_JS string was not found; refusing to modify source.');
-
-const marker = "ساخته شده با قدرت توسط مستر یوسف";
-const footer = lines[start].includes(marker)
-  ? start
-  : lines.findIndex((line, index) => index > start && line.includes(marker));
-if (footer < 0) throw new Error('Expected MASTER YOUSEF footer marker was not found; refusing to modify source.');
-
-const next = lines[footer + 1] || '';
-if (!next.startsWith('        + \'<div class=\\"wolf-foot-sub\\" style=')) {
-  throw new Error('Unexpected line after WOLF_JS footer; refusing to modify source.');
+if (!source.includes('export{sn as default}') || !source.includes('export class LiveCounter')) {
+  throw new Error('Expected production Worker exports were not found; refusing to continue.');
 }
-
-if (lines[footer].endsWith('\\')) {
-  process.stdout.write('WOLF_JS line continuation already present; no change needed.\\n');
-  process.exit(0);
+const check = spawnSync(process.execPath, ['--check', file], { encoding: 'utf8' });
+if (check.status !== 0) {
+  process.stderr.write(check.stderr || check.stdout || 'Node syntax validation failed.\n');
+  process.exit(check.status || 1);
 }
-if (!lines[footer].endsWith("'")) {
-  throw new Error('Footer line does not end at the expected string boundary; refusing to modify source.');
-}
-
-lines[footer] += '\\';
-fs.writeFileSync(file, lines.join('\n'), 'utf8');
-process.stdout.write('Applied one verified line-continuation repair to WOLF_JS.\\n');
+process.stdout.write('PASS: production Worker exists, required exports are present, and JavaScript syntax is valid.\n');
+process.stdout.write('NOTE: this is a static check; it does not claim live Cloudflare runtime or API verification.\n');
