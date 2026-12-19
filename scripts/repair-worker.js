@@ -1,87 +1,35 @@
 #!/usr/bin/env node
 'use strict';
 
-// Narrow, verified repairs for the WOLF Worker source.
-// Refuse to modify the file if its expected structure has changed.
+// Read-only release gate. This script MUST NOT rewrite or patch the production Worker.
 const fs = require('node:fs');
 const path = require('node:path');
+const { spawnSync } = require('node:child_process');
 
 const root = path.resolve(__dirname, '..');
-const file = path.join(root, 'panel-silence-worker.js');
-const cssFile = path.join(root, 'branding', 'wolf-ui.css');
-let source = fs.readFileSync(file, 'utf8');
-const css = fs.readFileSync(cssFile, 'utf8');
-let changed = false;
-
-const lines = source.split(/\r?\n/);
-const start = lines.findIndex((line) => line.startsWith('  const WOLF_JS = "'));
-if (start < 0) throw new Error('Expected WOLF_JS string was not found; refusing to modify source.');
-
-const marker = "ساخته شده با قدرت توسط مستر یوسف";
-const footer = lines[start].includes(marker)
-  ? start
-  : lines.findIndex((line, index) => index > start && line.includes(marker));
-if (footer < 0) throw new Error('Expected MASTER YOUSEF footer marker was not found; refusing to modify source.');
-
-const next = lines[footer + 1] || '';
-if (!next.includes('wolf-foot-sub') || !next.trimStart().startsWith('+')) {
-  throw new Error('Unexpected line after WOLF_JS footer; refusing to modify source.');
-}
-if (lines[footer].endsWith('\\')) {
-  // Already repaired.
-} else if (lines[footer].endsWith("'")) {
-  lines[footer] += '\\';
-  changed = true;
-} else {
-  throw new Error('Footer line does not end at the expected string boundary; refusing to modify source.');
-}
-source = lines.join('\n');
-
-// Correct the legacy upstream support link to the project's configured official channel.
-// Refuse unexpected source variants instead of applying a broad or blind replacement.
-const oldTelegramTarget = "body = body.split('https://t.me/SUKOT1344').join('https://t.me/vpnstan1');";
-const newTelegramTarget = "body = body.split('https://t.me/SUKOT1344').join('https://t.me/NovaTunneli');";
-if (source.includes(oldTelegramTarget)) {
-  source = source.replace(oldTelegramTarget, newTelegramTarget);
-  changed = true;
-} else if (!source.includes(newTelegramTarget)) {
-  throw new Error('Expected legacy Telegram link mapping was not found; refusing to modify source.');
+const workerFile = path.join(root, 'panel-silence-worker.js');
+if (!fs.existsSync(workerFile)) {
+  throw new Error('Production Worker entrypoint is missing: panel-silence-worker.js');
 }
 
-// Inject a separate CSS asset into the existing HTML response pipeline.
-// The original dashboard logic, authentication, routes and subscription code stay untouched.
-const rewriteMarker = '  function rewriteHtml(body){';
-if (!source.includes(rewriteMarker)) {
-  throw new Error('Expected rewriteHtml insertion point was not found; refusing to modify source.');
-}
-const declarationPrefix = '  const WOLF_LOGIN_CSS = ';
-const declaration = declarationPrefix + JSON.stringify(css) + ';';
-if (source.includes(declarationPrefix)) {
-  const declarationStart = source.indexOf(declarationPrefix);
-  const declarationEnd = source.indexOf('\n', declarationStart);
-  if (declarationEnd < 0) throw new Error('WOLF_LOGIN_CSS declaration is incomplete.');
-  const current = source.slice(declarationStart, declarationEnd);
-  if (current !== declaration) {
-    source = source.slice(0, declarationStart) + declaration + source.slice(declarationEnd);
-    changed = true;
+const source = fs.readFileSync(workerFile, 'utf8');
+const required = [
+  ['default Worker export', 'export{sn as default}'],
+  ['LiveCounter Durable Object export', 'export class LiveCounter']
+];
+for (const [label, marker] of required) {
+  if (!source.includes(marker)) {
+    throw new Error('Missing ' + label + '; refusing release validation.');
   }
-} else {
-  source = source.replace(rewriteMarker, declaration + '\n\n' + rewriteMarker);
-  changed = true;
 }
 
-const oldInjection = "'<style id=\"wolf-brand-css\">' + WOLF_CSS + '</style>'";
-const newInjection = "'<style id=\"wolf-brand-css\">' + WOLF_CSS + WOLF_LOGIN_CSS + '</style>'";
-if (source.includes(oldInjection)) {
-  source = source.replace(oldInjection, newInjection);
-  changed = true;
-} else if (!source.includes(newInjection)) {
-  throw new Error('Expected brand CSS injection point was not found; refusing to modify source.');
+const syntax = spawnSync(process.execPath, ['--check', workerFile], { encoding: 'utf8' });
+if (syntax.status !== 0) {
+  process.stderr.write(syntax.stderr || syntax.stdout || 'Worker syntax check failed.\\n');
+  process.exit(syntax.status || 1);
 }
 
-if (changed) {
-  fs.writeFileSync(file, source, 'utf8');
-  process.stdout.write('Applied verified WOLF source repair and admin/login visual layer.\n');
-} else {
-  process.stdout.write('WOLF source repair and admin/login visual layer already applied.\n');
-}
+process.stdout.write('PASS: original Worker entrypoint and required exports are present.\\n');
+process.stdout.write('PASS: JavaScript syntax check completed.\\n');
+process.stdout.write('READ-ONLY: production Worker source was not modified.\\n');
+process.stdout.write('LIMIT: this does not test Cloudflare runtime, bindings, secrets, auth, subscriptions, QR, or traffic.\\n');
