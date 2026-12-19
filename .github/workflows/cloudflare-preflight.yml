@@ -35,13 +35,16 @@ jobs:
             const body = await response.json().catch(() => ({}));
             if (!response.ok || body.success !== true) {
               const codes = (body.errors || []).map(x => x.code).join(',');
-              const messages = (body.errors || []).map(x => x.message).join('; ');\n              throw new Error((label || 'Cloudflare API request') + ' failed (' + response.status + ', codes: ' + (codes || 'not supplied') + '): ' + (messages || 'no message'));
+              const messages = (body.errors || []).map(x => x.message).join('; ');
+              throw new Error((label || 'Cloudflare API request') + ' failed (' + response.status + ', codes: ' + (codes || 'not supplied') + '): ' + (messages || 'no message'));
             }
             return body;
           }
 
           (async () => {
-            const verification = await cf('/user/tokens/verify', 'Cloudflare token verification');\n            if (!verification.result || verification.result.status !== 'active') throw new Error('Cloudflare API token is not active.');\n            console.log('PASS: Cloudflare API token is active; values remain hidden.');
+            const verification = await cf('/user/tokens/verify', 'Cloudflare token verification');
+            if (!verification.result || verification.result.status !== 'active') throw new Error('Cloudflare API token is not active.');
+            console.log('PASS: Cloudflare API token is active; values remain hidden.');
 
             const kvId = '2201c97b22f246af9863c188eac94658';
             const kv = await cf('/accounts/' + encodeURIComponent(account) + '/storage/kv/namespaces/' + kvId, 'Configured KV namespace lookup');
