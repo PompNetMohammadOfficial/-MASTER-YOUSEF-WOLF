@@ -28,27 +28,27 @@ jobs:
           }
 
           const base = 'https://api.cloudflare.com/client/v4';
-          async function cf(path) {
+          async function cf(path, label) {
             const response = await fetch(base + path, {
               headers: { Authorization: 'Bearer ' + token }
             });
             const body = await response.json().catch(() => ({}));
             if (!response.ok || body.success !== true) {
               const codes = (body.errors || []).map(x => x.code).join(',');
-              throw new Error('Cloudflare API request failed (' + response.status + ', codes: ' + (codes || 'not supplied') + ').');
+              const messages = (body.errors || []).map(x => x.message).join('; ');\n              throw new Error((label || 'Cloudflare API request') + ' failed (' + response.status + ', codes: ' + (codes || 'not supplied') + '): ' + (messages || 'no message'));
             }
             return body;
           }
 
           (async () => {
-            console.log('PASS: Cloudflare credentials are present; verifying the configured account through its KV resource.');
+            const verification = await cf('/user/tokens/verify', 'Cloudflare token verification');\n            if (!verification.result || verification.result.status !== 'active') throw new Error('Cloudflare API token is not active.');\n            console.log('PASS: Cloudflare API token is active; values remain hidden.');
 
             const kvId = '2201c97b22f246af9863c188eac94658';
-            const kv = await cf('/accounts/' + encodeURIComponent(account) + '/storage/kv/namespaces/' + kvId);
+            const kv = await cf('/accounts/' + encodeURIComponent(account) + '/storage/kv/namespaces/' + kvId, 'Configured KV namespace lookup');
             if (!kv.result || kv.result.id !== kvId) throw new Error('Configured KV namespace ID did not match the returned resource.');
             console.log('PASS: configured KV namespace exists and is readable.');
 
-            const durable = await cf('/accounts/' + encodeURIComponent(account) + '/workers/durable_objects/namespaces?per_page=1000');
+            const durable = await cf('/accounts/' + encodeURIComponent(account) + '/workers/durable_objects/namespaces?per_page=1000', 'Durable Object namespace lookup');
             const namespaces = durable.result || [];
             const liveCounter = namespaces.find(x => x.class === 'LiveCounter' && x.use_sqlite === true);
             if (!liveCounter) {
