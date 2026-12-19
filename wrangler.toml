@@ -21,8 +21,8 @@ BRAND_FULL = "MASTER YOUSEF WOLF"
 BRAND_NAME = "MASTER YOUSEF"
 GEMINI_MODEL = "gemini-1.5-flash"
 PUBLIC_URL = "https://master-yousef-wolf.g7781222.workers.dev"
-SUPPORT_URL = "https://t.me/NovaTunneli"
-TELEGRAM_CHANNEL = "https://t.me/NovaTunneli"
+SUPPORT_URL = "https://t.me/Kmnbvczx0090"
+TELEGRAM_CHANNEL = "https://t.me/vpnstan1"
 TG_ADMIN_ID = "7300596847"
 
 # Required runtime secrets: configure with Wrangler secret put.
