@@ -13,7 +13,7 @@
 [![Wrangler](https://img.shields.io/badge/Deploy-Wrangler-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)](https://developers.cloudflare.com/workers/wrangler/)
 [![Design](https://img.shields.io/badge/Design-WOLF%20SIGNATURE-9b1c2a?style=for-the-badge)](#-visual-identity)
 
-**کدنویسی شده توسط تیم پمپ نت محمد**
+**ساخته و توسعه‌یافته توسط MASTER YOUSEF**
 
 *نام و هویت اختصاصی محصول: MASTER YOUSEF WOLF*
 
@@ -40,7 +40,7 @@
 - **رنگ امضا:** طلایی متالیک برای جزئیات ممتاز.
 - **رنگ انرژی:** قرمز زرشکی برای تأکیدها و عناصر کلیدی.
 - **تجربه نمایش:** طراحی واکنش‌گرا با اولویت نمایشگرهای موبایل.
-- **امضای سازنده:** کدنویسی شده توسط تیم پمپ نت محمد.
+- **امضای سازنده:** ساخته و توسعه‌یافته توسط MASTER YOUSEF.
 
 ## ✦ ویژگی‌های طراحی و ساختار
 
@@ -133,9 +133,8 @@ npm run dev
 
 ## 📡 ارتباط و دنبال‌کردن پروژه
 
-- Telegram: [@NovaTunneli](https://t.me/NovaTunneli)
-- Instagram: [mohammad_panel_pomp_net](https://instagram.com/mohammad_panel_pomp_net)
-- YouTube: [pompnetmohammad_m](https://youtube.com/@pompnetmohammad_m)
+- Telegram Channel: [@vpnstan1](https://t.me/vpnstan1)
+- Support: [@Kmnbvczx0090](https://t.me/Kmnbvczx0090)
 
 ---
 
@@ -144,10 +143,10 @@ npm run dev
 <img src="assets/master-yousef-wolf-logo.svg" alt="MASTER YOUSEF WOLF" width="150"/>
 
 ### 🐺 MASTER YOUSEF WOLF
-**کدنویسی شده توسط تیم پمپ نت محمد**
+**ساخته و توسعه‌یافته توسط MASTER YOUSEF**
 
 *Built with focus. Styled with purpose. Operated with transparency.*
 
-**WOLF SIGNATURE • BLACK / GOLD / CRIMSON**
+**WOLF VIP • BLACK / GOLD / CRIMSON**
 
 </div>
