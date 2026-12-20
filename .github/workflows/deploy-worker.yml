@@ -55,7 +55,11 @@ jobs:
             echo "::error::Missing CLOUDFLARE_ACCOUNT_ID in GitHub Environment 'production'."
             exit 1
           fi
-          echo "Both required Cloudflare secret names are available; values are not displayed."
+          if [[ ! "$CLOUDFLARE_ACCOUNT_ID" =~ ^[a-fA-F0-9]{32}$ ]]; then
+            echo "::error::CLOUDFLARE_ACCOUNT_ID must be the 32-character hexadecimal Account ID from the correct Cloudflare account."
+            exit 1
+          fi
+          echo "Cloudflare secret names and Account ID format are valid; values are not displayed."
 
       - name: Validate Worker build
         run: npm run check
