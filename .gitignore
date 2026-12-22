@@ -10,6 +10,10 @@ node_modules/
 # Wrangler
 .wrangler/
 
+# Generated static Pages output
+build/
+dist/
+
 # OS / Editor
 .DS_Store
 Thumbs.db
