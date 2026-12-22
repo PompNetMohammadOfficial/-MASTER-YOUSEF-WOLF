@@ -65,6 +65,12 @@ This document tracks a **non-destructive, independent implementation** of capabi
 - Add usage monitoring from actual provider/account data, diagnostics, backup/restore, PWA, accessibility, and WOLF Telegram automation.
 - Ensure all admin actions are permission-checked and audited.
 
+## Deployment account verification blocker
+
+- The Worker configuration in `wrangler.toml` currently specifies account ID `90b167a62cd32cbadc577515649e328d` and KV namespace `2201c97b22f246af9863c188eac94658`.
+- The Cloudflare Pages GitHub check links to account `c928add6dbc281ff05f06c9ba7703aef`.
+- These may intentionally be separate Cloudflare accounts, but this has not been verified. Do not change the Worker account ID or deploy to production until the owner confirms the Worker account, KV ownership, and Pages project account are intentionally configured this way.
+
 ## Release gate
 
 A release is eligible only when:
