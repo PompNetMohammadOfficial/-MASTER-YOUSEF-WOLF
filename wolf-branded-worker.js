@@ -132,6 +132,16 @@ async function transformResponse(request, response) {
     headers.set("Content-Disposition", 'inline; filename="MASTER-YOUSEF-WOLF-subscription.txt"');
   } else {
     body = brandText(body);
+    if (isYaml) {
+      const title = "base64:" + encodeBase64Utf8("MASTER YOUSEF WOLF");
+      body = body
+        .replace(/^#profile-title:.*$/m, "#profile-title: " + title)
+        .replace(/^#profile-web-page-url:.*$/m, "#profile-web-page-url: " + REPOSITORY)
+        .replace(/^#support-url:.*$/m, "#support-url: " + SUPPORT);
+      headers.set("Profile-Title", title);
+      headers.set("Profile-Web-Page-Url", REPOSITORY);
+      headers.set("Support-Url", SUPPORT);
+    }
   }
 
   if (isHtml) {
