@@ -1,5 +1,9 @@
+--- /hello ---
+error code: 1101
+
 --- /nodb ---
 error code: 1101
 
 --- / ---
 error code: 1101
+
