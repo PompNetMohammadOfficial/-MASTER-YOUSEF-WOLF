@@ -1,0 +1,74 @@
+# MASTER YOUSEF WOLF — Capability Migration Map
+
+This document tracks a **non-destructive, independent implementation** of capabilities documented by the ZEUS project. It is not a copy or derivative of ZEUS source code. The destination Worker, authentication, KV namespace, Durable Object bindings, routes, and existing user records remain authoritative.
+
+## Non-destructive rules
+
+1. Do not delete or replace the existing Worker entry point, login/signup flow, session logic, routes, KV keys, Durable Object classes, or user records.
+2. Add features behind isolated modules/routes and feature flags; preserve existing behavior when a feature is disabled.
+3. Before any KV/D1 schema change, provide a backward-compatible migration and backup/restore test.
+4. Never write secrets, tokens, admin passwords, or real user data into source files, logs, fixtures, or screenshots.
+5. A feature is not complete because a button or UI panel exists. It must have a backend implementation, authorization, validation, persistence where needed, automated tests, and live smoke tests.
+6. Do not deploy or mutate production data from a pull-request validation workflow.
+
+## Feature parity checklist
+
+| Capability area | Required WOLF behavior | Status |
+|---|---|---|
+| Protocol generation | VLESS, Trojan, Shadowsocks generation with validated input and independent protocol tests | Not implemented/verified in this migration |
+| Telegram WebProxy | Optional Worker-backed WebProxy with secret handling, usage limits, and health checks | Not implemented/verified |
+| Region and placement | Region selection and explicit runtime placement configuration | Not implemented/verified |
+| Single-location quick build | Select a location, test candidate endpoints, return the measured best candidate | Not implemented/verified |
+| Multi-location users | Create and manage users with multiple selected locations | Not implemented/verified |
+| Endpoint rotation | Health-based replacement and scheduled rotation with rollback | Not implemented/verified |
+| ECH and DNS | Configurable ECH modes and DNS transport options with compatibility checks | Not implemented/verified |
+| TLS fragmentation | Validated fragmentation presets and per-user settings | Not implemented/verified |
+| Operator presets | Optional operator/gaming presets; no claims of bypass or guaranteed connectivity | Not implemented/verified |
+| Client fingerprint settings | Explicit client compatibility profiles with safe defaults | Not implemented/verified |
+| User quotas | Traffic, expiry, request, and concurrent-IP limits enforced server-side | Not implemented/verified |
+| First connection expiry | Start expiry only after a securely recorded first successful connection | Not implemented/verified |
+| Quota reset | Scheduled reset with idempotency and audit records | Not implemented/verified |
+| Bulk user operations | Search, filter, activate, disable, reset, and delete with confirmation and authorization | Not implemented/verified |
+| Direct config toggle | Per-user enable/disable control enforced by subscription output | Not implemented/verified |
+| Worker/D1 usage monitoring | Real usage data and provider-limit warnings; never fabricated counters | Not implemented/verified |
+| Latency diagnostics | Separate client-to-Worker and Worker-to-target measurements | Not implemented/verified |
+| Security alerts | Detect abnormal loops and suspicious request patterns without exposing secrets | Not implemented/verified |
+| Backup/restore | Encrypted/export-safe backup, restore validation, and documented rollback | Not implemented/verified |
+| Subscription formats | Base64, Clash/Sing-box YAML, QR, and correct subscription headers | Not implemented/verified |
+| Themes and accessibility | AMOLED/dark/light/grayscale, reduced motion, responsive mobile layout | Partially present in WOLF CSS; runtime review required |
+| PWA | Installable manifest, icons, offline-safe shell, and update strategy | Not implemented/verified |
+| Telegram automation | WOLF-branded bot workflows for setup and notifications with scoped tokens | Not implemented/verified |
+| SOCKS5 relay | Optional independently implemented relay deployment helper with security hardening | Not implemented/verified |
+| Cloudflare deployment | Reproducible Worker/Pages builds, environment validation, preview and production smoke tests | Worker build passes on PR #26; Pages check failed |
+
+## Implementation order
+
+### Phase 0 — Baseline and preservation
+- Capture current Worker routes, bindings, KV key patterns, auth/session behavior, and deployment settings.
+- Add regression tests for existing login, signup, session persistence, subscription retrieval, and admin authorization.
+- Verify backup and restore before changing any persistent schema.
+
+### Phase 1 — Core account and subscription features
+- Implement server-enforced quotas, expiry, first-connection activation, IP/device limits, and safe bulk operations.
+- Add protocol generation and subscription serializers behind the existing authorization model.
+- Test QR and client import outputs against known-good parsers.
+
+### Phase 2 — Network and diagnostics
+- Add location selection, candidate health checks, region controls, ECH/DNS options, and fragmentation presets as isolated modules.
+- Never display a candidate as healthy unless a real test completed.
+- Provide timeouts, rate limits, caching, and rollback for rotation.
+
+### Phase 3 — Operations and client experience
+- Add usage monitoring from actual provider/account data, diagnostics, backup/restore, PWA, accessibility, and WOLF Telegram automation.
+- Ensure all admin actions are permission-checked and audited.
+
+## Release gate
+
+A release is eligible only when:
+- existing auth/session and user-data regression tests pass;
+- each new feature has backend and UI tests;
+- Worker build and Cloudflare Pages build both pass;
+- staging smoke tests pass for signup, login, persistence, user management, subscription/QR output, and client import;
+- production deployment is explicitly approved and post-deploy health checks pass.
+
+**Current verified state:** PR #26 Worker build passed. Its Cloudflare Pages check failed. The feature checklist above remains unverified until implementation and tests are completed. No production deployment is implied.
