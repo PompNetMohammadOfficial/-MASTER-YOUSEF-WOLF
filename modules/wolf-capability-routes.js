@@ -2,6 +2,19 @@
 
   // Independent protocol URI preview. It does not provision servers or alter user records.
   function wolfBuildProtocolPreview(input){
+    if(Array.isArray(input.locations)){
+      if(input.locations.length<1||input.locations.length>8) throw new Error('تعداد موقعیت‌ها باید بین ۱ تا ۸ باشد.');
+      const shared=Object.assign({},input);
+      delete shared.locations;
+      const items=input.locations.map((location,index)=>wolfBuildProtocolPreview(Object.assign({},shared,location,{name:location.name||((shared.name||'WOLF')+' '+(index+1))})));
+      const links=[];
+      items.forEach(item=>links.push(item.vless,item.trojan,item.shadowsocks));
+      const bytes=new TextEncoder().encode(links.join('\\n'));
+      let binary='';
+      for(let i=0;i<bytes.length;i++) binary+=String.fromCharCode(bytes[i]);
+      const combinedYaml='proxies:\\n'+items.map(item=>item.clashYaml.slice(item.clashYaml.indexOf('\\n')+1)).join('\\n');
+      return {locations:items.length,vless:items.map(x=>x.vless).join('\\n'),trojan:items.map(x=>x.trojan).join('\\n'),shadowsocks:items.map(x=>x.shadowsocks).join('\\n'),subscriptionBase64:btoa(binary),clashYaml:combinedYaml,notice:'این خروجی فقط لینک چندموقعیتی می‌سازد؛ هیچ نودی provision یا health-check و failover واقعی انجام نمی‌دهد.'};
+    }
     const name=String(input.name||'WOLF').trim().slice(0,80);
     const host=String(input.host||'').trim().toLowerCase();
     const port=Number(input.port);
