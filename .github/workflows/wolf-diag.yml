@@ -1,0 +1,24 @@
+name: WOLF runtime diagnostic
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install --no-audit --no-fund
+      - name: Deploy tiny worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/diag && cd /tmp/diag
+          printf 'export default { async fetch(req, env, ctx) { return new Response("wolf-diag-ok"); } };\n' > index.js
+          printf 'name = "wolf-diag-test"\nmain = "index.js"\ncompatibility_date = "2024-11-06"\naccount_id = "6eab8193afc93a3ffea6d18d01bda477"\nworkers_dev = true\n' > wrangler.toml
+          "$GITHUB_WORKSPACE/node_modules/.bin/wrangler" deploy --config wrangler.toml
