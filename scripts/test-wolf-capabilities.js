@@ -33,7 +33,7 @@ const db = {
     note: 'before',
     createdAt: 1700000000000
   }]},
-  state: { maint: {on:false,text:'',at:0}, announce:{on:false,text:'',at:0}, tickets:[] }
+  state: { maint: {on:false,text:'',at:0}, announce:{on:false,text:'',at:0}, tickets:[{id:'T-TEST',user:'test-user',subject:'test ticket',status:'open',messages:[{from:'user',text:'help',at:1}]}] }
 };
 const isAdmin = async () => adminAllowed;
 const jout = (value, status=200) => new Response(JSON.stringify(value), {status,headers:{'content-type':'application/json'}});
@@ -111,6 +111,13 @@ async function check(label,fn){await fn();process.stdout.write('PASS  '+label+'\
   await check('Usage reset is admin-only and read-back verified',async()=>{
     const j=await json(await call('/_my/api/user/reset-usage','POST',{name:'capability-test-user'}));
     assert.equal(j.ok,true);assert.equal(db.users.users[0].used,0);
+  });
+  await check('Ticket list and admin reply/close preserve the existing ticket flow',async()=>{
+    const listed=await json(await call('/_my/api/tickets'));
+    assert.equal(listed.tickets.length,1);assert.equal(listed.tickets[0].id,'T-TEST');
+    const reply=await json(await call('/_my/api/ticket/reply','POST',{id:'T-TEST',text:'resolved',close:true}));
+    assert.equal(reply.ok,true);assert.equal(db.state.tickets[0].status,'closed');
+    assert.equal(db.state.tickets[0].messages.at(-1).text,'resolved');
   });
   await check('Backup export is authenticated and read-only',async()=>{
     const r=await call('/_my/api/backup/export','GET');
