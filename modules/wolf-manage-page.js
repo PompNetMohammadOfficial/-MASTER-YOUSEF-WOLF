@@ -39,6 +39,7 @@ button.danger{border-color:#8e4149;color:#ffd9dc}
 <div class="row"><button class="primary" id="save">ذخیره تغییرات</button><button class="danger" id="reset">صفرکردن مصرف ثبت‌شده</button></div>
 <div class="status" id="subLink"></div><div id="message"></div>
 </section>
+<section class="card"><h2>پشتیبانی و تیکت‌ها</h2><button id="loadTickets">بارگذاری تیکت‌ها</button><div id="tickets"></div></section>
 <section class="head"><div class="muted">Created by MASTER YOUSEF · <a class="link" href="https://t.me/Kmnbvczx0090">Support</a> · <a class="link" href="https://t.me/vpnstan1">Channel</a></div></section>
 </main>
 <script>
@@ -55,6 +56,7 @@ async function post(path,data){
  return j;
 }
 async function refreshOps(){try{var h=await fetch("/_my/api/health",{credentials:"same-origin"}).then(function(r){return r.json();});$("health").textContent="Worker: "+(h.ok?"پاسخ‌گو":"نامشخص")+" · KV: "+(h.kvBound?(h.kvReadable?"خواندن موفق":"خواندن ناموفق"):"متصل نیست");var u=await post("/_my/api/usage",{});$("usage").textContent="مصرف ثبت‌شده: "+(u.usedBytes/1073741824).toFixed(3)+" GB · مجموع سقف‌ها: "+(u.quotaBytes/1073741824).toFixed(2)+" GB · کاربران دارای مصرف: "+u.usersWithUsage;}catch(e){$("health").textContent="بررسی ناموفق: "+e.message;}}
+async function loadTickets(){try{var j=await post("/_my/api/tickets",{});var host=$("tickets");host.innerHTML="";(j.tickets||[]).slice().reverse().forEach(function(t){var card=document.createElement("div");card.className="user";var title=document.createElement("b");title.textContent="#"+t.id+" · "+t.user+" · "+t.status;card.appendChild(title);(t.messages||[]).forEach(function(m){var line=document.createElement("small");line.textContent=(m.from==="admin"?"مدیر: ":"کاربر: ")+m.text;card.appendChild(line);});if(t.status==="open"){var input=document.createElement("textarea");input.rows=2;input.placeholder="پاسخ مدیر...";card.appendChild(input);var actions=document.createElement("div");actions.className="row";var reply=document.createElement("button");reply.textContent="ارسال پاسخ";reply.onclick=async function(){if(!input.value.trim())return;say("در حال ارسال پاسخ...");try{await post("/_my/api/ticket/reply",{id:t.id,text:input.value,close:false});say("پاسخ ارسال شد.");loadTickets();}catch(e){say("خطا: "+e.message);}};var close=document.createElement("button");close.className="danger";close.textContent="پاسخ و بستن";close.onclick=async function(){if(!input.value.trim())return;try{await post("/_my/api/ticket/reply",{id:t.id,text:input.value,close:true});say("تیکت بسته شد.");loadTickets();}catch(e){say("خطا: "+e.message);}};actions.appendChild(reply);actions.appendChild(close);card.appendChild(actions);}host.appendChild(card);});if(!(j.tickets||[]).length)host.textContent="تیکتی ثبت نشده است.";}catch(e){say("بارگذاری تیکت‌ها ناموفق: "+e.message);}}
 async function search(){
  say("در حال دریافت فهرست...");
  try{
@@ -87,6 +89,7 @@ async function loadUser(name){
 }
 $("search").onclick=search;
 $("refreshOps").onclick=refreshOps;
+$("loadTickets").onclick=loadTickets;
 $("downloadBackup").onclick=async function(){try{var r=await fetch("/_my/api/backup/export",{credentials:"same-origin"});if(!r.ok)throw new Error("HTTP "+r.status);var blob=await r.blob();var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="wolf-backup.json";a.click();URL.revokeObjectURL(a.href);say("نسخه پشتیبان دانلود شد.");}catch(e){say("دانلود بکاپ ناموفق: "+e.message);}};
 $("query").addEventListener("keydown",function(e){if(e.key==="Enter")search();});
 $("save").onclick=async function(){
@@ -105,7 +108,7 @@ $("reset").onclick=async function(){
  try{await post("/_my/api/user/reset-usage",{name:current.name});await loadUser(current.name);say("مصرف ثبت‌شده صفر شد.");}
  catch(e){say("خطا: "+e.message);}
 };
-search();refreshOps();
+search();refreshOps();loadTickets();
 })();
 </script></body></html>`;
 }
