@@ -66,6 +66,9 @@ const checks = [
   ['Management page exposes usage and backup controls', managePage.includes('refreshOps') && managePage.includes('downloadBackup') && managePage.includes('/_my/api/backup/export')],
   ['Management page includes ticket reply and close controls', managePage.includes('loadTickets') && managePage.includes('/_my/api/ticket/reply') && managePage.includes('close:true')],
   ['Management page exposes bulk user activation and deactivation controls', managePage.includes('bulkEnable') && managePage.includes('bulkDisable') && managePage.includes('/_my/api/users/bulk-status')],
+  ['Authenticated protocol preview route validates inputs', capabilityRoutes.includes("path === '/_my/api/config/preview'") && capabilityRoutes.includes('wolfBuildProtocolPreview') && capabilityRoutes.includes("if (!admin) return jout({error:'unauthorized'}, 401);")],
+  ['Protocol preview supports VLESS, Trojan and Shadowsocks URI formats', capabilityRoutes.includes("'vless://'") && capabilityRoutes.includes("'trojan://'") && capabilityRoutes.includes("'ss://'")],
+  ['Management page exposes protocol preview without claiming node provisioning', managePage.includes('buildConfigs') && managePage.includes('/_my/api/config/preview') && managePage.includes('سرور یا نود ایجاد نمی‌کند')],
   ['Cloudflare Pages build command generates static entry output', packageJson.scripts.build === 'node scripts/build-pages.js' && pagesBuild.includes("['public', 'dist', 'build']") && pagesBuild.includes('index.html')],
   ['Static Pages entry points target the existing Worker and WOLF support', rootPage.includes('master-yousef-wolf.g7781222.workers.dev') && publicPage.includes('master-yousef-wolf.g7781222.workers.dev') && rootPage.includes('t.me/Kmnbvczx0090')]
 ];
