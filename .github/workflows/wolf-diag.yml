@@ -40,7 +40,7 @@ jobs:
         run: |
           set -uo pipefail
           sleep 3
-          { echo "--- / ---"; curl -sS -m 20 https://wolf-diag-import.masteryousef125.workers.dev/ | head -c 3000; echo; echo "--- /entry ---"; curl -sS -m 20 https://wolf-diag-import.masteryousef125.workers.dev/entry | head -c 3000; } > /tmp/diag-error.log 2>&1 || true
+          { echo "--- /nodb ---"; curl -sS -m 20 https://wolf-diag-import.masteryousef125.workers.dev/nodb | head -c 3000; echo; echo "--- / ---"; curl -sS -m 20 https://wolf-diag-import.masteryousef125.workers.dev/ | head -c 3000; } > /tmp/diag-error.log 2>&1 || true
           node -e '
           (async () => {
             const fs = require("node:fs");
