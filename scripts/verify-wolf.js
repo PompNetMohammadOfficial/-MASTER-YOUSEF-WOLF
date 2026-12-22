@@ -59,7 +59,8 @@ const checks = [
   ['Usage summary reads actual panel_users.used values', capabilityRoutes.includes("path === '/_my/api/usage'") && capabilityRoutes.includes("source:'panel_users.used'")],
   ['Backup export is admin-only and read-only', capabilityRoutes.includes("path === '/_my/api/backup/export'") && capabilityRoutes.includes("if (!admin) return new Response('Unauthorized'") && capabilityRoutes.includes("format:'wolf-backup-v1'")],
   ['Management page exposes usage and backup controls', managePage.includes('refreshOps') && managePage.includes('downloadBackup') && managePage.includes('/_my/api/backup/export')],
-  ['Management page includes ticket reply and close controls', managePage.includes('loadTickets') && managePage.includes('/_my/api/ticket/reply') && managePage.includes('close:true')]
+  ['Management page includes ticket reply and close controls', managePage.includes('loadTickets') && managePage.includes('/_my/api/ticket/reply') && managePage.includes('close:true')],
+  ['Management page exposes bulk user activation and deactivation controls', managePage.includes('bulkEnable') && managePage.includes('bulkDisable') && managePage.includes('/_my/api/users/bulk-status')]
 ];
 
 let failed = false;
