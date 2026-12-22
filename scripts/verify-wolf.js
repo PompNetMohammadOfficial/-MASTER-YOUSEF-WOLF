@@ -13,6 +13,8 @@ const css = read('branding/wolf-ui.css');
 const wrangler = read('wrangler.toml');
 const managePage = read('modules/wolf-manage-page.js');
 const capabilityRoutes = read('modules/wolf-capability-routes.js');
+const pagesBuild = read('scripts/build-pages.js');
+const packageJson = JSON.parse(read('package.json'));
 
 const checks = [
   ['Worker default export exists', worker.includes('export{sn as default}')],
@@ -61,7 +63,8 @@ const checks = [
   ['Browser backup download uses PBKDF2 and AES-GCM encryption', managePage.includes('PBKDF2-SHA-256') && managePage.includes('AES-GCM') && managePage.includes('wolf-encrypted-backup-v1')],
   ['Management page exposes usage and backup controls', managePage.includes('refreshOps') && managePage.includes('downloadBackup') && managePage.includes('/_my/api/backup/export')],
   ['Management page includes ticket reply and close controls', managePage.includes('loadTickets') && managePage.includes('/_my/api/ticket/reply') && managePage.includes('close:true')],
-  ['Management page exposes bulk user activation and deactivation controls', managePage.includes('bulkEnable') && managePage.includes('bulkDisable') && managePage.includes('/_my/api/users/bulk-status')]
+  ['Management page exposes bulk user activation and deactivation controls', managePage.includes('bulkEnable') && managePage.includes('bulkDisable') && managePage.includes('/_my/api/users/bulk-status')],
+  ['Cloudflare Pages build command generates static entry output', packageJson.scripts.build === 'node scripts/build-pages.js' && pagesBuild.includes("['public', 'dist', 'build']") && pagesBuild.includes('index.html')]
 ];
 
 let failed = false;
