@@ -137,7 +137,7 @@ html:not(.wolf-sub-page) body :is(.badge,.tag,.status,.chip) {
 
 /* Official creator credit bar */
 html:not(.wolf-sub-page) body::before {
-  content: "ساخته و توسعه توسط MASTER YOUSEF WOLF";
+  content: "ساخته و توسعه توسط MASTER YOUSEF";
   display: block;
   position: relative;
   z-index: 20;
@@ -257,7 +257,7 @@ html.wolf-sub-page :is(button,.btn,a.button,[type="submit"]) {
 
 
 /* ==========================================================
-   WOLF / GENIX-INSPIRED COMMAND EXPERIENCE
+   WOLF SIGNATURE COMMAND EXPERIENCE
    Original visual language: obsidian, forged gold, crimson pulse.
    Presentation only — no application logic or controls are replaced.
    ========================================================== */
