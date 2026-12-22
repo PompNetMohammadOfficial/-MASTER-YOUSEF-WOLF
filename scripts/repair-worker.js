@@ -63,7 +63,7 @@ if (legacyCreatorCount > 0) {
   source = source.replace(legacyCreatorPattern, 'MASTER YOUSEF WOLF');
   changed = true;
 }
-if (/Pomp\\s*Net|Mohammad/i.test(source)) {
+if (/Pomp Net|Mohammad/i.test(source)) {
   throw new Error('Legacy upstream branding remains after replacement; refusing to publish.');
 }
 if (!source.includes('Created by MASTER YOUSEF WOLF')) {
