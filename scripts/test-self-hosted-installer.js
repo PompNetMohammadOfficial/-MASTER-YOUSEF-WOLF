@@ -32,7 +32,7 @@ assert.match(workflow, /vars\.CLOUDFLARE_ACCOUNT_ID/);
 assert.match(workflow, /node scripts\/prepare-self-hosted-config\.js/);
 assert.match(workflow, /wrangler deploy --config wrangler\.self-hosted\.deploy\.toml/);
 assert.match(workflow, /rm -f wrangler\.self-hosted\.deploy\.toml/);
-assert.match(docs, /does not import or overwrite existing users\/data/i);
+assert.match(docs, /does not import.*KV users/i);
 
 assert.throws(() => buildConfig(template, 'bad-account', databaseId), /CLOUDFLARE_ACCOUNT_ID/);
 assert.throws(() => buildConfig(template, accountId, 'bad-db'), /D1 database ID/);
