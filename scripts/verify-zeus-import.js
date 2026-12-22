@@ -19,7 +19,7 @@ const raw = execFileSync('git', ['show', 'HEAD:' + relativeFile], {
   maxBuffer: 8 * 1024 * 1024
 });
 const blobSha = crypto.createHash('sha1')
-  .update(Buffer.from('blob ' + raw.length + '\\0'))
+  .update(Buffer.from('blob ' + raw.length + '\0'))
   .update(raw)
   .digest('hex');
 
@@ -39,4 +39,4 @@ execFileSync(process.execPath, ['--input-type=module', '--check'], {
   input: source,
   stdio: ['pipe', 'inherit', 'inherit']
 });
-process.stdout.write('PASS: ZEUS Git blob matches upstream; D1 markers and JavaScript syntax are valid.\\n');
+process.stdout.write('PASS: ZEUS Git blob matches upstream; D1 markers and JavaScript syntax are valid.\n');
