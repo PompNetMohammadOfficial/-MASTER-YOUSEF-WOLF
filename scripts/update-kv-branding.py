@@ -101,7 +101,17 @@ def main() -> int:
         result = request("PUT", url, token, json.dumps(value, ensure_ascii=False).encode("utf-8"))
         if result.get("success") is not True:
             raise SystemExit("Cloudflare KV write was not confirmed successful.")
-    print("Cloudflare confirmed both KV writes.")
+
+    # Read back both values; a successful HTTP request alone is not enough.
+    verified_state = request("GET", state_url, token)
+    verified_settings = request("GET", settings_url, token)
+    if verified_state.get("announce") != state["announce"]:
+        raise SystemExit("Read-back verification failed for wolf_state.announce.")
+    if verified_settings.get("telegram") != support:
+        raise SystemExit("Read-back verification failed for panel_settings.telegram.")
+    if verified_settings.get("tgBotUrl") != settings["tgBotUrl"]:
+        raise SystemExit("Read-back verification failed for panel_settings.tgBotUrl.")
+    print("Cloudflare confirmed both KV writes and read-back verification passed.")
     return 0
 
 
