@@ -41,6 +41,7 @@ jobs:
         run: npm install --no-audit --no-fund
 
       - name: Verify Cloudflare credentials are configured
+        id: cloudflare_account
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         shell: bash
@@ -50,16 +51,18 @@ jobs:
             echo "::error::Missing CLOUDFLARE_API_TOKEN in GitHub Environment 'production'."
             exit 1
           fi
-          CLOUDFLARE_ACCOUNT_ID="$(sed -n 's/^account_id[[:space:]]*=[[:space:]]*"\\([^"]*\\)".*/\\1/p' wrangler.toml)"
+          CLOUDFLARE_ACCOUNT_ID="$(awk -F '"' '$1 ~ /^account_id[[:space:]]*=/ {print $2; exit}' wrangler.toml)"
           if [[ ! "$CLOUDFLARE_ACCOUNT_ID" =~ ^[a-fA-F0-9]{32}$ ]]; then
             echo "::error::wrangler.toml must contain the 32-character hexadecimal Cloudflare Account ID."
             exit 1
           fi
+          echo "account_id=$CLOUDFLARE_ACCOUNT_ID" >> "$GITHUB_OUTPUT"
           echo "Cloudflare token and configured Account ID are present; values are not displayed."
 
       - name: Verify Cloudflare token can access the selected account
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ steps.cloudflare_account.outputs.account_id }}
         shell: bash
         run: |
           set -euo pipefail
