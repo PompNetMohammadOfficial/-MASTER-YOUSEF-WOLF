@@ -111,29 +111,7 @@ jobs:
         env:
           ACCOUNT_ID: ${{ steps.cf.outputs.account_id }}
           D1_ID: ${{ steps.d1.outputs.database_id }}
-        run: |
-          set -euo pipefail
-          node --input-type=module <<'NODE'
-          import { readFileSync, writeFileSync } from 'node:fs';
-          const source = readFileSync('wrangler.wolf-staging.toml', 'utf8');
-          const account = process.env.ACCOUNT_ID || '';
-          const database = process.env.D1_ID || '';
-          if (!/^[a-fA-F0-9]{32}$/.test(account) || !/^[a-fA-F0-9-]{36}$/.test(database)) {
-            throw new Error('Cloudflare account or D1 ID is invalid.');
-          }
-          const config = source
-            .replace(/^name = "master-yousef-wolf-staging"$/m, 'name = "master-yousef-wolf"')
-            .replace(/^account_id = ".*"$/m, 'account_id = "' + account + '"')
-            .replace(/^database_name = "master-yousef-wolf-staging"$/m, 'database_name = "master-yousef-wolf"')
-            .replace(/^database_id = "00000000-0000-0000-0000-000000000000"$/m, 'database_id = "' + database + '"')
-            .replace(/^WORKER_NAME = "master-yousef-wolf-staging"$/m, 'WORKER_NAME = "master-yousef-wolf"');
-          if (config.includes('00000000-0000-0000-0000-000000000000') ||
-              !config.includes('main = "wolf-branded-worker.js"')) {
-            throw new Error('Generated deployment config failed safety checks.');
-          }
-          writeFileSync('wrangler.self-hosted.deploy.toml', config);
-          console.log('Generated a temporary per-account config; production wrangler.toml was not changed.');
-          NODE
+        run: node scripts/prepare-self-hosted-config.js
 
       - name: Apply WOLF D1 migrations
         env:
