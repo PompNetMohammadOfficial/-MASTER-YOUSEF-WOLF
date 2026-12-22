@@ -132,5 +132,37 @@ async function check(label,fn){await fn();process.stdout.write('PASS  '+label+'\
     assert.equal(r.status,401);assert.equal(JSON.stringify(db.users),before);
     adminAllowed=true;
   });
+  await check('Bulk status changes are verified and preserve identifiers',async()=>{
+    db.users.users.push({name:'second-capability-user',uuid:'preserve-uuid-002',subToken:'preserve-sub-token-002',enabled:false,expiry:0,quota:0,used:0,maxConn:10});
+    const j=await json(await call('/_my/api/users/bulk-status','POST',{action:'enable',names:['capability-test-user','second-capability-user','missing-user']}));
+    assert.equal(j.ok,true);assert.equal(j.verified,2);assert.equal(j.missing,1);
+    assert.equal(db.users.users[0].uuid,'preserve-uuid-001');
+    assert.equal(db.users.users[1].subToken,'preserve-sub-token-002');
+    assert.equal(db.users.users[1].enabled,true);
+  });
+  await check('Bulk status refuses changes while emergency kill switch is active',async()=>{
+    db.state.kill={on:true,savedEnabled:{},at:Date.now()};
+    const before=JSON.stringify(db.users);
+    const r=await call('/_my/api/users/bulk-status','POST',{action:'disable',names:['capability-test-user']});
+    assert.equal(r.status,409);assert.equal(JSON.stringify(db.users),before);
+    db.state.kill={on:false,savedEnabled:{},at:0};
+  });
+  await check('Backup export rejects unauthenticated requests',async()=>{
+    adminAllowed=false;
+    const r=await call('/_my/api/backup/export','GET');
+    assert.equal(r.status,401);
+    adminAllowed=true;
+  });
+  await check('Usage endpoint rejects unauthenticated requests',async()=>{
+    adminAllowed=false;
+    const r=await call('/_my/api/usage');
+    assert.equal(r.status,401);
+    adminAllowed=true;
+  });
+  await check('Bulk status rejects invalid actions without changing users',async()=>{
+    const before=JSON.stringify(db.users);
+    const r=await call('/_my/api/users/bulk-status','POST',{action:'erase',names:['capability-test-user']});
+    assert.equal(r.status,400);assert.equal(JSON.stringify(db.users),before);
+  });
   process.stdout.write('WOLF capability route tests passed: '+passed+'\n');
 })().catch(error=>{console.error(error);process.exit(1);});
