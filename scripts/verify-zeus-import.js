@@ -14,7 +14,7 @@ const expectedBlobSha = 'b54a7fbdb13d526a91aec227de698e48c3898ec8';
 
 // Read the Git object itself so checkout line-ending conversion cannot cause
 // a false mismatch between the committed blob and the upstream snapshot.
-const raw = execFileSync('git', ['show', 'HEAD:' + relativeFile], { encoding: 'buffer' });
+const raw = execFileSync('git', ['show', 'HEAD:' + relativeFile], {\n  encoding: 'buffer',\n  maxBuffer: 8 * 1024 * 1024\n});
 const blobSha = crypto.createHash('sha1')
   .update(Buffer.from('blob ' + raw.length + '\\0'))
   .update(raw)
