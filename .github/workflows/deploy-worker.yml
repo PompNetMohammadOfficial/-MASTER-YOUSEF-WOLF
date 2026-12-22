@@ -81,7 +81,7 @@ jobs:
             exit 1
           fi
           node --input-type=module <<'NODE'
-          const url = process.env.WORKER_URL.replace(/\\/$/, '');
+          const url = process.env.WORKER_URL.endsWith('/') ? process.env.WORKER_URL.slice(0, -1) : process.env.WORKER_URL;
           let response;
           for (let attempt = 1; attempt <= 8; attempt++) {
             try {
