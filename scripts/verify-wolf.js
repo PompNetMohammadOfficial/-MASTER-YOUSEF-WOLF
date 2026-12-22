@@ -19,7 +19,7 @@ const checks = [
   ['Login CSS injection hook exists', worker.includes('WOLF_LOGIN_CSS')],
   ['Core WOLF CSS injection hook exists', worker.includes('WOLF_CSS')],
   ['Official WOLF creator credit exists', worker.includes('Created by MASTER YOUSEF WOLF') && css.includes('ساخته و توسعه توسط MASTER YOUSEF WOLF')],
-  ['No legacy POMP NET or Mohammad branding remains', !/pomp\\s*net|mohammad/i.test(worker) && !/pomp\\s*net|mohammad/i.test(css)],
+  ['No legacy POMP NET or Mohammad branding remains', !/pomp\s*net|mohammad/i.test(worker) && !/pomp\s*net|mohammad/i.test(css)],
   ['All ten official WOLF config names are present', [
     '𝐒𝐓𝐄𝐑 𝐘𝐎𝐔𝐒𝐄𝐅 | 🐺 𝐖𝐎𝐋𝐅 𝐕𝐈𝐏',
     '🔥 𝐌𝐀𝐒𝐓𝐄𝐑 𝐘𝐎𝐔𝐒𝐄𝐅 | ⚡',
