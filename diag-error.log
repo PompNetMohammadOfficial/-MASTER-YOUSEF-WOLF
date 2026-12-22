@@ -1,4 +1,6 @@
---- https://wolf-diag-a.masteryousef125.workers.dev/ ---
-fresh-a-ok
---- https://wolf-diag-b.masteryousef125.workers.dev/ ---
+--- https://wolf-diag-size.masteryousef125.workers.dev/ ---
+size ok 1126400
+--- https://wolf-diag-nocompat.masteryousef125.workers.dev/ ---
+import only ok: function
+--- https://wolf-diag-b2.masteryousef125.workers.dev/ ---
 import only ok: function
