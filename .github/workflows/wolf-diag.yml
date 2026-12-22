@@ -24,18 +24,18 @@ jobs:
           node -e '
           const fs = require("fs");
           const lines = fs.readFileSync(process.env.GITHUB_WORKSPACE + "/vendor/wolf-core/worker.js", "utf8").split(/\r?\n/);
-          const fix = (arr) => { arr[0] = "const connect = null;"; return arr.join("\n"); };
-          fs.writeFileSync("v1.js", fix(lines.slice(0, 1773)));
-          const v2 = lines.slice();
-          v2.splice(7109, 16811 - 7110 + 1, "const HTML_TEMPLATES = {};");
-          fs.writeFileSync("v2.js", fix(v2));
-          fs.writeFileSync("d1.js", `export default { async fetch() { try { const m = await import("./v1.js"); return new Response("v1 import ok: " + typeof m.default.fetch); } catch (e) { return new Response("V1 ERROR: " + (e && e.stack ? e.stack : String(e)), { status: 500 }); } } };`);
-          fs.writeFileSync("d2.js", `export default { async fetch() { try { const m = await import("./v2.js"); return new Response("v2 import ok: " + typeof m.default.fetch); } catch (e) { return new Response("V2 ERROR: " + (e && e.stack ? e.stack : String(e)), { status: 500 }); } } };`);
+          const cuts = [3327, 5042, 6152, 6760];
+          cuts.forEach((cut, idx) => {
+            const arr = lines.slice(0, cut - 1);
+            arr[0] = "const connect = null;";
+            fs.writeFileSync("c" + idx + ".js", arr.join("\n") + "\nconst HTML_TEMPLATES = {};\n");
+            fs.writeFileSync("e" + idx + ".js", `export default { async fetch() { try { const m = await import("./c${idx}.js"); return new Response("cut${cut} import ok: " + typeof m.default.fetch); } catch (e) { return new Response("CUT${cut} ERROR: " + (e && e.stack ? e.stack : String(e)), { status: 500 }); } } };`);
+          });
           '
-          for n in 1 2; do
+          for n in 0 1 2 3; do
             cat > wrangler.toml <<EOF
-          name = "wolf-b$n"
-          main = "/tmp/fresh/d$n.js"
+          name = "wolf-c$n"
+          main = "/tmp/fresh/e$n.js"
           compatibility_date = "2024-11-06"
           compatibility_flags = ["nodejs_compat"]
           account_id = "6eab8193afc93a3ffea6d18d01bda477"
@@ -49,7 +49,7 @@ jobs:
         run: |
           set -uo pipefail
           sleep 8
-          { for u in https://wolf-b1.masteryousef125.workers.dev/ https://wolf-b2.masteryousef125.workers.dev/; do echo "--- $u ---"; curl -sS -m 20 "$u" | head -c 2000; echo; done; } > /tmp/diag-error.log 2>&1 || true
+          { for n in 0 1 2 3; do echo "--- wolf-c$n ---"; curl -sS -m 20 "https://wolf-c$n.masteryousef125.workers.dev/" | head -c 2000; echo; done; } > /tmp/diag-error.log 2>&1 || true
           node -e '
           (async () => {
             const fs = require("node:fs");
