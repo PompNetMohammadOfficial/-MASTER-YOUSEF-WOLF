@@ -196,11 +196,11 @@ async function check(label,fn){await fn();process.stdout.write('PASS  '+label+'\
     }));
     assert.equal(j.ok,true,JSON.stringify(j));
     assert.equal(j.configs.locations,2);
-    assert.match(j.configs.vless,/eu\\.example\\.com/);
-    assert.match(j.configs.vless,/us\\.example\\.com/);
+    assert.match(j.configs.vless,/eu\.example\.com/);
+    assert.match(j.configs.vless,/us\.example\.com/);
     assert.equal((j.configs.clashYaml.match(/type: vless/g)||[]).length,2);
     const decoded=Buffer.from(j.configs.subscriptionBase64,'base64').toString('utf8');
-    assert.equal(decoded.split('\\n').length,6);
+    assert.equal(decoded.split('\n').length,6);
   });
   await check('Multi-location preview refuses more than eight endpoints',async()=>{
     const base={name:'WOLF',host:'node.example.com',port:443,uuid:'123e4567-e89b-42d3-a456-426614174000',password:'strong-test-password'};
