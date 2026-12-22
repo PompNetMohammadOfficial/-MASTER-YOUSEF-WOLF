@@ -107,6 +107,23 @@ try {
   assert(!decodedSubscription.includes("ZEUS |") && !decodedSubscription.includes("@ZEUS_PANEL_BOT"), "Subscription must not expose legacy product branding");
   assert((subscription.headers.get("Profile-Title") || "").startsWith("base64:"), "Subscription response must set the WOLF profile title header");
 
+  const feedResponse = await request(base + "/feed/wolf_ci_test");
+  const feedText = await feedResponse.text();
+  const feedDecoded = Buffer.from(feedText, "base64").toString("utf8");
+  assert(feedResponse.status === 200 && feedDecoded.includes("vless://"), "The panel's actual /feed subscription route must return VLESS content");
+  assert(feedDecoded.includes("MASTER%20YOUSEF%20WOLF") || feedDecoded.includes("MASTER YOUSEF WOLF"), "The /feed subscription must carry WOLF branding");
+  assert(!feedDecoded.includes("@ZEUS_PANEL_BOT") && !feedDecoded.includes("ZEUS%20%7C"), "The /feed subscription must not expose legacy product labels");
+
+  const statusResponse = await request(base + "/status/wolf_ci_test");
+  const statusHtml = await statusResponse.text();
+  const visibleStatusText = statusHtml
+    .replace(/<script\b[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style\b[\s\S]*?<\/style>/gi, " ")
+    .replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/<[^>]+>/g, " ");
+  assert(statusResponse.status === 200 && visibleStatusText.includes("MASTER YOUSEF WOLF"), "The public user status page must display WOLF branding");
+  assert(!/ZEUS|زئوس/i.test(visibleStatusText), "The public status page must not display legacy branding");
+
   const yamlResponse = await request(base + "/yaml/wolf_ci_test");
   const yamlText = await yamlResponse.text();
   assert(yamlResponse.status === 200 && yamlText.includes("MASTER YOUSEF WOLF"), "Clash YAML profile metadata must use WOLF identity");
