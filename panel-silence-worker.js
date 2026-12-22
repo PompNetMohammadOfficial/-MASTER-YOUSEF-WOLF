@@ -634,6 +634,7 @@ async function handleMyRoute(req, env, ctx, originalFetch){
   if (path === '/_my/api/ticket/reply' && method === 'POST'){
     if (!admin) return jout({error:'unauthorized'}, 401);
     const body = await readBody(req);
+    if (!body || typeof body.id !== 'string' || !body.id.trim() || typeof body.text !== 'string' || !body.text.trim() || body.text.length > 4000) return jout({error:'invalid ticket reply'}, 400);
     const st = await getWolfState(env);
     const t = (st.tickets||[]).find(x=>x.id===body.id);
     if (!t) return jout({error:'یافت نشد'}, 404);
