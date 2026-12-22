@@ -11,83 +11,62 @@
 
 [![Cloudflare Workers](https://img.shields.io/badge/Runtime-Cloudflare%20Workers-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)](https://workers.cloudflare.com/)
 [![Wrangler](https://img.shields.io/badge/Deploy-Wrangler-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)](https://developers.cloudflare.com/workers/wrangler/)
-[![Design](https://img.shields.io/badge/Design-WOLF%20SIGNATURE-9b1c2a?style=for-the-badge)](#-visual-identity)
 
-**کدنویسی شده توسط تیم پمپ نت محمد**
-
-*نام و هویت اختصاصی محصول: MASTER YOUSEF WOLF*
+**ساخته و توسعه توسط MASTER YOUSEF**
 
 </div>
 
 ---
 
-## 🐺 درباره پروژه | ABOUT THE PANEL
+## 🐺 هویت پروژه
 
-**MASTER YOUSEF WOLF** یک پروژه پنل مدیریتی مبتنی بر Cloudflare Workers است که با هویت بصری مستقل، ظاهر اختصاصی و تمرکز بر تجربه کاربری موبایل ارائه می‌شود.
+**MASTER YOUSEF WOLF** یک پنل مبتنی بر Cloudflare Workers با هویت مستقل، رابط تاریک و جزئیات مشکی، طلایی و زرشکی است.
 
-هدف این نسخه، ساخت تجربه‌ای متمایز و حرفه‌ای است: رابطی تاریک و سینمایی، جزئیات فلزی، نشان گرگ تاج‌دار و ترکیب رنگ مشکی، طلایی و قرمز. لایه طراحی اختصاصی از منطق اصلی Worker جدا نگه داشته شده تا تغییرات ظاهری تا حد امکان بدون دست‌کاری بی‌مورد هسته برنامه انجام شوند.
+- نام محصول، داشبورد و پنل: **MASTER YOUSEF WOLF**
+- نام سازنده و اعتباردهی داخل پنل: **MASTER YOUSEF**
+- کانال رسمی: [@vpnstan1](https://t.me/vpnstan1)
+- پشتیبانی رسمی: [@Kmnbvczx0090](https://t.me/Kmnbvczx0090)
+- نشان اصلی: گرگ تاج‌دار
+- طراحی: موبایل‌محور، واکنش‌گرا و مستقل از منطق احراز هویت
 
-> **شعار پروژه:** قدرت در هویت، دقت در کنترل، شفافیت در عملکرد.
-
-## 👑 هویت بصری | VISUAL IDENTITY
-
-<div align="center">
-<img src="assets/master-yousef-wolf-logo.svg" alt="MASTER YOUSEF WOLF emblem" width="260"/>
-</div>
-
-- **نشان اصلی:** گرگ تاج‌دار؛ نماد تمرکز، اقتدار و هویت مستقل پروژه.
-- **رنگ پایه:** مشکی عمیق و خاکستری زغالی.
-- **رنگ امضا:** طلایی متالیک برای جزئیات ممتاز.
-- **رنگ انرژی:** قرمز زرشکی برای تأکیدها و عناصر کلیدی.
-- **تجربه نمایش:** طراحی واکنش‌گرا با اولویت نمایشگرهای موبایل.
-- **امضای سازنده:** کدنویسی شده توسط تیم پمپ نت محمد.
-
-## ✦ ویژگی‌های طراحی و ساختار
-
-| بخش | توضیحات |
-|---|---|
-| هویت اختصاصی | نام، نشان و زبان بصری MASTER YOUSEF WOLF |
-| رابط کاربری | پوسته تاریک با تأکیدهای طلایی و قرمز |
-| لایه استایل | فایل مستقل `branding/wolf-ui.css` |
-| اجرای لبه‌ای | ساختار مبتنی بر Cloudflare Workers |
-| انتشار | گردش‌کار دستی GitHub Actions و Wrangler |
-| امنیت | نگهداری اطلاعات محرمانه در Secrets، نه داخل کد |
-
-## 🧭 نقشه فایل‌های پروژه
+## ✦ ساختار پروژه
 
 | مسیر | کاربرد |
 |---|---|
-| `panel-silence-worker.js` | برنامه اصلی Worker |
-| `branding/wolf-ui.css` | استایل اختصاصی MASTER YOUSEF WOLF |
-| `assets/master-yousef-wolf-logo.svg` | نشان برداری اصلی پروژه |
-| `assets/master-yousef-wolf-banner.svg` | بنر README |
-| `scripts/repair-worker.js` | اتصال لایه استایل/برندینگ به پاسخ Worker |
-| `scripts/verify-wolf.js` | بررسی ایستای برندینگ |
-| `.github/workflows/deploy-worker.yml` | گردش‌کار انتشار دستی |
-| `wrangler.toml` | تنظیمات Wrangler و Worker |
+| `panel-silence-worker.js` | هسته اصلی Worker |
+| `branding/wolf-ui.css` | پوسته اختصاصی WOLF |
+| `assets/master-yousef-wolf-logo.svg` | نشان اصلی |
+| `assets/master-yousef-wolf-banner.svg` | بنر پروژه |
+| `scripts/repair-worker.js` | اصلاحات محدود و کنترل‌شده روی خروجی Worker |
+| `scripts/verify-wolf.js` | دروازه بررسی ایستای انتشار |
+| `.github/workflows/deploy-worker.yml` | انتشار دستی Cloudflare |
+| `wrangler.toml` | تنظیمات Worker و bindingها |
 
-## 🚦 وضعیت شفاف پروژه | VERIFIED STATUS
+## 📡 اطلاعات رسمی
 
-این جدول بین وجود فایل‌ها، بررسی خودکار و عملکرد واقعی سرویس تفاوت قائل می‌شود.
+- **Telegram Channel:** https://t.me/vpnstan1
+- **Support:** https://t.me/Kmnbvczx0090
+- **Creator:** MASTER YOUSEF WOLF
 
-| مورد | وضعیت شواهد |
+کانال و پشتیبانی دو مقصد مستقل هستند و نباید به‌جای یکدیگر نمایش داده شوند.
+
+## 🚦 وضعیت تأیید
+
+| مورد | وضعیت |
 |---|---|
-| فایل‌های لوگو و بنر | در شاخه `main` ثبت شده‌اند |
-| استایل WOLF | در `branding/wolf-ui.css` موجود است |
-| اسکریپت بررسی برندینگ | در مخزن موجود است |
-| بررسی خودکار قبلی شاخه main | اجرای بررسی‌شده قبلی موفق بوده است |
+| فایل‌های برندینگ WOLF | موجود در مخزن |
+| اصلاحات اعتباردهی قدیمی | در شاخه اصلاح برند آماده بررسی |
+| بررسی ایستای قبلی Worker | موفق |
 | انتشار Production روی Cloudflare | هنوز تأیید نشده |
-| ورود مدیر در سرویس زنده | هنوز تست نشده |
-| مدیریت کاربران و تنظیمات | هنوز در سرویس زنده تست نشده |
-| لینک اشتراک و QR | هنوز در سرویس زنده تست نشده |
-| محاسبه ترافیک و انقضا | هنوز در سرویس زنده تست نشده |
-| اتصال کلاینت V2Ray | هنوز تست نشده |
+| ورود مدیر و نشست پایدار | تست زنده لازم است |
+| کاربران، اشتراک و QR | تست زنده لازم است |
+| اتصال کلاینت V2RayNG | تست زنده لازم است |
 
-**اصل شفافیت:** ظاهر اختصاصی به‌تنهایی تضمین‌کننده عملکرد عملیاتی نیست. هر قابلیت فقط پس از تست واقعی روی سرویس منتشرشده، تأییدشده محسوب می‌شود.
+**شفافیت:** موفقیت GitHub Actions یا Wrangler dry-run به‌تنهایی به معنی سالم بودن Worker زنده نیست.
 
 ## 🧪 بررسی محلی
 
-پیش‌نیاز: نسخه پشتیبانی‌شده Node.js و npm.
+پیش‌نیاز: Node.js و npm.
 
 ```bash
 npm install
@@ -101,42 +80,30 @@ cp .dev.vars.example .dev.vars
 npm run dev
 ```
 
-مقادیر واقعی و محرمانه را فقط در فایل محلیِ خارج از Git یا Secret Manager مناسب قرار دهید؛ هرگز آن‌ها را Commit نکنید.
+مقادیر محرمانه را فقط در فایل محلی خارج از Git یا Secret Manager نگه دارید.
 
-## ☁️ انتشار روی Cloudflare
+## ☁️ انتشار Production
 
-انتشار Production عمداً دستی است:
+گردش‌کار انتشار دستی است و به تأیید صریح نیاز دارد:
 
-1. در GitHub وارد **Settings → Environments** شوید.
-2. محیطی با نام دقیق `production` بسازید یا همان محیط را باز کنید.
-3. این دو مورد را به‌عنوان **Environment secrets داخل production** اضافه کنید:
+1. در GitHub به **Settings → Environments → production** بروید.
+2. دو Secret با نام‌های دقیق زیر ثبت کنید:
    - `CLOUDFLARE_API_TOKEN`
    - `CLOUDFLARE_ACCOUNT_ID`
-4. از بخش Actions گردش‌کار **Deploy Worker** را باز کنید.
-5. مقدار تأیید انتشار را روی `yes` بگذارید و اجرا کنید.
-6. موفقیت اجرای Workflow و پاسخ آدرس زنده Worker را جداگانه بررسی کنید.
+3. مقدار Account ID باید متعلق به همان حساب Cloudflare باشد که Worker در آن قرار دارد.
+4. از **Actions → Deploy MASTER YOUSEF WOLF Worker** گردش‌کار را اجرا کنید.
+5. گزینه تأیید انتشار را روی `yes` قرار دهید.
+6. نتیجه انتشار و پاسخ زنده Worker را جداگانه بررسی کنید.
 
-**توجه:** ساختن دو Environment با نام این کلیدها، با ساختن Secretهایی با همین نام داخل محیط `production` یکسان نیست.
+- [GitHub Actions](../../actions/workflows/deploy-worker.yml)
+- [GitHub Environments](../../settings/environments)
+- [Cloudflare Workers Dashboard](https://dash.cloudflare.com/?to=/:account/workers-and-pages)
 
-- [مشاهده GitHub Actions](../../actions/workflows/deploy-worker.yml)
-- [تنظیمات Environmentها](../../settings/environments)
-- [داشبورد Cloudflare Workers](https://dash.cloudflare.com/?to=/:account/workers-and-pages)
+## 🔐 امنیت
 
-انتشار تا زمانی که Workflow موفق نشود و آدرس زنده بررسی نشود، کامل اعلام نمی‌شود.
-
-## 🔐 استاندارد امنیت
-
-- توکن Cloudflare، رمز مدیر، کلید خصوصی و اطلاعات کاربران را در README، کد یا تصویر عمومی قرار ندهید.
-- اگر اطلاعات محرمانه‌ای افشا شد، آن را باطل یا تعویض کنید؛ حذف از آخرین نسخه فایل کافی نیست.
-- برای تنظیمات Production از Secret Manager استفاده کنید.
-- از اطلاعات واقعی کاربران در نمونه‌ها و تصاویر نمایشی استفاده نکنید.
-
-## 📡 ارتباط و دنبال‌کردن پروژه
-
-- Support: [@Kmnbvczx0090](https://t.me/Kmnbvczx0090)
-- Telegram channel: [@vpnstan1](https://t.me/vpnstan1)
-- Instagram: [mohammad_panel_pomp_net](https://instagram.com/mohammad_panel_pomp_net)
-- YouTube: [pompnetmohammad_m](https://youtube.com/@pompnetmohammad_m)
+- رمز مدیر، UUID، توکن ربات و API Key را در کد یا فایل عمومی قرار ندهید.
+- رمزهایی که در گفتگو یا مخزن عمومی افشا شده‌اند باید تعویض شوند.
+- اطلاعات واقعی کاربران را در نمونه‌ها و گزارش‌های عمومی منتشر نکنید.
 
 ---
 
@@ -145,7 +112,7 @@ npm run dev
 <img src="assets/master-yousef-wolf-logo.svg" alt="MASTER YOUSEF WOLF" width="150"/>
 
 ### 🐺 MASTER YOUSEF WOLF
-**کدنویسی شده توسط تیم پمپ نت محمد**
+**ساخته و توسعه توسط MASTER YOUSEF**
 
 *Built with focus. Styled with purpose. Operated with transparency.*
 
