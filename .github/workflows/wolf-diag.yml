@@ -40,7 +40,7 @@ jobs:
         run: |
           set -uo pipefail
           W="$GITHUB_WORKSPACE/node_modules/.bin/wrangler"
-          "$W" tail wolf-diag-core --format json > /tmp/tail.log 2>&1 &
+          "$W" tail wolf-diag-core --config /tmp/core/wrangler.toml --format json > /tmp/tail.log 2>&1 &
           TPID=$!
           sleep 8
           curl -sS -m 15 https://wolf-diag-core.masteryousef125.workers.dev/ > /tmp/root.txt 2>&1 || true
@@ -52,8 +52,11 @@ jobs:
           (async () => {
             const fs = require("node:fs");
             const content = fs.readFileSync("/tmp/diag-error.log", "utf8").slice(0, 20000);
-            const body = JSON.stringify({ message: "WOLF diagnostic log", content: Buffer.from(content).toString("base64"), branch: "main" });
-            const res = await fetch("https://api.github.com/repos/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF/contents/diag-error.log", { method: "PUT", headers: { Authorization: "Bearer " + process.env.GITHUB_TOKEN, "Content-Type": "application/json", "User-Agent": "wolf-diag" }, body });
+            const get = await fetch("https://api.github.com/repos/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF/contents/diag-error.log", { headers: { Authorization: "Bearer " + process.env.GITHUB_TOKEN, "User-Agent": "wolf-diag" } });
+            const old = get.ok ? await get.json() : null;
+            const payload = { message: "WOLF diagnostic log", content: Buffer.from(content).toString("base64"), branch: "main" };
+            if (old && old.sha) payload.sha = old.sha;
+            const res = await fetch("https://api.github.com/repos/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF/contents/diag-error.log", { method: "PUT", headers: { Authorization: "Bearer " + process.env.GITHUB_TOKEN, "Content-Type": "application/json", "User-Agent": "wolf-diag" }, body: JSON.stringify(payload) });
             console.log("upload status", res.status);
           })();
           '
