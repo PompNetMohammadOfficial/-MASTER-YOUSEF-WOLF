@@ -11,6 +11,8 @@ const read = (name) => fs.readFileSync(path.join(root, name), 'utf8');
 const worker = read('panel-silence-worker.js');
 const css = read('branding/wolf-ui.css');
 const wrangler = read('wrangler.toml');
+const managePage = read('modules/wolf-manage-page.js');
+const capabilityRoutes = read('modules/wolf-capability-routes.js');
 
 const checks = [
   ['Worker default export exists', worker.includes('export{sn as default}')],
@@ -48,7 +50,12 @@ const checks = [
   ['Subscription URLs normalize a full PUBLIC_URL without double https prefix', worker.includes("const publicHost = (env.PUBLIC_URL || new URL(req.url).host).toString().trim()") && worker.includes("const pubUrl = (env.PUBLIC_URL || url.host).toString().trim()")],
   ['Worker main points to the existing core', wrangler.includes('main = "panel-silence-worker.js"')],
   ['KV binding is configured', wrangler.includes('[[kv_namespaces]]') && wrangler.includes('binding = "KV"')],
-  ['LiveCounter binding is configured', wrangler.includes('name = "LiveCounter"') && wrangler.includes('class_name = "LiveCounter"')]
+  ['LiveCounter binding is configured', wrangler.includes('name = "LiveCounter"') && wrangler.includes('class_name = "LiveCounter"')],
+  ['WOLF management page module exists', managePage.includes('function wolfManagePageHTML') && managePage.includes('noindex,nofollow')],
+  ['Additive user detail and update routes exist', capabilityRoutes.includes("path === '/_my/api/user/detail'") && capabilityRoutes.includes("path === '/_my/api/user/update'")],
+  ['Usage reset is admin-gated and read-back verified', capabilityRoutes.includes("path === '/_my/api/user/reset-usage'") && capabilityRoutes.includes("if (!admin) return jout({error:'unauthorized'}, 401);") && capabilityRoutes.includes('Number(saved.used)!==0')],
+  ['No user deletion route was added', !capabilityRoutes.includes('delete-user') && !capabilityRoutes.includes('users.splice')],
+  ['Health endpoint reports KV read status', capabilityRoutes.includes("path === '/_my/api/health'") && capabilityRoutes.includes('kvReadable:kvReadable')]
 ];
 
 let failed = false;
