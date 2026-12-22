@@ -15,6 +15,8 @@ const managePage = read('modules/wolf-manage-page.js');
 const capabilityRoutes = read('modules/wolf-capability-routes.js');
 const pagesBuild = read('scripts/build-pages.js');
 const packageJson = JSON.parse(read('package.json'));
+const rootPage = read('index.html');
+const publicPage = read('public/index.html');
 
 const checks = [
   ['Worker default export exists', worker.includes('export{sn as default}')],
@@ -64,7 +66,8 @@ const checks = [
   ['Management page exposes usage and backup controls', managePage.includes('refreshOps') && managePage.includes('downloadBackup') && managePage.includes('/_my/api/backup/export')],
   ['Management page includes ticket reply and close controls', managePage.includes('loadTickets') && managePage.includes('/_my/api/ticket/reply') && managePage.includes('close:true')],
   ['Management page exposes bulk user activation and deactivation controls', managePage.includes('bulkEnable') && managePage.includes('bulkDisable') && managePage.includes('/_my/api/users/bulk-status')],
-  ['Cloudflare Pages build command generates static entry output', packageJson.scripts.build === 'node scripts/build-pages.js' && pagesBuild.includes("['public', 'dist', 'build']") && pagesBuild.includes('index.html')]
+  ['Cloudflare Pages build command generates static entry output', packageJson.scripts.build === 'node scripts/build-pages.js' && pagesBuild.includes("['public', 'dist', 'build']") && pagesBuild.includes('index.html')],
+  ['Static Pages entry points target the existing Worker and WOLF support', rootPage.includes('master-yousef-wolf.g7781222.workers.dev') && publicPage.includes('master-yousef-wolf.g7781222.workers.dev') && rootPage.includes('t.me/Kmnbvczx0090')]
 ];
 
 let failed = false;
