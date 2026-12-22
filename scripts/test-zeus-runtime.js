@@ -43,11 +43,43 @@ try {
   });
   assert(badLogin.status === 401, "Wrong password must be rejected with HTTP 401; got " + badLogin.status);
 
-  const goodLogin = await fetch(base + "/api/login", {
+  const goodLogin = await request(base + "/api/login", {
     method: "POST", headers: { "content-type": "application/json" },
     body: JSON.stringify({ password: "WolfStagePass_2026!" })
   });
   assert(goodLogin.status === 200 && goodLogin.headers.get("set-cookie")?.includes("panel_session="), "Correct password must create a session");
+  const authCookie = goodLogin.headers.get("set-cookie")?.split(";")[0];
+  assert(authCookie?.startsWith("panel_session="), "Login response must include an authenticated session cookie");
+
+  const userList = await request(base + "/api/users", { headers: { cookie: authCookie } });
+  assert(userList.status === 200, "Authenticated user list must return HTTP 200; got " + userList.status);
+  const userListBody = await userList.json();
+  assert(Array.isArray(userListBody.users), "User list must return a users array");
+
+  const createUser = await request(base + "/api/users", {
+    method: "POST", headers: { "content-type": "application/json", cookie: authCookie },
+    body: JSON.stringify({ username: "wolf_ci_test", limit_gb: 1, expiry_days: 30, ips: "127.0.0.1", tls: "on", port: "443", connection_type: "vless", auto_rotate_ip: 0 })
+  });
+  const createBody = await createUser.json();
+  assert(createUser.status === 200 && createBody.success === true && createBody.user?.uuid, "User creation must persist a UUID; got " + JSON.stringify(createBody));
+
+  const persistedList = await request(base + "/api/users", { headers: { cookie: authCookie } });
+  const persistedBody = await persistedList.json();
+  assert(persistedBody.users?.some((u) => u.username === "wolf_ci_test"), "Created user must appear in persisted D1 user list");
+
+  const subscription = await request(base + "/sub/wolf_ci_test");
+  const subscriptionText = await subscription.text();
+  const decodedSubscription = Buffer.from(subscriptionText, "base64").toString("utf8");
+  assert(subscription.status === 200 && decodedSubscription.includes("vless://"), "Subscription endpoint must return a VLESS configuration; got " + subscription.status + " " + subscriptionText.slice(0, 160));
+
+  const updateUser = await request(base + "/api/users/wolf_ci_test", {
+    method: "PUT", headers: { "content-type": "application/json", cookie: authCookie },
+    body: JSON.stringify({ limit_gb: 2, expiry_days: 45, ips: "127.0.0.1", tls: "on", port: "443", connection_type: "vless" })
+  });
+  assert(updateUser.status === 200 && (await updateUser.json()).success === true, "User update must persist through D1");
+
+  const deleteUser = await request(base + "/api/users/wolf_ci_test", { method: "DELETE", headers: { cookie: authCookie } });
+  assert(deleteUser.status === 200 && (await deleteUser.json()).success === true, "Disposable smoke-test user must be removable");
 
   const missingSub = await request(base + "/sub/no-such-user");
   assert(missingSub.status === 404, "Unknown subscription user must return HTTP 404; got " + missingSub.status);
@@ -55,7 +87,7 @@ try {
   const logout = await request(base + "/api/logout", { method: "POST" });
   assert(logout.status === 200 && /Expires=Thu, 01 Jan 1970/i.test(logout.headers.get("set-cookie") || ""), "Logout must clear session cookie");
 
-  console.log("PASS: ZEUS local D1 runtime setup, login, wrong-password rejection, authenticated panel, subscription 404 and logout.");
+  console.log("PASS: ZEUS local D1 runtime setup, login, wrong-password rejection, authenticated panel, D1 user create/list/update/delete, VLESS subscription generation, unknown-user 404 and logout.");
 } finally {
   child.kill("SIGTERM");
 }
