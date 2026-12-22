@@ -27,6 +27,8 @@
 - کانال رسمی: [@vpnstan1](https://t.me/vpnstan1)
 - پشتیبانی رسمی: [@Kmnbvczx0090](https://t.me/Kmnbvczx0090)
 - نشان اصلی: گرگ تاج‌دار
+- سازنده و اعتبار پنل: فقط MASTER YOUSEF WOLF
+- ساخت کانفیگ جدید: انتخاب از فهرست ۱۰ نام رسمی WOLF
 - طراحی: موبایل‌محور، واکنش‌گرا و مستقل از منطق احراز هویت
 
 ## ✦ ساختار پروژه
@@ -89,7 +91,9 @@ npm run dev
 1. در GitHub به **Settings → Environments → production** بروید.
 2. دو Secret با نام‌های دقیق زیر ثبت کنید:
    - `CLOUDFLARE_API_TOKEN`
-3. Account ID حسابی که KV namespace مشترک مبدأ و مقصد در آن ساخته شده، در `wrangler.toml` ثبت شده است؛ نیازی به Secret جداگانه برای Account ID نیست.
+3. Account ID حسابی که KV namespace مشترک در آن است، در `wrangler.toml` ثبت شده است؛ نیازی به Secret جداگانه برای Account ID نیست.
+4. برای تنظیم رمز پنل، یک Secret با نام `WOLF_ADMIN_PASSWORD` در همان Environment بساز؛ مقدار آن را فقط در GitHub Secrets وارد کن و هرگز داخل فایل یا پیام عمومی قرار نده.
+5. برای اعمال تنظیمات هویتی و رمز، از **Actions → Configure MASTER YOUSEF WOLF settings** استفاده کن و تأیید را روی `yes` بگذار.
 4. از **Actions → Deploy MASTER YOUSEF WOLF Worker** گردش‌کار را اجرا کنید.
 5. گزینه تأیید انتشار را روی `yes` قرار دهید.
 6. نتیجه انتشار و پاسخ زنده Worker را جداگانه بررسی کنید.
