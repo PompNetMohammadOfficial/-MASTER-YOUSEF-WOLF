@@ -1,4 +1,1 @@
---- ROOT BODY ---
-error code: 1101
-
---- TAIL LOG ---
+import ok: function
