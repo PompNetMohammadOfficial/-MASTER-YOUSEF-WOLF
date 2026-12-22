@@ -211,7 +211,7 @@ export default {
     if (url.pathname === "/panel" || url.pathname === "/") {
       const html = await transformed.text();
       const releaseScript = '<script>window.checkAutoUpdateSetup=async function(){return {has_token:false,auto_update:false,update_method:"github_actions"};};window.handleAutoUpdateToggle=async function(el){if(el){el.checked=false;el.disabled=false;}if(typeof showToast==="function")showToast("انتشار نسخه فقط از GitHub Actions انجام می‌شود.");else alert("انتشار نسخه فقط از GitHub Actions انجام می‌شود.");};window.applyUpdate=function(){window.open("' + GITHUB_ACTIONS_URL + '","_blank","noopener");};</script>';
-      const brandedHtml = html.replace(/<\\/body>/i, releaseScript + "</body>");
+      const brandedHtml = html.replace(/<\/body>/i, releaseScript + "</body>");
       return new Response(brandedHtml, { status: transformed.status, statusText: transformed.statusText, headers: transformed.headers });
     }
     return transformed;
