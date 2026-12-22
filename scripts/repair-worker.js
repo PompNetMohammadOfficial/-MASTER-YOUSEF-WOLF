@@ -37,6 +37,26 @@ if (lines[footer].endsWith('\\')) {
 }
 source = lines.join('\n');
 
+// Normalize PUBLIC_URL before constructing subscription links.
+// wrangler.toml stores a full https:// URL; prefixing it again produced
+// malformed https://https://... links in Telegram and dashboard flows.
+const botSubUrlOld = "    const subUrl = nosub ? '(بدون ساب)' : ('https://'+env.PUBLIC_URL+'/sub?token='+subToken);";
+const botSubUrlNew = "    const publicHost = (env.PUBLIC_URL || new URL(req.url).host).toString().trim().replace(/^https?:\\/\\//i, '').replace(/\\/+$/, '');\n    const subUrl = nosub ? '(بدون ساب)' : ('https://' + publicHost + '/sub?token=' + subToken);";
+if (source.includes(botSubUrlOld)) {
+  source = source.replace(botSubUrlOld, botSubUrlNew);
+  changed = true;
+} else if (!source.includes("const publicHost = (env.PUBLIC_URL || new URL(req.url).host)")) {
+  throw new Error('Telegram subscription URL expression changed; refusing an unverified rewrite.');
+}
+
+const apiSubUrlOld = "    const pubUrl = env.PUBLIC_URL || url.host;";
+const apiSubUrlNew = "    const pubUrl = (env.PUBLIC_URL || url.host).toString().trim().replace(/^https?:\\/\\//i, '').replace(/\\/+$/, '');";
+if (source.includes(apiSubUrlOld)) {
+  source = source.replace(apiSubUrlOld, apiSubUrlNew);
+  changed = true;
+} else if (!source.includes("const pubUrl = (env.PUBLIC_URL || url.host).toString().trim()")) {
+  throw new Error('Dashboard subscription URL expression changed; refusing an unverified rewrite.');
+}
 // Keep the public channel and support account separate.
 const officialChannelLine = "body = body.split('https://t.me/SUKOT1344').join('https://t.me/vpnstan1');";
 const incorrectSupportMapping = "body = body.split('https://t.me/SUKOT1344').join('https://t.me/Kmnbvczx0090');";
