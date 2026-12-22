@@ -12,7 +12,7 @@ This runtime intentionally does **not** replace the WOLF Worker. It runs the imp
 6. Deploy only the isolated staging Worker:
    `npx wrangler deploy --config wrangler.zeus.toml`
 
-The ZEUS source requires D1 binding `DB`. It optionally uses `SESSIONS` Durable Object binding for its Telegram WebSocket session path; without it the source has a direct WebSocket fallback. Do not expose an admin panel to the public until setup-password, login, logout, user CRUD, subscription and client-import tests pass.
+The ZEUS source requires D1 binding `DB`. It optionally uses `SESSIONS` Durable Object binding for its Telegram WebSocket session path; without it the source has a direct WebSocket fallback. Do not expose an admin panel to the public until setup-password, login, logout, user CRUD, subscription and client-import tests pass. The automated local smoke test currently covers setup, password rejection/acceptance, panel access, unknown-user subscription lookup and logout; it is not a V2RayNG network-connectivity test.
 
 ## Safety boundary
 - WOLF production remains configured by `wrangler.toml` and keeps its KV and `LiveCounter` Durable Object.
