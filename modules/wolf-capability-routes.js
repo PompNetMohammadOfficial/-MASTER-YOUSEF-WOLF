@@ -51,7 +51,11 @@
     const users = await kvGet(env, 'panel_users', {users:[]});
     const u = (users.users||[]).find(x=>x.name===name);
     if (!u) return jout({error:'کاربر پیدا نشد'}, 404);
-    if (typeof body.enabled === 'boolean') u.enabled = body.enabled;
+    if (typeof body.enabled === 'boolean'){
+      const state = await getWolfState(env);
+      if (body.enabled && state.kill && state.kill.on) return jout({error:'کلید قطع اضطراری فعال است؛ ابتدا آن را غیرفعال کنید'}, 409);
+      u.enabled = body.enabled;
+    }
     if (body.extendDays !== undefined){
       const days = Number(body.extendDays);
       if (!Number.isInteger(days) || days < 0 || days > 36500) return jout({error:'تعداد روز تمدید نامعتبر است'}, 400);
@@ -73,6 +77,29 @@
     const saved = (check.users||[]).find(x=>x.name===name);
     if (!saved) return jout({error:'ذخیره انجام شد اما بازخوانی تأیید نشد'}, 503);
     return jout({ok:true,user:{name:saved.name,enabled:!!saved.enabled,expiry:Number(saved.expiry)||0,quota:Number(saved.quota)||0,used:Number(saved.used)||0,maxConn:Number(saved.maxConn)||10,note:(saved.note||'').toString().slice(0,500)}});
+  }
+  if (path === '/_my/api/users/bulk-status' && method === 'POST'){
+    if (!admin) return jout({error:'unauthorized'}, 401);
+    const body = await readBody(req);
+    const action = body.action;
+    if (action !== 'enable' && action !== 'disable') return jout({error:'عملیات نامعتبر است'}, 400);
+    const names = Array.isArray(body.names) ? [...new Set(body.names.map(x=>String(x).trim()).filter(x=>x && x.length<=120))] : [];
+    if (!names.length || names.length > 50) return jout({error:'بین ۱ تا ۵۰ کاربر انتخاب کنید'}, 400);
+    const state = await getWolfState(env);
+    if (state.kill && state.kill.on) return jout({error:'کلید قطع اضطراری فعال است؛ ابتدا آن را غیرفعال کنید'}, 409);
+    const users = await kvGet(env, 'panel_users', {users:[]});
+    const selected = new Set(names);
+    let changedCount = 0, missingCount = 0;
+    for (const u of (users.users||[])){
+      if (selected.has(u.name)){ if (!!u.enabled !== (action === 'enable')) changedCount++; u.enabled = action === 'enable'; selected.delete(u.name); }
+    }
+    missingCount = selected.size;
+    if (!await kvSet(env, 'panel_users', users)) return jout({error:'ذخیره در KV ناموفق بود'}, 503);
+    const check = await kvGet(env, 'panel_users', {users:[]});
+    const expected = action === 'enable';
+    const verified = (check.users||[]).filter(u=>names.includes(u.name) && !!u.enabled === expected).length;
+    if (verified !== names.length - missingCount) return jout({error:'بازخوانی تغییر گروهی کامل تأیید نشد'}, 503);
+    return jout({ok:true,action:action,updated:changedCount,missing:missingCount,verified:verified});
   }
   if (path === '/_my/api/user/reset-usage' && method === 'POST'){
     if (!admin) return jout({error:'unauthorized'}, 401);
