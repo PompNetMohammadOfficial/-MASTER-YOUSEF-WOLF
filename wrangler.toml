@@ -29,7 +29,6 @@ TG_ADMIN_ID = "7300596847"
 # Required runtime secrets: configure with Wrangler secret put.
 # Never place real values in this file or commit them:
 # TG_BOT_TOKEN
-# UUID
 # GEMINI_API_KEY
 
 # Persist Worker logs in Cloudflare Observability
