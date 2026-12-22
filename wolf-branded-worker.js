@@ -1,4 +1,4 @@
-import core from "./vendor/zeus/Source.js";
+import core from "./vendor/wolf-core/worker.js";
 
 const REPOSITORY = "https://github.com/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF";
 const CHANNEL = "https://t.me/vpnstan1";
