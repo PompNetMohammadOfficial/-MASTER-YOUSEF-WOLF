@@ -101,7 +101,9 @@ try {
   const subscriptionText = await subscription.text();
   const decodedSubscription = Buffer.from(subscriptionText, "base64").toString("utf8");
   assert(subscription.status === 200 && decodedSubscription.includes("vless://"), "Subscription endpoint must return a VLESS configuration; got " + subscription.status + " " + subscriptionText.slice(0, 160));
-  assert(decodedSubscription.includes("MASTER YOUSEF WOLF"), "Subscription remark/title must use WOLF identity");
+  assert(decodedSubscription.includes("MASTER%20YOUSEF%20WOLF") || decodedSubscription.includes("MASTER YOUSEF WOLF"), "Subscription remark/title must use WOLF identity");
+  const encodedProfileTitle = (subscription.headers.get("Profile-Title") || "").replace(/^base64:/, "");
+  assert(Buffer.from(encodedProfileTitle, "base64").toString("utf8") === "MASTER YOUSEF WOLF", "VLESS profile title header must decode to WOLF identity");
   assert(!decodedSubscription.includes("ZEUS |") && !decodedSubscription.includes("@ZEUS_PANEL_BOT"), "Subscription must not expose legacy product branding");
   assert((subscription.headers.get("Profile-Title") || "").startsWith("base64:"), "Subscription response must set the WOLF profile title header");
 
