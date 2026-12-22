@@ -26,6 +26,7 @@ button.danger{border-color:#8e4149;color:#ffd9dc}
 <section class="card"><h2>سازندهٔ لینک پروتکل‌ها</h2>
 <p class="muted">ساخت پیش‌نمایش لینک VLESS، Trojan و Shadowsocks از اطلاعاتی که وارد می‌کنی. این ابزار سرور یا نود ایجاد نمی‌کند و اتصال را تست نمی‌کند.</p>
 <div class="row"><div class="field"><label for="cfgName">نام کانفیگ</label><input id="cfgName" value="MASTER YOUSEF WOLF"></div><div class="field"><label for="cfgHost">دامنه یا IP سرور</label><input id="cfgHost" placeholder="node.example.com"></div><div class="field"><label for="cfgPort">پورت</label><input id="cfgPort" type="number" min="1" max="65535" value="443"></div></div>
+<div class="field"><label for="cfgLocations">موقعیت‌های اضافی (هر خط دامنه:پورت؛ حداکثر ۸)</label><textarea id="cfgLocations" rows="3" placeholder="node-eu.example.com:443&#10;node-us.example.com:443"></textarea></div>
 <div class="row"><div class="field"><label for="cfgUuid">UUID برای VLESS</label><input id="cfgUuid" placeholder="xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx"></div><div class="field"><label for="cfgPassword">رمز Trojan و Shadowsocks</label><input id="cfgPassword" type="password" minlength="8" maxlength="256"></div></div>
 <div class="row"><div class="field"><label for="cfgSni">SNI</label><input id="cfgSni" placeholder="node.example.com"></div><div class="field"><label for="cfgWsHost">WebSocket Host</label><input id="cfgWsHost" placeholder="node.example.com"></div><div class="field"><label for="cfgWsPath">WebSocket Path</label><input id="cfgWsPath" value="/"></div></div>
 <div class="row"><div class="field"><label for="cfgMethod">رمزنگاری Shadowsocks</label><select id="cfgMethod"><option>chacha20-ietf-poly1305</option><option>aes-128-gcm</option><option>aes-256-gcm</option></select></div><div class="field"><label for="cfgTls">امنیت انتقال</label><select id="cfgTls"><option value="true">TLS</option><option value="false">بدون TLS</option></select></div></div>
@@ -108,7 +109,13 @@ async function loadUser(name){
 $("buildConfigs").onclick=async function(){
  say("در حال اعتبارسنجی ورودی‌ها...");
  var payload={name:$("cfgName").value,host:$("cfgHost").value,port:Number($("cfgPort").value),uuid:$("cfgUuid").value,password:$("cfgPassword").value,sni:$("cfgSni").value,wsHost:$("cfgWsHost").value,wsPath:$("cfgWsPath").value,method:$("cfgMethod").value,tls:$("cfgTls").value==="true"};
- try{var result=await post("/_my/api/config/preview",payload);var c=result.configs;$("configOutput").textContent="VLESS:\\n"+c.vless+"\\n\\nTrojan:\\n"+c.trojan+"\\n\\nShadowsocks:\\n"+c.shadowsocks+"\\n\\nBase64 Subscription:\\n"+c.subscriptionBase64+"\\n\\nClash YAML:\\n"+c.clashYaml+"\\n\\n"+c.notice;say("سه لینک پیش‌نمایش ساخته شد؛ اتصال واقعی هنوز تست نشده است.");}
+ var locationLines=$("cfgLocations").value.split(String.fromCharCode(10)).map(function(line){return line.trim();}).filter(Boolean);
+ if(locationLines.length){
+  if(locationLines.length>8){say("حداکثر ۸ موقعیت وارد کن.");return;}
+  payload.locations=locationLines.map(function(line){var parts=line.split(":");return {host:parts[0].trim(),port:Number(parts[1]||payload.port)};});
+ }
+
+ try{var result=await post("/_my/api/config/preview",payload);var c=result.configs;$("configOutput").textContent="VLESS:\\n"+c.vless+"\\n\\nTrojan:\\n"+c.trojan+"\\n\\nShadowsocks:\\n"+c.shadowsocks+"\\n\\nBase64 Subscription:\\n"+c.subscriptionBase64+"\\n\\nClash YAML:\\n"+c.clashYaml+"\\n\\n"+c.notice;say((c.locations||1)+" موقعیت پیش‌نمایش ساخته شد؛ اتصال واقعی هنوز تست نشده است.");}
  catch(e){$("configOutput").textContent="خطا: "+e.message;say("ساخت لینک ناموفق بود.");}
 };
 $("search").onclick=search;$("bulkEnable").onclick=function(){bulkStatus("enable");};$("bulkDisable").onclick=function(){bulkStatus("disable");};
