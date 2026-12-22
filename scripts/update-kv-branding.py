@@ -56,7 +56,7 @@ def main() -> int:
     account = required("CLOUDFLARE_ACCOUNT_ID")
     namespace = required("KV_NAMESPACE_ID")
     worker_url = required("WORKER_URL").rstrip("/")
-    support = os.environ.get("WOLF_SUPPORT_URL", "https://t.me/Kmnbvczx0090")
+    support = os.environ.get("WOLF_SUPPORT_URL", "https://t.me/Kmnbvczx0090 | https://t.me/vpnstan2")
     channel = os.environ.get("WOLF_CHANNEL_URL", "https://t.me/vpnstan1")
 
     if len(account) != 32 or any(ch not in "0123456789abcdefABCDEF" for ch in account):
@@ -72,7 +72,7 @@ def main() -> int:
     now_ms = __import__("time").time_ns() // 1_000_000
     state["announce"] = {
         "on": True,
-        "text": f"🐺 MASTER YOUSEF WOLF — پشتیبانی: {support} 👑",
+        "text": f"🐺 MASTER YOUSEF WOLF EMPIRE — پشتیبانی: {support} 👑",
         "at": now_ms,
     }
     state["_updatedAt"] = now_ms

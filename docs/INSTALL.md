@@ -64,7 +64,7 @@ Set these variables in your local shell (never in a committed file):
 - `CLOUDFLARE_ACCOUNT_ID`: the 32-character Account ID.
 - `KV_NAMESPACE_ID`: the intended WOLF KV namespace ID.
 - `WORKER_URL`: the deployed Worker base URL.
-- Optional: `WOLF_SUPPORT_URL` and `WOLF_CHANNEL_URL`.
+- Optional: `WOLF_SUPPORT_URL` and `WOLF_CHANNEL_URL`. By default, both source support contacts are preserved: `https://t.me/Kmnbvczx0090 | https://t.me/vpnstan2`.
 
 Run a preview first:
 ```bash
