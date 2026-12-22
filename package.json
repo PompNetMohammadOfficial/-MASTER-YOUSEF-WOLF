@@ -7,9 +7,10 @@
     "dev": "node scripts/repair-worker.js && node scripts/verify-wolf.js && wrangler dev",
     "deploy": "node scripts/repair-worker.js && node scripts/verify-wolf.js && wrangler deploy",
     "tail": "wrangler tail",
-    "check": "node scripts/verify-zeus-import.js && node scripts/repair-worker.js && node scripts/verify-wolf.js && node scripts/test-wolf-capabilities.js && npm run build && wrangler deploy --dry-run && npm run check:zeus",
+    "check": "node scripts/verify-zeus-import.js && node scripts/repair-worker.js && node scripts/verify-wolf.js && node scripts/test-wolf-capabilities.js && npm run build && wrangler deploy --dry-run && npm run check:wolf-staging",
     "build": "node scripts/build-pages.js",
-    "check:zeus": "wrangler d1 migrations apply master-yousef-zeus-staging --local --config wrangler.zeus.toml && node scripts/test-zeus-runtime.js && wrangler deploy --dry-run --config wrangler.zeus.toml"
+    "check:zeus": "wrangler d1 migrations apply master-yousef-zeus-staging --local --config wrangler.zeus.toml && node scripts/test-zeus-runtime.js && wrangler deploy --dry-run --config wrangler.zeus.toml",
+    "check:wolf-staging": "wrangler d1 migrations apply master-yousef-wolf-staging --local --config wrangler.wolf-staging.toml && node scripts/test-wolf-staging.js && wrangler deploy --dry-run --config wrangler.wolf-staging.toml"
   },
   "devDependencies": {
     "wrangler": "^4.0.0"
