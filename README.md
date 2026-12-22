@@ -93,11 +93,10 @@ npm run dev
    - `WOLF_ADMIN_PASSWORD` برای رمز مدیر پنل؛ فقط در Workflow تنظیمات KV استفاده می‌شود.
    - `GEMINI_API_KEY` برای قابلیت‌های Gemini
    - `TG_BOT_TOKEN` برای ربات تلگرام
-   - `UUID` برای هویت کاربر/اتصال
 3. هیچ‌یک از کلیدها یا توکن‌های قدیمی موجود در مخزن مبدأ را دوباره استفاده نکنید؛ آن‌ها را در سرویس صادرکننده تعویض کنید.
 4. Account ID و KV namespace از `wrangler.toml` خوانده می‌شوند و نیازی به Secret جداگانه ندارند.
 5. از **Actions → Configure MASTER YOUSEF WOLF settings** اجرا کنید و تأیید را روی `yes` بگذارید تا تنظیمات هویت و رمز در KV ثبت و دوباره‌خوانی شوند.
-6. سپس **Actions → Deploy MASTER YOUSEF WOLF Worker** را اجرا کنید و تأیید انتشار را روی `yes` بگذارید. Workflow پیش از انتشار وجود سه runtime secret را بررسی و آن‌ها را به Cloudflare Worker منتقل می‌کند.
+6. سپس **Actions → Deploy MASTER YOUSEF WOLF Worker** را اجرا کنید و تأیید انتشار را روی `yes` بگذارید. Workflow پیش از انتشار وجود دو runtime secret را بررسی و آن‌ها را به Cloudflare Worker منتقل می‌کند.
 7. نتیجه انتشار و تست زندهٔ Worker، ورود مدیر و ساخت اشتراک را جداگانه بررسی کنید.
 
 - [GitHub Actions](../../actions/workflows/deploy-worker.yml)
@@ -106,7 +105,7 @@ npm run dev
 
 ## 🔐 امنیت
 
-- رمز مدیر، UUID، توکن ربات و API Key را در کد یا فایل عمومی قرار ندهید.
+- رمز مدیر، توکن ربات و API Key را در کد یا فایل عمومی قرار ندهید.
 - رمزها و توکن‌هایی که در مخزن عمومی یا گفتگو افشا شده‌اند باید در سرویس صادرکننده تعویض شوند؛ حذف از آخرین commit به‌تنهایی کافی نیست.
 - توکن Cloudflare و توکن ربات تلگرام را پیش از انتشار بعدی revoke/rotate کنید.
 - اطلاعات واقعی کاربران را در نمونه‌ها و گزارش‌های عمومی منتشر نکنید.

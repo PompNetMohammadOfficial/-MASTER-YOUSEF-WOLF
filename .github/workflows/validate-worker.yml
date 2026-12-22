@@ -20,3 +20,5 @@ jobs:
         run: npm install
       - name: Validate Wrangler build
         run: npm run check
+      - name: Validate KV setup script syntax
+        run: python -m py_compile scripts/update-kv-branding.py

@@ -34,6 +34,12 @@ def request(method: str, url: str, token: str, body: bytes | None = None):
             raw = response.read().decode("utf-8")
     except urllib.error.HTTPError as exc:
         detail = exc.read().decode("utf-8", errors="replace")[:500]
+        # Cloudflare KV returns HTTP 404 with plain "not found" when a key
+        # has never been created. Treat only that exact response as an empty
+        # JSON object so first-time setup can bootstrap without hiding bad IDs
+        # or authorization failures.
+        if method == "GET" and exc.code == 404 and detail.strip().lower() == "not found":
+            return {}
         raise SystemExit(f"Cloudflare API returned HTTP {exc.code}: {detail}") from exc
     except urllib.error.URLError as exc:
         raise SystemExit(f"Cloudflare API connection failed: {exc.reason}") from exc

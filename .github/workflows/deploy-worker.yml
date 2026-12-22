@@ -88,11 +88,10 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
-          UUID: ${{ secrets.UUID }}
         shell: bash
         run: |
           set -euo pipefail
-          for name in GEMINI_API_KEY TG_BOT_TOKEN UUID; do
+          for name in GEMINI_API_KEY TG_BOT_TOKEN; do
             if [[ -z "${!name:-}" ]]; then
               echo "::error::Missing required ${name} in GitHub Environment 'production'. Add a newly rotated value; never reuse credentials committed in the source repository."
               exit 1
@@ -108,13 +107,11 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN }}
-          UUID: ${{ secrets.UUID }}
         shell: bash
         run: |
           set -euo pipefail
           printf '%s' "$GEMINI_API_KEY" | npx wrangler secret put GEMINI_API_KEY
           printf '%s' "$TG_BOT_TOKEN" | npx wrangler secret put TG_BOT_TOKEN
-          printf '%s' "$UUID" | npx wrangler secret put UUID
           echo "Worker runtime secrets were submitted to Cloudflare without printing their values."
 
       - name: Deploy Worker to Cloudflare
@@ -122,7 +119,7 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
 
-      - name: Smoke-test deployed public Worker
+      - name: Smoke-test deployed Worker public routes
         env:
           WORKER_URL: ${{ vars.WORKER_URL }}
         shell: bash
@@ -130,27 +127,57 @@ jobs:
           set -euo pipefail
           node --input-type=module <<'NODE'
           import { readFileSync } from 'node:fs';
+
           const configured = process.env.WORKER_URL || readFileSync('wrangler.toml', 'utf8').match(/^PUBLIC_URL\s*=\s*"([^"]+)"/m)?.[1];
           if (!configured) {
             console.error('No WORKER_URL Environment variable or PUBLIC_URL in wrangler.toml.');
             process.exit(1);
           }
           const normalized = /^https?:\/\//i.test(configured) ? configured : `https://${configured}`;
-          const url = normalized.endsWith('/') ? normalized.slice(0, -1) : normalized;
-          let response;
-          for (let attempt = 1; attempt <= 8; attempt++) {
-            try {
-              response = await fetch(url, { headers: { 'user-agent': 'MASTER-YOUSEF-WOLF-release-smoke-test/1.0' } });
-              if (response.status < 500) break;
-            } catch (error) {
-              if (attempt === 8) throw error;
+          const base = new URL(normalized);
+          base.pathname = base.pathname.replace(/\/+$/, '') + '/';
+          base.search = '';
+          base.hash = '';
+
+          async function check(path, validate) {
+            const url = new URL(path.replace(/^\//, ''), base);
+            let response;
+            let body = '';
+            for (let attempt = 1; attempt <= 8; attempt++) {
+              try {
+                response = await fetch(url, { headers: { 'user-agent': 'MASTER-YOUSEF-WOLF-release-smoke-test/2.0' } });
+                body = await response.text();
+                if (response.status < 500) break;
+              } catch (error) {
+                if (attempt === 8) throw error;
+              }
+              await new Promise(resolve => setTimeout(resolve, 5000));
             }
-            await new Promise(resolve => setTimeout(resolve, 5000));
+            if (!response || response.status !== 200 || /error code: 1101|worker threw exception|internal server error/i.test(body)) {
+              console.error(`Route ${path} failed: HTTP ${response?.status ?? 'no response'}; runtime error signature detected or non-200 response.`);
+              process.exit(1);
+            }
+            validate(response, body);
+            console.log(`PASS ${path}: HTTP 200`);
           }
-          const body = await response.text();
-          if (response.status >= 500 || /error code: 1101|worker threw exception|internal server error/i.test(body)) {
-            console.error(`Worker smoke test failed: HTTP ${response.status}; runtime error signature detected.`);
-            process.exit(1);
-          }
-          console.log(`Worker root responded with HTTP ${response.status}; no 1101 signature detected.`);
+
+          await check('/_my/status', (response, body) => {
+            if (!(response.headers.get('content-type') || '').includes('text/html') || body.length < 100) {
+              console.error('The WOLF status route did not return a populated HTML page.');
+              process.exit(1);
+            }
+          });
+
+          await check('/_my/banner', (response, body) => {
+            if (!(response.headers.get('content-type') || '').includes('application/json')) {
+              console.error('The WOLF banner route did not return JSON.');
+              process.exit(1);
+            }
+            let data;
+            try { data = JSON.parse(body); } catch { data = null; }
+            if (!data || typeof data.maint !== 'object' || typeof data.announce !== 'object') {
+              console.error('The WOLF banner route returned an invalid state payload.');
+              process.exit(1);
+            }
+          });
           NODE
