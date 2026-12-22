@@ -43,7 +43,6 @@ jobs:
       - name: Verify Cloudflare credentials are configured
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         shell: bash
         run: |
           set -euo pipefail
@@ -51,20 +50,16 @@ jobs:
             echo "::error::Missing CLOUDFLARE_API_TOKEN in GitHub Environment 'production'."
             exit 1
           fi
-          if [[ -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]]; then
-            echo "::error::Missing CLOUDFLARE_ACCOUNT_ID in GitHub Environment 'production'."
-            exit 1
-          fi
+          CLOUDFLARE_ACCOUNT_ID="$(sed -n 's/^account_id[[:space:]]*=[[:space:]]*"\\([^"]*\\)".*/\\1/p' wrangler.toml)"
           if [[ ! "$CLOUDFLARE_ACCOUNT_ID" =~ ^[a-fA-F0-9]{32}$ ]]; then
-            echo "::error::CLOUDFLARE_ACCOUNT_ID must be the 32-character hexadecimal Account ID from the correct Cloudflare account."
+            echo "::error::wrangler.toml must contain the 32-character hexadecimal Cloudflare Account ID."
             exit 1
           fi
-          echo "Cloudflare secret names and Account ID format are valid; values are not displayed."
+          echo "Cloudflare token and configured Account ID are present; values are not displayed."
 
       - name: Verify Cloudflare token can access the selected account
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         shell: bash
         run: |
           set -euo pipefail
@@ -93,7 +88,6 @@ jobs:
         run: npx wrangler deploy
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
       - name: Smoke-test deployed public Worker
         env:
