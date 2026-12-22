@@ -26,3 +26,6 @@ __pycache__/
 
 # Logs
 *.log
+
+# Temporary WOLF staging deployment config
+wrangler.wolf-staging.deploy.toml

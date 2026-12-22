@@ -8,7 +8,7 @@ const crypto = require('node:crypto');
 const { execFileSync } = require('node:child_process');
 
 const root = path.resolve(__dirname, '..');
-const relativeFile = 'vendor/zeus/Source.js';
+const relativeFile = 'vendor/wolf-core/worker.js';
 const file = path.join(root, relativeFile);
 const expectedBlobSha = 'b54a7fbdb13d526a91aec227de698e48c3898ec8';
 
@@ -24,19 +24,19 @@ const blobSha = crypto.createHash('sha1')
   .digest('hex');
 
 if (blobSha !== expectedBlobSha) {
-  throw new Error('ZEUS source Git blob differs from the authorized upstream snapshot.');
+  throw new Error('Imported worker core Git blob differs from the pinned source snapshot.');
 }
 
 const source = fs.readFileSync(file, 'utf8');
 if (!source.includes('export default {') || !source.includes('if (!env.DB)')) {
-  throw new Error('ZEUS Worker entrypoint or required D1 binding was not found.');
+  throw new Error('Worker core entrypoint or required D1 binding was not found.');
 }
 if (!source.includes('CREATE TABLE IF NOT EXISTS users') ||
     !source.includes('CREATE TABLE IF NOT EXISTS settings')) {
-  throw new Error('ZEUS D1 schema initialization markers are missing.');
+  throw new Error('Worker D1 schema initialization markers are missing.');
 }
 execFileSync(process.execPath, ['--input-type=module', '--check'], {
   input: source,
   stdio: ['pipe', 'inherit', 'inherit']
 });
-process.stdout.write('PASS: ZEUS Git blob matches upstream; D1 markers and JavaScript syntax are valid.\n');
+process.stdout.write('PASS: Imported worker core matches pinned source; D1 markers and JavaScript syntax are valid.\n');
