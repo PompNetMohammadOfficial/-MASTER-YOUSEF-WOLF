@@ -43,6 +43,10 @@ try {
     .replace(/<[^>]+>/g, " ");
   assert(visiblePanelText.includes("MASTER YOUSEF WOLF"), "Visible panel must carry MASTER YOUSEF WOLF identity");
   assert(!/ZEUS|زئوس/i.test(visiblePanelText), "Legacy ZEUS brand must not appear in visible panel text");
+  const legacyUiBrand = /(?:ZEUS Panel|Install ZEUS Panel|زئوس|@ZEUS_PANEL_BOT|Zeus-Telegram-Proxy|Zeus-TG-Proxy|Zeus-Deployer-Token|Powered by Zeus Panel|github\.com\/panel-zeus\/Z-E-U-S)/i;
+  const panelUiSurface = panelText.replace(/<!--[\\s\\S]*?-->/g, " ");
+  assert(!legacyUiBrand.test(panelUiSurface), "No legacy brand, old support identity or old repository may remain in panel UI/attributes/scripts");
+  assert(panelText.includes('name="apple-mobile-web-app-title" content="MASTER YOUSEF WOLF"'), "Mobile home-screen title must use WOLF identity");
   assert(panelText.includes("https://github.com/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF"), "Panel GitHub links must point to the WOLF repository");
   assert(!panelText.includes("github.com/panel-zeus/Z-E-U-S"), "Panel must not link to the old branded repository");
   assert(!panelText.includes("zeus-scanner.txt") && !panelText.includes("zeus-relay.sh") && !panelText.includes("copyScannerCode(") && !panelText.includes("curl -sL"), "Unverified remote shell commands must not be exposed in the WOLF panel");
@@ -54,6 +58,10 @@ try {
   const iconResponse = await request(base + "/icon.svg");
   const iconText = await iconResponse.text();
   assert(iconResponse.status === 200 && iconText.includes("MASTER YOUSEF WOLF"), "PWA icon must use the WOLF logo");
+  const serviceWorkerResponse = await request(base + "/sw.js");
+  const serviceWorkerText = await serviceWorkerResponse.text();
+  assert(serviceWorkerResponse.ok && serviceWorkerText.includes("master-yousef-wolf-pwa-cache-v1"), "PWA service worker cache must be versioned for WOLF");
+  assert(!serviceWorkerText.includes("zeus-pwa-cache-v1"), "Old PWA cache identity must not be served");
 
   const loginPage = await request(base + "/");
   const loginHtml = await loginPage.text();
