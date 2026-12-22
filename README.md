@@ -43,6 +43,7 @@
 | `.github/workflows/deploy-worker.yml` | انتشار دستی Cloudflare و نصب runtime secrets |
 | `wrangler.toml` | تنظیمات Worker اصلی و bindingها |
 | `wolf-branded-worker.js` | لایهٔ نمایش MASTER YOUSEF WOLF برای runtime مستقل |
+| `vendor/wolf-core/worker.js` | هستهٔ runtime واردشده؛ بدون تغییر در سورس اصلی |
 | `wrangler.wolf-staging.toml` | تنظیمات Worker آزمایشی مستقل |
 | `migrations/wolf/0001_init.sql` | ساختار D1 آزمایشی مستقل |
 | `.github/workflows/deploy-wolf-staging.yml` | انتشار دستی و ایمن محیط آزمایشی از GitHub Actions |
