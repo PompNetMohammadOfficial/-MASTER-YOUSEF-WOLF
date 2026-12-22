@@ -84,12 +84,8 @@ const wolfConfigNames = [
   '🏆 𝐌𝐀𝐒𝐓𝐄𝐑 𝐘𝐎𝐔𝐒𝐄𝐅 | 👑'
 ];
 const oldProxyPrompt = "      var name = prompt('اسم پروکسی جدید:'); if (!name) return;";
-const newProxyPrompt = String.raw`      var wolfConfigNames = ${JSON.stringify(wolfConfigNames)};
-      var choice = prompt('شماره نام کانفیگ را انتخاب کن (1 تا 10):\\n' + wolfConfigNames.map(function(n,i){ return (i+1)+'. '+n; }).join('\\n'), '1');
-      if (choice === null) return;
-      var selected = parseInt(choice, 10) - 1;
-      if (!Number.isInteger(selected) || selected < 0 || selected >= wolfConfigNames.length) { toast('شماره کانفیگ باید بین 1 تا 10 باشد'); return; }
-      var name = wolfConfigNames[selected];`;
+const configNameLiterals = wolfConfigNames.map((name) => "'" + name.replace(/\\\\/g, "\\\\\\\\").replace(/'/g, "\\\\'") + "'").join(', ');
+const newProxyPrompt = "      var wolfConfigNames = [" + configNameLiterals + "]; var choice = prompt('شماره نام کانفیگ را انتخاب کن (1 تا 10):\\\\n' + wolfConfigNames.map(function(n,i){ return (i+1)+'. '+n; }).join('\\\\n'), '1'); if (choice === null) return; var selected = parseInt(choice, 10) - 1; if (!Number.isInteger(selected) || selected < 0 || selected >= wolfConfigNames.length) { toast('شماره کانفیگ باید بین 1 تا 10 باشد'); return; } var name = wolfConfigNames[selected];";
 if (source.includes(oldProxyPrompt)) {
   source = source.replace(oldProxyPrompt, newProxyPrompt);
   changed = true;
