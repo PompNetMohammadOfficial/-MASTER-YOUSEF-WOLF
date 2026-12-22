@@ -88,6 +88,12 @@ npm run dev
 
 مقادیر محرمانه را فقط در فایل محلی خارج از Git یا Secret Manager نگه دارید.
 
+## ☁️ نصب مستقل روی حساب Cloudflare خودتان
+
+برای نصب جداگانه در حساب Cloudflare هر کاربر، از گردش‌کار [Deploy MASTER YOUSEF WOLF to your own Cloudflare account](.github/workflows/deploy-wolf-self-hosted.yml) استفاده کنید. راهنمای کامل تنظیم Secret و متغیر حساب در [WOLF Self-Hosted Deployment](docs/WOLF-SELF-HOSTED-DEPLOYMENT.md) قرار دارد.
+
+این نصب از D1 اختصاصی همان حساب استفاده می‌کند و به KV/Worker تولیدی نگهدارنده وابسته نیست. اجرای موفق smoke test فقط دسترسی صفحه و هویت WOLF را تأیید می‌کند؛ ورود، ساخت کاربر و اتصال V2RayNG هنوز باید جداگانه تست شوند.
+
 ## ☁️ انتشار آزمایشی WOLF
 
 پیش از انتشار Production، نسخهٔ آزمایشی را از GitHub اجرا کنید:
