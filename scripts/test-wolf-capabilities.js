@@ -172,7 +172,7 @@ async function check(label,fn){await fn();process.stdout.write('PASS  '+label+'\
       uuid:'123e4567-e89b-42d3-a456-426614174000',password:'strong-test-password',
       sni:'node.example.com',wsHost:'node.example.com',wsPath:'/ws',method:'chacha20-ietf-poly1305',tls:true
     }));
-    assert.equal(j.ok,true);
+    assert.equal(j.ok,true,JSON.stringify(j));
     assert.match(j.configs.vless,/^vless:\/\//);
     assert.match(j.configs.trojan,/^trojan:\/\//);
     assert.match(j.configs.shadowsocks,/^ss:\/\//);
