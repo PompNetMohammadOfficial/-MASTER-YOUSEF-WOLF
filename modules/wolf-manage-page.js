@@ -1,0 +1,107 @@
+
+function wolfManagePageHTML(){
+  return `<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>مدیریت کاربران | MASTER YOUSEF WOLF</title>
+<style>
+:root{color-scheme:dark;--bg:#08090f;--card:#111522;--line:#283149;--gold:#e7bd63;--text:#eef2ff;--muted:#aab3c8;--blue:#6daeff}
+*{box-sizing:border-box}body{margin:0;padding:18px;background:radial-gradient(circle at 15% 0%,#1a1730,transparent 42%),var(--bg);color:var(--text);font:14px system-ui,Tahoma,sans-serif}
+main{max-width:900px;margin:auto}.head,.card{background:rgba(17,21,34,.94);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 12px 35px #0005}
+h1{font-size:20px;margin:0 0 6px;color:var(--gold)}h2{font-size:16px;margin:0 0 14px}.muted{color:var(--muted);font-size:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1;min-width:120px}
+input,select,textarea,button{font:inherit;border-radius:10px;padding:11px;border:1px solid var(--line);background:#0b1020;color:var(--text);width:100%}
+button{background:linear-gradient(135deg,#263b60,#17243c);border-color:#49658d;cursor:pointer;font-weight:700}
+button.primary{background:linear-gradient(135deg,#76551c,#443317);border-color:var(--gold);color:#fff3d4}
+button.danger{border-color:#8e4149;color:#ffd9dc}
+#users{display:grid;gap:8px;margin-top:12px}.user{border:1px solid var(--line);border-radius:12px;padding:12px;background:#0b1020;text-align:right;cursor:pointer}.user b{color:var(--gold)}.user small{display:block;color:var(--muted);margin-top:5px}
+#editor{display:none}.field{margin:10px 0}.field label{display:block;color:var(--muted);font-size:12px;margin:0 0 6px}.status{padding:9px;border-radius:10px;background:#0b1020;color:var(--muted);margin:8px 0;word-break:break-word}
+#message{min-height:22px;color:var(--gold);margin-top:8px}.link{color:var(--blue);word-break:break-all}
+@media(max-width:600px){body{padding:10px}.head,.card{padding:14px}.row>*{min-width:100%}}
+</style></head>
+<body><main>
+<section class="head"><h1>🐺 MASTER YOUSEF WOLF</h1><div>مدیریت امن کاربران و اشتراک‌ها</div><p class="muted">این صفحه فقط داده‌های موجود را ویرایش می‌کند؛ حذف کاربر، UUID یا توکن اشتراک انجام نمی‌دهد.</p></section>
+<section class="card"><h2>جست‌وجوی کاربر</h2><div class="row"><input id="query" placeholder="نام کاربر را وارد کن"><button class="primary" id="search">جست‌وجو</button></div><div id="users"></div></section>
+<section class="card" id="editor"><h2>ویرایش کاربر: <span id="selected"></span></h2>
+<div id="summary" class="status"></div>
+<div class="row">
+<div class="field"><label for="enabled">وضعیت اتصال</label><select id="enabled"><option value="true">فعال</option><option value="false">غیرفعال</option></select></div>
+<div class="field"><label for="extendDays">تمدید (روز؛ صفر = بدون تغییر)</label><input id="extendDays" type="number" min="0" max="36500" value="0"></div>
+</div>
+<div class="row">
+<div class="field"><label for="quotaGb">سقف حجم (GB؛ صفر = نامحدود)</label><input id="quotaGb" type="number" min="0" max="100000" step="0.1"></div>
+<div class="field"><label for="maxConn">حداکثر اتصال هم‌زمان (۱ تا ۶۴)</label><input id="maxConn" type="number" min="1" max="64"></div>
+</div>
+<div class="field"><label for="note">یادداشت</label><textarea id="note" rows="2" maxlength="500"></textarea></div>
+<div class="row"><button class="primary" id="save">ذخیره تغییرات</button><button class="danger" id="reset">صفرکردن مصرف ثبت‌شده</button></div>
+<div class="status" id="subLink"></div><div id="message"></div>
+</section>
+<section class="head"><div class="muted">Created by MASTER YOUSEF · <a class="link" href="https://t.me/Kmnbvczx0090">Support</a> · <a class="link" href="https://t.me/vpnstan1">Channel</a></div></section>
+</main>
+<script>
+(function(){
+"use strict";
+var current=null;
+var $=function(id){return document.getElementById(id);};
+function say(t){$("message").textContent=t||"";}
+function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+async function post(path,data){
+ var r=await fetch(path,{method:"POST",credentials:"same-origin",headers:{"content-type":"application/json"},body:JSON.stringify(data||{})});
+ var j=await r.json().catch(function(){return {};});
+ if(!r.ok)throw new Error(j.error||("HTTP "+r.status));
+ return j;
+}
+async function search(){
+ say("در حال دریافت فهرست...");
+ try{
+  var j=await post("/_my/api/users",{q:$("query").value||""});
+  $("users").innerHTML="";
+  (j.users||[]).forEach(function(u){
+   var b=document.createElement("button");b.type="button";b.className="user";
+   var state=u.enabled?(u.expiry&&u.expiry<Date.now()?"منقضی":"فعال"):"غیرفعال";
+   b.innerHTML="<b>"+esc(u.name)+"</b><small>"+state+" · حجم "+(u.quota?(u.used/1073741824).toFixed(2)+"/"+(u.quota/1073741824).toFixed(1)+" GB":"نامحدود")+"</small>";
+   b.onclick=function(){loadUser(u.name);};$("users").appendChild(b);
+  });
+  if(!(j.users||[]).length)$("users").textContent="کاربری پیدا نشد.";
+  say("فهرست به‌روز شد.");
+ }catch(e){say("خطا: "+e.message);}
+}
+async function loadUser(name){
+ say("در حال خواندن اطلاعات...");
+ try{
+  var j=await post("/_my/api/user/detail",{name:name});current=j.user;
+  $("selected").textContent=current.name;
+  $("enabled").value=String(!!current.enabled);
+  $("extendDays").value="0";
+  $("quotaGb").value=current.quota?(current.quota/1073741824).toFixed(2):"0";
+  $("maxConn").value=current.maxConn||10;
+  $("note").value=current.note||"";
+  $("summary").textContent="مصرف ثبت‌شده: "+(current.used/1073741824).toFixed(3)+" GB · انقضا: "+(current.expiry?new Date(current.expiry).toLocaleString("fa-IR"):"نامحدود");
+  $("subLink").innerHTML=current.subUrl?"لینک اشتراک: <a class='link' href='"+esc(current.subUrl)+"'>"+esc(current.subUrl)+"</a>":"لینک اشتراک موجود نیست.";
+  $("editor").style.display="block";say("اطلاعات کاربر بارگذاری شد.");
+ }catch(e){say("خطا: "+e.message);}
+}
+$("search").onclick=search;
+$("query").addEventListener("keydown",function(e){if(e.key==="Enter")search();});
+$("save").onclick=async function(){
+ if(!current)return;
+ var days=Number($("extendDays").value),gb=Number($("quotaGb").value),conn=Number($("maxConn").value);
+ if(!Number.isInteger(days)||days<0||days>36500||!Number.isFinite(gb)||gb<0||gb>100000||!Number.isInteger(conn)||conn<1||conn>64){say("مقادیر واردشده معتبر نیستند.");return;}
+ say("در حال ذخیره...");
+ try{
+  var j=await post("/_my/api/user/update",{name:current.name,enabled:$("enabled").value==="true",extendDays:days,quotaGb:gb,maxConn:conn,note:$("note").value});
+  current=j.user;await loadUser(current.name);say("تغییرات ذخیره و دوباره‌خوانی شد.");
+ }catch(e){say("ذخیره ناموفق: "+e.message);}
+};
+$("reset").onclick=async function(){
+ if(!current||!confirm("مصرف ثبت‌شده این کاربر صفر شود؟"))return;
+ say("در حال صفرکردن مصرف...");
+ try{await post("/_my/api/user/reset-usage",{name:current.name});await loadUser(current.name);say("مصرف ثبت‌شده صفر شد.");}
+ catch(e){say("خطا: "+e.message);}
+};
+search();
+})();
+</script></body></html>`;
+}
