@@ -37,7 +37,7 @@ if (lines[footer].endsWith('\\')) {
 }
 source = lines.join('\n');
 
-// Correct the legacy upstream support link to the project's configured official channel.
+// Correct the legacy upstream support link to the official WOLF support account.
 // Refuse unexpected source variants instead of applying a broad or blind replacement.
 const oldTelegramTarget = "body = body.split('https://t.me/SUKOT1344').join('https://t.me/vpnstan1');";
 const newTelegramTarget = "body = body.split('https://t.me/SUKOT1344').join('https://t.me/Kmnbvczx0090');";
@@ -64,9 +64,7 @@ if (!source.includes("https://t.me/vpnstan1")) {
   throw new Error('Official Telegram channel URL is missing; refusing to modify source.');
 }
 if (!source.includes("https://t.me/Kmnbvczx0090")) {
-  // The legacy support mapping above is injected into rewriteHtml.
-  source = source.replace(rewriteMarker, "  const WOLF_OFFICIAL_SUPPORT = 'https://t.me/Kmnbvczx0090';\\n" + rewriteMarker);
-  changed = true;
+  throw new Error('Official WOLF support URL was not inserted into rewriteHtml; refusing to modify source.');
 }
 
 // Inject a separate CSS asset into the existing HTML response pipeline.
