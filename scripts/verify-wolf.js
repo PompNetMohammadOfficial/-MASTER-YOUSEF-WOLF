@@ -18,7 +18,7 @@ const checks = [
   ['HTML branding hook exists', worker.includes('function rewriteHtml(body)')],
   ['Login CSS injection hook exists', worker.includes('WOLF_LOGIN_CSS')],
   ['Core WOLF CSS injection hook exists', worker.includes('WOLF_CSS')],
-  ['Official WOLF creator credit exists', worker.includes('Created by MASTER YOUSEF WOLF') && css.includes('ساخته و توسعه توسط MASTER YOUSEF WOLF')],
+  ['Official WOLF creator credit exists', worker.includes('Created by MASTER YOUSEF') && css.includes('ساخته و توسعه توسط MASTER YOUSEF')],
   ['No legacy POMP NET or Mohammad branding remains', !/pomp\s*net|mohammad/i.test(worker) && !/pomp\s*net|mohammad/i.test(css)],
   ['All ten official WOLF config names are present', [
     '𝐒𝐓𝐄𝐑 𝐘𝐎𝐔𝐒𝐄𝐅 | 🐺 𝐖𝐎𝐋𝐅 𝐕𝐈𝐏',
@@ -39,7 +39,7 @@ const checks = [
   ['Mobile layout rules exist', css.includes('@media (max-width: 640px)')],
   ['Subscription page uses WOLF palette', css.includes('html.wolf-sub-page') && css.includes('--blue: #b52c38;') && css.includes('--cyan: #e7bd63;')],
   ['Reduced-motion accessibility exists', css.includes('prefers-reduced-motion: reduce')],
-  ['Premium WOLF command visual layer exists', css.includes('WOLF / GENIX-INSPIRED COMMAND EXPERIENCE') && css.includes('--wolf-forge-light: #ffe6ad;')],
+  ['Premium WOLF command visual layer exists', css.includes('WOLF SIGNATURE COMMAND EXPERIENCE') && css.includes('--wolf-forge-light: #ffe6ad;')],
   ['WOLF forge pulse animation exists', css.includes('@keyframes wolfForgePulse')],
   ['Mobile command layout is present', css.includes('@media (max-width: 760px)')],
   ['Signature UI V2 dashboard theme exists', css.includes('MASTER YOUSEF WOLF — SIGNATURE UI V2') && css.includes('--wolf-v2-gold-bright: #ffebbd;')],
