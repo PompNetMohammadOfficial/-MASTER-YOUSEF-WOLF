@@ -11,6 +11,12 @@ const file = path.join(root, 'panel-silence-worker.js');
 const cssFile = path.join(root, 'branding', 'wolf-ui.css');
 let source = fs.readFileSync(file, 'utf8');
 const css = fs.readFileSync(cssFile, 'utf8');
+
+const capabilityPageFile = path.join(root, 'modules', 'wolf-manage-page.js');
+const capabilityRoutesFile = path.join(root, 'modules', 'wolf-capability-routes.js');
+const capabilityPage = fs.readFileSync(capabilityPageFile, 'utf8');
+const capabilityRoutes = fs.readFileSync(capabilityRoutesFile, 'utf8');
+
 let changed = false;
 
 const lines = source.split(/\r?\n/);
@@ -156,6 +162,31 @@ if (source.includes(oldInjection)) {
   changed = true;
 } else if (!source.includes(newInjection)) {
   throw new Error('Expected brand CSS injection point was not found; refusing to modify source.');
+}
+
+
+const manageDispatchOld = "if (p === '/_my/status' || p === '/_my/banner' || p === '/_my/tgbot' || p.indexOf('/_my/api/') === 0 || p.indexOf('/_my/view/') === 0){";
+const manageDispatchNew = "if (p === '/_my/manage' || p === '/_my/status' || p === '/_my/banner' || p === '/_my/tgbot' || p.indexOf('/_my/api/') === 0 || p.indexOf('/_my/view/') === 0){";
+if (source.includes(manageDispatchOld)) {
+  source = source.replace(manageDispatchOld, manageDispatchNew);
+  changed = true;
+} else if (!source.includes("p === '/_my/manage'")) {
+  throw new Error('Worker route dispatch insertion point changed; refusing to expose the WOLF management page.');
+}
+
+const managePageMarker = 'function wolfManagePageHTML(){';
+const manageRouterMarker = 'async function handleMyRoute(req, env, ctx, originalFetch){';
+if (!source.includes(managePageMarker)) {
+  if (!source.includes(manageRouterMarker)) throw new Error('WOLF router insertion point missing; refusing capability injection.');
+  source = source.replace(manageRouterMarker, capabilityPage + '\\n' + manageRouterMarker);
+  changed = true;
+}
+const manageRoutesMarker = '// WOLF CAPABILITY ROUTES V1';
+const manageReturnMarker = '  return null; // not our route';
+if (!source.includes(manageRoutesMarker)) {
+  if (!source.includes(manageReturnMarker)) throw new Error('WOLF capability route insertion point missing; refusing capability injection.');
+  source = source.replace(manageReturnMarker, capabilityRoutes + '\\n' + manageReturnMarker);
+  changed = true;
 }
 
 if (changed) {
