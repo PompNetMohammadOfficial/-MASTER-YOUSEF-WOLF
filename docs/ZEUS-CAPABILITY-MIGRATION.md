@@ -41,7 +41,7 @@ This document tracks a **non-destructive, independent implementation** of capabi
 | SOCKS5 relay | Optional independently implemented relay deployment helper with security hardening | Not implemented/verified |
 | Cloudflare deployment | Reproducible Worker/Pages builds, environment validation, preview and production smoke tests | Worker build passes on PR #26; Pages check failed |
 
-## Implementation order
+## Current additive implementation in the WOLF PR branch\n\n- Added `modules/wolf-manage-page.js`, a mobile-friendly admin page at `/_my/manage`.\n- Added `modules/wolf-capability-routes.js` with admin-gated detail/update/reset-usage endpoints and a read-only KV health probe.\n- `scripts/repair-worker.js` injects these additions into the existing Worker router and dispatches the management page without changing the Worker entry point.\n- `scripts/verify-wolf.js` checks that the new modules and route guards are present.\n- User records are updated in place. UUID, subscription token, account identity, existing KV keys, and existing routes are not replaced. No delete endpoint was introduced.\n- This is not yet a full ZEUS capability match: protocols, locations, ECH/fragmentation, QR serializers, PWA, real latency/traffic monitoring, and validated restore still require implementation and tests.\n\n## Implementation order
 
 ### Phase 0 — Baseline and preservation
 - Capture current Worker routes, bindings, KV key patterns, auth/session behavior, and deployment settings.
