@@ -24,7 +24,7 @@ jobs:
           node -e '
           const fs = require("fs");
           const lines = fs.readFileSync(process.env.GITHUB_WORKSPACE + "/vendor/wolf-core/worker.js", "utf8").split(/\r?\n/);
-          const cuts = [3327, 5042, 6152, 6760];
+          const cuts = [1793, 1810, 1838, 1876];
           cuts.forEach((cut, idx) => {
             const arr = lines.slice(0, cut - 1);
             arr[0] = "const connect = null;";
@@ -34,7 +34,7 @@ jobs:
           '
           for n in 0 1 2 3; do
             cat > wrangler.toml <<EOF
-          name = "wolf-c$n"
+          name = "wolf-d$n"
           main = "/tmp/fresh/e$n.js"
           compatibility_date = "2024-11-06"
           compatibility_flags = ["nodejs_compat"]
@@ -49,7 +49,7 @@ jobs:
         run: |
           set -uo pipefail
           sleep 8
-          { for n in 0 1 2 3; do echo "--- wolf-c$n ---"; curl -sS -m 20 "https://wolf-c$n.masteryousef125.workers.dev/" | head -c 2000; echo; done; } > /tmp/diag-error.log 2>&1 || true
+          { for n in 0 1 2 3; do echo "--- wolf-d$n ---"; curl -sS -m 20 "https://wolf-d$n.masteryousef125.workers.dev/" | head -c 2000; echo; done; } > /tmp/diag-error.log 2>&1 || true
           node -e '
           (async () => {
             const fs = require("node:fs");
