@@ -55,7 +55,10 @@ const checks = [
   ['Additive user detail and update routes exist', capabilityRoutes.includes("path === '/_my/api/user/detail'") && capabilityRoutes.includes("path === '/_my/api/user/update'")],
   ['Usage reset is admin-gated and read-back verified', capabilityRoutes.includes("path === '/_my/api/user/reset-usage'") && capabilityRoutes.includes("if (!admin) return jout({error:'unauthorized'}, 401);") && capabilityRoutes.includes('Number(saved.used)!==0')],
   ['No user deletion route was added', !capabilityRoutes.includes('delete-user') && !capabilityRoutes.includes('users.splice')],
-  ['Health endpoint reports KV read status', capabilityRoutes.includes("path === '/_my/api/health'") && capabilityRoutes.includes('kvReadable:kvReadable')]
+  ['Health endpoint reports KV read status', capabilityRoutes.includes("path === '/_my/api/health'") && capabilityRoutes.includes('kvReadable:kvReadable')],
+  ['Usage summary reads actual panel_users.used values', capabilityRoutes.includes("path === '/_my/api/usage'") && capabilityRoutes.includes("source:'panel_users.used'")],
+  ['Backup export is admin-only and read-only', capabilityRoutes.includes("path === '/_my/api/backup/export'") && capabilityRoutes.includes("if (!admin) return new Response('Unauthorized'") && capabilityRoutes.includes("format:'wolf-backup-v1'")],
+  ['Management page exposes usage and backup controls', managePage.includes('refreshOps') && managePage.includes('downloadBackup') && managePage.includes('/_my/api/backup/export')]
 ];
 
 let failed = false;
