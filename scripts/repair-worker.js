@@ -48,6 +48,27 @@ if (source.includes(oldTelegramTarget)) {
   throw new Error('Expected legacy Telegram link mapping was not found; refusing to modify source.');
 }
 
+// Replace every legacy upstream creator credit in generated Worker templates and HTML.
+const oldCreator = '✦ Created by Pomp Net Mohammad ✦';
+const newCreator = '✦ Created by MASTER YOUSEF WOLF ✦';
+const oldCreatorCount = source.split(oldCreator).length - 1;
+if (oldCreatorCount > 0) {
+  source = source.split(oldCreator).join(newCreator);
+  changed = true;
+} else if (!source.includes(newCreator)) {
+  throw new Error('Expected legacy creator credit was not found; refusing to modify source.');
+}
+
+// Keep the public channel and support contact distinct.
+if (!source.includes("https://t.me/vpnstan1")) {
+  throw new Error('Official Telegram channel URL is missing; refusing to modify source.');
+}
+if (!source.includes("https://t.me/Kmnbvczx0090")) {
+  // The legacy support mapping above is injected into rewriteHtml.
+  source = source.replace(rewriteMarker, "  const WOLF_OFFICIAL_SUPPORT = 'https://t.me/Kmnbvczx0090';\\n" + rewriteMarker);
+  changed = true;
+}
+
 // Inject a separate CSS asset into the existing HTML response pipeline.
 // The original dashboard logic, authentication, routes and subscription code stay untouched.
 const rewriteMarker = '  function rewriteHtml(body){';
