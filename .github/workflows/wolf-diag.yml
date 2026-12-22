@@ -13,7 +13,7 @@ jobs:
         with:
           node-version: "22"
       - run: npm install --no-audit --no-fund
-      - name: Deploy import diagnostic worker
+      - name: Deploy call diagnostic worker
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
@@ -40,7 +40,7 @@ jobs:
         run: |
           set -uo pipefail
           sleep 3
-          { echo "--- /nodb ---"; curl -sS -m 20 https://wolf-diag-import.masteryousef125.workers.dev/nodb | head -c 3000; echo; echo "--- / ---"; curl -sS -m 20 https://wolf-diag-import.masteryousef125.workers.dev/ | head -c 3000; } > /tmp/diag-error.log 2>&1 || true
+          { for p in /hello /nodb /; do echo "--- $p ---"; curl -sS -m 20 "https://wolf-diag-import.masteryousef125.workers.dev$p" | head -c 2000; echo; done; } > /tmp/diag-error.log 2>&1 || true
           node -e '
           (async () => {
             const fs = require("node:fs");
