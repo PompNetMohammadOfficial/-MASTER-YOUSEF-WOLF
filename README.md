@@ -89,8 +89,7 @@ npm run dev
 1. در GitHub به **Settings → Environments → production** بروید.
 2. دو Secret با نام‌های دقیق زیر ثبت کنید:
    - `CLOUDFLARE_API_TOKEN`
-   - `CLOUDFLARE_ACCOUNT_ID`
-3. مقدار Account ID باید متعلق به همان حساب Cloudflare باشد که Worker در آن قرار دارد.
+3. Account ID حسابی که KV namespace مشترک مبدأ و مقصد در آن ساخته شده، در `wrangler.toml` ثبت شده است؛ نیازی به Secret جداگانه برای Account ID نیست.
 4. از **Actions → Deploy MASTER YOUSEF WOLF Worker** گردش‌کار را اجرا کنید.
 5. گزینه تأیید انتشار را روی `yes` قرار دهید.
 6. نتیجه انتشار و پاسخ زنده Worker را جداگانه بررسی کنید.
