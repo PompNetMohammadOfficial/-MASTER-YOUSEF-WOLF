@@ -31,7 +31,8 @@ jobs:
           database_name = "master-yousef-wolf"
           database_id = "e3185474-acf3-4c51-8abc-f9a3edff7451"
           EOF
-          "$W" deploy --config /tmp/core/wrangler.toml
+          cd /tmp/core
+          "$W" deploy
       - name: Capture tail logs
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -40,7 +41,8 @@ jobs:
         run: |
           set -uo pipefail
           W="$GITHUB_WORKSPACE/node_modules/.bin/wrangler"
-          "$W" tail wolf-diag-core --config /tmp/core/wrangler.toml --format json > /tmp/tail.log 2>&1 &
+          cd /tmp/core
+          "$W" tail wolf-diag-core --format json > /tmp/tail.log 2>&1 &
           TPID=$!
           sleep 8
           curl -sS -m 15 https://wolf-diag-core.masteryousef125.workers.dev/ > /tmp/root.txt 2>&1 || true
