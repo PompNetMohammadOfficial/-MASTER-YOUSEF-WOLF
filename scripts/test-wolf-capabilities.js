@@ -1,0 +1,129 @@
+#!/usr/bin/env node
+'use strict';
+
+// Exercises the additive Worker routes against an isolated in-memory KV mock.
+// No Cloudflare account, production KV, or real user records are touched.
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.resolve(__dirname, '..');
+const source = fs.readFileSync(path.join(root, 'panel-silence-worker.js'), 'utf8');
+const pageStart = source.indexOf('function wolfManagePageHTML(){');
+const routerStart = source.indexOf('async function handleMyRoute(req, env, ctx, originalFetch){', pageStart);
+const returnMarker = '  return null; // not our route';
+const routerEndAt = source.indexOf(returnMarker, routerStart);
+const routerClose = source.indexOf('\n}', routerEndAt);
+if (pageStart < 0 || routerStart < 0 || routerEndAt < 0 || routerClose < 0) {
+  throw new Error('Injected WOLF capability page/router was not found. Run repair-worker.js first.');
+}
+const fragment = source.slice(pageStart, routerClose + 2);
+
+let adminAllowed = true;
+const db = {
+  users: { users: [{
+    name: 'capability-test-user',
+    uuid: 'preserve-uuid-001',
+    subToken: 'preserve-sub-token-001',
+    enabled: true,
+    expiry: 0,
+    quota: 0,
+    used: 12345,
+    maxConn: 10,
+    note: 'before',
+    createdAt: 1700000000000
+  }]},
+  state: { maint: {on:false,text:'',at:0}, announce:{on:false,text:'',at:0}, tickets:[] }
+};
+const isAdmin = async () => adminAllowed;
+const jout = (value, status=200) => new Response(JSON.stringify(value), {status,headers:{'content-type':'application/json'}});
+const readBody = async (req) => req.json();
+const kvGet = async (_env,key,fallback) => key === 'panel_users' ? db.users : key === 'wolf_state' ? db.state : fallback;
+const kvSet = async (_env,key,value) => { if(key==='panel_users')db.users=value; else if(key==='wolf_state')db.state=value; return true; };
+const getWolfState = async () => db.state;
+const saveWolfState = async (_env,value) => { db.state=value; };
+const stubs = {
+  isAdmin, jout, readBody, kvGet, kvSet, getWolfState, saveWolfState,
+  computeStats: async () => ({total:1,active:1,expired:0,nearExpiry:0,disabled:0}),
+  handleTgBot: async () => jout({ok:true}),
+  handleAi: async () => jout({ok:true}),
+  statusPageHTML: () => '',
+  viewerPageHTML: () => '',
+  randToken: () => 'test-token'
+};
+const names = Object.keys(stubs);
+const factory = new Function(...names, fragment + '\nreturn handleMyRoute;');
+const handle = factory(...names.map(name=>stubs[name]));
+const env = {PUBLIC_URL:'https://wolf.example',KV:{get:async()=>null}};
+const call = async (pathname,method='POST',body={}) => {
+  const req = new Request('https://wolf.example'+pathname,{
+    method,
+    headers: method==='GET'?{}:{'content-type':'application/json'},
+    body: method==='GET'?undefined:JSON.stringify(body)
+  });
+  return handle(req,env,{},async()=>new Response('{}'));
+};
+const json = async (response) => response.json();
+let passed=0;
+async function check(label,fn){await fn();process.stdout.write('PASS  '+label+'\n');passed++;}
+
+(async()=>{
+  await check('Admin management page requires a valid admin session',async()=>{
+    adminAllowed=false;
+    const r=await call('/_my/manage','GET');
+    assert.equal(r.status,401);
+    adminAllowed=true;
+  });
+  await check('Admin management page renders WOLF user controls',async()=>{
+    const r=await call('/_my/manage','GET');
+    const html=await r.text();
+    assert.equal(r.status,200);
+    assert.match(html,/MASTER YOUSEF WOLF/);
+    assert.match(html,/downloadBackup/);
+  });
+  await check('Health endpoint reports KV read capability',async()=>{
+    const j=await json(await call('/_my/api/health','GET'));
+    assert.equal(j.ok,true);assert.equal(j.kvBound,true);assert.equal(j.kvReadable,true);
+  });
+  await check('Usage summary totals actual persisted usage',async()=>{
+    const j=await json(await call('/_my/api/usage'));
+    assert.equal(j.usedBytes,12345);assert.equal(j.usersWithUsage,1);assert.equal(j.source,'panel_users.used');
+  });
+  await check('User detail returns subscription link without changing identifiers',async()=>{
+    const j=await json(await call('/_my/api/user/detail','POST',{name:'capability-test-user'}));
+    assert.equal(j.user.subUrl,'https://wolf.example/sub?token=preserve-sub-token-001');
+    assert.equal(db.users.users[0].uuid,'preserve-uuid-001');
+  });
+  await check('User update persists settings while preserving UUID and subscription token',async()=>{
+    const before=Date.now();
+    const j=await json(await call('/_my/api/user/update','POST',{name:'capability-test-user',enabled:false,extendDays:2,quotaGb:5,maxConn:3,note:'updated'}));
+    const u=db.users.users[0];
+    assert.equal(j.ok,true);assert.equal(u.enabled,false);assert.equal(u.quota,5*1073741824);
+    assert.equal(u.maxConn,3);assert.equal(u.note,'updated');
+    assert.ok(u.expiry>=before+2*86400000);assert.equal(u.uuid,'preserve-uuid-001');
+    assert.equal(u.subToken,'preserve-sub-token-001');assert.equal(u.used,12345);
+  });
+  await check('Invalid connection limits are rejected without writes',async()=>{
+    const old=db.users.users[0].maxConn;
+    const r=await call('/_my/api/user/update','POST',{name:'capability-test-user',maxConn:0});
+    assert.equal(r.status,400);assert.equal(db.users.users[0].maxConn,old);
+  });
+  await check('Usage reset is admin-only and read-back verified',async()=>{
+    const j=await json(await call('/_my/api/user/reset-usage','POST',{name:'capability-test-user'}));
+    assert.equal(j.ok,true);assert.equal(db.users.users[0].used,0);
+  });
+  await check('Backup export is authenticated and read-only',async()=>{
+    const r=await call('/_my/api/backup/export','GET');
+    assert.equal(r.status,200);assert.match(r.headers.get('content-disposition'),/attachment/);
+    const j=await r.json();assert.equal(j.format,'wolf-backup-v1');
+    assert.equal(j.users.users[0].uuid,'preserve-uuid-001');
+  });
+  await check('Unauthorized user updates are rejected',async()=>{
+    adminAllowed=false;
+    const before=JSON.stringify(db.users);
+    const r=await call('/_my/api/user/update','POST',{name:'capability-test-user',enabled:true});
+    assert.equal(r.status,401);assert.equal(JSON.stringify(db.users),before);
+    adminAllowed=true;
+  });
+  process.stdout.write('WOLF capability route tests passed: '+passed+'\n');
+})().catch(error=>{console.error(error);process.exit(1);});
