@@ -37,15 +37,23 @@ if (lines[footer].endsWith('\\')) {
 }
 source = lines.join('\n');
 
-// Correct the legacy upstream support link to the official WOLF support account.
-// Refuse unexpected source variants instead of applying a broad or blind replacement.
-const oldTelegramTarget = "body = body.split('https://t.me/SUKOT1344').join('https://t.me/vpnstan1');";
-const newTelegramTarget = "body = body.split('https://t.me/SUKOT1344').join('https://t.me/Kmnbvczx0090');";
-if (source.includes(oldTelegramTarget)) {
-  source = source.replace(oldTelegramTarget, newTelegramTarget);
+// Keep the public channel and support account separate.
+const officialChannelLine = "body = body.split('https://t.me/SUKOT1344').join('https://t.me/vpnstan1');";
+const incorrectSupportMapping = "body = body.split('https://t.me/SUKOT1344').join('https://t.me/Kmnbvczx0090');";
+if (source.includes(incorrectSupportMapping)) {
+  source = source.replace(incorrectSupportMapping, officialChannelLine);
   changed = true;
-} else if (!source.includes(newTelegramTarget)) {
-  throw new Error('Expected legacy Telegram link mapping was not found; refusing to modify source.');
+} else if (!source.includes(officialChannelLine)) {
+  throw new Error('Expected official Telegram channel mapping was not found; refusing to modify source.');
+}
+
+// Add a separate visible support link without changing authentication or routes.
+const supportAnchorLine = "    if (!body.includes('https://t.me/Kmnbvczx0090')) body = body.replace('</body>', '<a href=\"https://t.me/Kmnbvczx0090\" target=\"_blank\" rel=\"noopener\" aria-label=\"MASTER YOUSEF WOLF Support\" style=\"position:fixed;bottom:16px;left:16px;z-index:2147483000;padding:10px 14px;border:1px solid rgba(231,189,99,.55);border-radius:999px;background:rgba(10,12,18,.92);color:#ffe6ad;font:700 12px system-ui;text-decoration:none\">Support · MASTER YOUSEF</a></body>');";
+if (!source.includes(supportAnchorLine)) {
+  const channelSourceLine = '    ' + officialChannelLine;
+  if (!source.includes(channelSourceLine)) throw new Error('Channel rewrite insertion point changed; refusing to add support link.');
+  source = source.replace(channelSourceLine, channelSourceLine + '\\n' + supportAnchorLine);
+  changed = true;
 }
 
 // Replace every legacy upstream creator credit in generated Worker templates and HTML.
