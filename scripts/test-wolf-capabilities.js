@@ -82,7 +82,7 @@ async function check(label,fn){await fn();process.stdout.write('PASS  '+label+'\
     assert.match(html,/downloadBackup/);
     assert.match(html,/cfgLocations/);
     assert.match(html,/copyConfigs/);
-    const script=(html.match(/<script>([\\s\\S]*?)<\\/script>/)||[])[1];
+    const scriptStart=html.indexOf('<script>')+8; const scriptEnd=html.indexOf('</script>',scriptStart); const script=scriptStart>=8&&scriptEnd>=scriptStart?html.slice(scriptStart,scriptEnd):null;
     assert.ok(script,'management page script exists');
     new Function(script);
   });
