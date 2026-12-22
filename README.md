@@ -89,14 +89,13 @@ npm run dev
 گردش‌کار انتشار دستی است و به تأیید صریح نیاز دارد:
 
 1. در GitHub به **Settings → Environments → production** بروید.
-2. دو Secret با نام‌های دقیق زیر ثبت کنید:
-   - `CLOUDFLARE_API_TOKEN`
-3. Account ID حسابی که KV namespace مشترک در آن است، در `wrangler.toml` ثبت شده است؛ نیازی به Secret جداگانه برای Account ID نیست.
-4. برای تنظیم رمز پنل، یک Secret با نام `WOLF_ADMIN_PASSWORD` در همان Environment بساز؛ مقدار آن را فقط در GitHub Secrets وارد کن و هرگز داخل فایل یا پیام عمومی قرار نده.
-5. برای اعمال تنظیمات هویتی و رمز، از **Actions → Configure MASTER YOUSEF WOLF settings** استفاده کن و تأیید را روی `yes` بگذار.
-4. از **Actions → Deploy MASTER YOUSEF WOLF Worker** گردش‌کار را اجرا کنید.
-5. گزینه تأیید انتشار را روی `yes` قرار دهید.
-6. نتیجه انتشار و پاسخ زنده Worker را جداگانه بررسی کنید.
+2. این دو Secret را ثبت کنید:
+   - `CLOUDFLARE_API_TOKEN` با دسترسی Account Details Read و Workers Scripts Edit و KV Storage Read/Write
+   - `WOLF_ADMIN_PASSWORD` برای رمز مدیر پنل؛ مقدار آن فقط در GitHub Secret ذخیره می‌شود.
+3. Account ID و KV namespace از `wrangler.toml` خوانده می‌شوند و نیازی به Secret جداگانه ندارند.
+4. از **Actions → Configure MASTER YOUSEF WOLF settings** اجرا کنید و تأیید را روی `yes` بگذارید تا تنظیمات هویت و رمز در KV ثبت و دوباره‌خوانی شوند.
+5. سپس **Actions → Deploy MASTER YOUSEF WOLF Worker** را اجرا کنید و تأیید انتشار را روی `yes` بگذارید.
+6. نتیجه انتشار و تست زندهٔ Worker، ورود مدیر و ساخت اشتراک را جداگانه بررسی کنید.
 
 - [GitHub Actions](../../actions/workflows/deploy-worker.yml)
 - [GitHub Environments](../../settings/environments)
