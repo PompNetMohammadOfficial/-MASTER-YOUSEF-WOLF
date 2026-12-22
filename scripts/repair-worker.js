@@ -178,14 +178,14 @@ const managePageMarker = 'function wolfManagePageHTML(){';
 const manageRouterMarker = 'async function handleMyRoute(req, env, ctx, originalFetch){';
 if (!source.includes(managePageMarker)) {
   if (!source.includes(manageRouterMarker)) throw new Error('WOLF router insertion point missing; refusing capability injection.');
-  source = source.replace(manageRouterMarker, capabilityPage + '\\n' + manageRouterMarker);
+  source = source.replace(manageRouterMarker, capabilityPage + '\n' + manageRouterMarker);
   changed = true;
 }
 const manageRoutesMarker = '// WOLF CAPABILITY ROUTES V1';
 const manageReturnMarker = '  return null; // not our route';
 if (!source.includes(manageRoutesMarker)) {
   if (!source.includes(manageReturnMarker)) throw new Error('WOLF capability route insertion point missing; refusing capability injection.');
-  source = source.replace(manageReturnMarker, capabilityRoutes + '\\n' + manageReturnMarker);
+  source = source.replace(manageReturnMarker, capabilityRoutes + '\n' + manageReturnMarker);
   changed = true;
 }
 
