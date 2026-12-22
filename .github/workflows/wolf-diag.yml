@@ -1,7 +1,7 @@
 name: WOLF runtime diagnostic
 on: workflow_dispatch
 permissions:
-  contents: read
+  contents: write
 jobs:
   diag:
     runs-on: ubuntu-latest
@@ -13,20 +13,17 @@ jobs:
         with:
           node-version: "22"
       - run: npm install --no-audit --no-fund
-      - name: Deploy diagnostic workers
+      - name: Deploy core diagnostic worker
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           set -euo pipefail
           W="$GITHUB_WORKSPACE/node_modules/.bin/wrangler"
-          deploy_one() {
-            local name="$1" main="$2" flags="$3"
-            mkdir -p "/tmp/$name"
-            cat > "/tmp/$name/wrangler.toml" <<EOF
-          name = "$name"
-          main = "$GITHUB_WORKSPACE/$main"
+          mkdir -p /tmp/core
+          cat > /tmp/core/wrangler.toml <<EOF
+          name = "wolf-diag-core"
+          main = "$GITHUB_WORKSPACE/vendor/wolf-core/worker.js"
           compatibility_date = "2024-11-06"
-          compatibility_flags = $flags
           account_id = "6eab8193afc93a3ffea6d18d01bda477"
           workers_dev = true
           [[d1_databases]]
@@ -34,9 +31,29 @@ jobs:
           database_name = "master-yousef-wolf"
           database_id = "e3185474-acf3-4c51-8abc-f9a3edff7451"
           EOF
-            "$W" deploy --config "/tmp/$name/wrangler.toml"
-          }
-          deploy_one wolf-diag-core vendor/wolf-core/worker.js '["nodejs_compat"]'
-          deploy_one wolf-diag-branded wolf-branded-worker.js '["nodejs_compat"]'
-          deploy_one wolf-diag-entry wolf-self-hosted-worker.js '["nodejs_compat"]'
-          deploy_one wolf-diag-core-noflag vendor/wolf-core/worker.js '[]'
+          "$W" deploy --config /tmp/core/wrangler.toml
+      - name: Capture tail logs
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 6eab8193afc93a3ffea6d18d01bda477
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -uo pipefail
+          W="$GITHUB_WORKSPACE/node_modules/.bin/wrangler"
+          "$W" tail wolf-diag-core --format json > /tmp/tail.log 2>&1 &
+          TPID=$!
+          sleep 8
+          curl -sS -m 15 https://wolf-diag-core.masteryousef125.workers.dev/ > /tmp/root.txt 2>&1 || true
+          sleep 6
+          kill "$TPID" 2>/dev/null || true
+          sleep 1
+          { echo "--- ROOT BODY ---"; cat /tmp/root.txt; echo; echo "--- TAIL LOG ---"; cat /tmp/tail.log; } > /tmp/diag-error.log || true
+          node -e '
+          (async () => {
+            const fs = require("node:fs");
+            const content = fs.readFileSync("/tmp/diag-error.log", "utf8").slice(0, 20000);
+            const body = JSON.stringify({ message: "WOLF diagnostic log", content: Buffer.from(content).toString("base64"), branch: "main" });
+            const res = await fetch("https://api.github.com/repos/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF/contents/diag-error.log", { method: "PUT", headers: { Authorization: "Bearer " + process.env.GITHUB_TOKEN, "Content-Type": "application/json", "User-Agent": "wolf-diag" }, body });
+            console.log("upload status", res.status);
+          })();
+          '
