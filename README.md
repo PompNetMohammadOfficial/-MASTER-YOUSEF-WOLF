@@ -93,7 +93,6 @@ npm run dev
    - `WOLF_ADMIN_PASSWORD` برای رمز مدیر پنل؛ فقط در Workflow تنظیمات KV استفاده می‌شود.
    - `GEMINI_API_KEY` برای قابلیت‌های Gemini
    - `TG_BOT_TOKEN` برای ربات تلگرام
-   - `UUID` برای هویت کاربر/اتصال
 3. هیچ‌یک از کلیدها یا توکن‌های قدیمی موجود در مخزن مبدأ را دوباره استفاده نکنید؛ آن‌ها را در سرویس صادرکننده تعویض کنید.
 4. Account ID و KV namespace از `wrangler.toml` خوانده می‌شوند و نیازی به Secret جداگانه ندارند.
 5. از **Actions → Configure MASTER YOUSEF WOLF settings** اجرا کنید و تأیید را روی `yes` بگذارید تا تنظیمات هویت و رمز در KV ثبت و دوباره‌خوانی شوند.
