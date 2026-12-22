@@ -1,0 +1,200 @@
+name: Deploy MASTER YOUSEF WOLF to your own Cloudflare account
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_deploy:
+        description: "Create a new isolated WOLF D1 database and deploy to the Cloudflare account configured in this repository"
+        required: true
+        type: choice
+        options:
+          - "no"
+          - "yes"
+        default: "no"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wolf-self-hosted-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: ${{ inputs.confirm_deploy == 'yes' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout this repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Validate Cloudflare account settings
+        id: cf
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${CLOUDFLARE_API_TOKEN:-}" ]]; then
+            echo "::error::Add CLOUDFLARE_API_TOKEN as a GitHub Actions secret. Never paste it into source files or chat."
+            exit 1
+          fi
+          if [[ ! "${CLOUDFLARE_ACCOUNT_ID:-}" =~ ^[a-fA-F0-9]{32}$ ]]; then
+            echo "::error::Add the 32-character account ID as the repository variable CLOUDFLARE_ACCOUNT_ID."
+            exit 1
+          fi
+          VERIFY="$(curl --silent --show-error --fail \
+            --header "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
+            "https://api.cloudflare.com/client/v4/user/tokens/verify")"
+          printf '%s' "$VERIFY" | node --input-type=module -e '
+            let raw=""; for await (const c of process.stdin) raw+=c;
+            const j=JSON.parse(raw);
+            if(j.success!==true || j.result?.status!=="active") {
+              console.error("Cloudflare API token is invalid or inactive."); process.exit(1);
+            }
+            console.log("Cloudflare API token is active; secret value hidden.");
+          '
+          echo "account_id=$CLOUDFLARE_ACCOUNT_ID" >> "$GITHUB_OUTPUT"
+
+      - name: Create or reuse this account's WOLF database
+        id: d1
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ACCOUNT_ID: ${{ steps.cf.outputs.account_id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          API="https://api.cloudflare.com/client/v4/accounts/${ACCOUNT_ID}/d1/database"
+          LIST="$(curl --silent --show-error --fail --header "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" "$API")"
+          DB_ID="$(printf '%s' "$LIST" | node --input-type=module -e '
+            let raw=""; for await (const c of process.stdin) raw+=c;
+            const j=JSON.parse(raw);
+            if(j.success!==true) { console.error("Could not list D1 databases."); process.exit(2); }
+            const db=(j.result||[]).find(x=>x.name==="master-yousef-wolf");
+            if(db?.uuid) process.stdout.write(db.uuid);
+          ')"
+          if [[ -z "$DB_ID" ]]; then
+            CREATED="$(curl --silent --show-error --fail --request POST \
+              --header "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
+              --header "Content-Type: application/json" \
+              --data '{"name":"master-yousef-wolf"}' "$API")"
+            DB_ID="$(printf '%s' "$CREATED" | node --input-type=module -e '
+              let raw=""; for await (const c of process.stdin) raw+=c;
+              const j=JSON.parse(raw);
+              if(j.success!==true || !j.result?.uuid) {
+                console.error("Cloudflare did not return a D1 database ID."); process.exit(2);
+              }
+              process.stdout.write(j.result.uuid);
+            ')"
+            echo "Created a dedicated WOLF D1 database in this account."
+          else
+            echo "Reusing the WOLF D1 database in this account."
+          fi
+          if [[ ! "$DB_ID" =~ ^[a-fA-F0-9-]{36}$ ]]; then
+            echo "::error::Cloudflare returned an invalid D1 database ID."
+            exit 1
+          fi
+          echo "database_id=$DB_ID" >> "$GITHUB_OUTPUT"
+
+      - name: Generate account-specific deployment config
+        env:
+          ACCOUNT_ID: ${{ steps.cf.outputs.account_id }}
+          D1_ID: ${{ steps.d1.outputs.database_id }}
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          import { readFileSync, writeFileSync } from 'node:fs';
+          const source = readFileSync('wrangler.wolf-staging.toml', 'utf8');
+          const account = process.env.ACCOUNT_ID || '';
+          const database = process.env.D1_ID || '';
+          if (!/^[a-fA-F0-9]{32}$/.test(account) || !/^[a-fA-F0-9-]{36}$/.test(database)) {
+            throw new Error('Cloudflare account or D1 ID is invalid.');
+          }
+          const config = source
+            .replace(/^name = "master-yousef-wolf-staging"$/m, 'name = "master-yousef-wolf"')
+            .replace(/^account_id = ".*"$/m, 'account_id = "' + account + '"')
+            .replace(/^database_name = "master-yousef-wolf-staging"$/m, 'database_name = "master-yousef-wolf"')
+            .replace(/^database_id = "00000000-0000-0000-0000-000000000000"$/m, 'database_id = "' + database + '"')
+            .replace(/^WORKER_NAME = "master-yousef-wolf-staging"$/m, 'WORKER_NAME = "master-yousef-wolf"');
+          if (config.includes('00000000-0000-0000-0000-000000000000') ||
+              !config.includes('main = "wolf-branded-worker.js"')) {
+            throw new Error('Generated deployment config failed safety checks.');
+          }
+          writeFileSync('wrangler.self-hosted.deploy.toml', config);
+          console.log('Generated a temporary per-account config; production wrangler.toml was not changed.');
+          NODE
+
+      - name: Apply WOLF D1 migrations
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npx wrangler d1 migrations apply master-yousef-wolf --remote --config wrangler.self-hosted.deploy.toml
+
+      - name: Deploy WOLF Worker
+        id: deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          npx wrangler deploy --config wrangler.self-hosted.deploy.toml 2>&1 | tee /tmp/wolf-deploy.log
+          URL="$(grep -Eo 'https://master-yousef-wolf\.[A-Za-z0-9-]+\.workers\.dev' /tmp/wolf-deploy.log | head -n 1 || true)"
+          if [[ -z "$URL" ]]; then
+            SUBDOMAIN_JSON="$(curl --silent --show-error --fail \
+              --header "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
+              "https://api.cloudflare.com/client/v4/accounts/${{ steps.cf.outputs.account_id }}/workers/subdomain")"
+            SUBDOMAIN="$(printf '%s' "$SUBDOMAIN_JSON" | node --input-type=module -e '
+              let raw=""; for await (const c of process.stdin) raw+=c;
+              const j=JSON.parse(raw);
+              if(j.success!==true || !j.result?.subdomain) process.exit(2);
+              process.stdout.write(j.result.subdomain);
+            ')"
+            URL="https://master-yousef-wolf.${SUBDOMAIN}.workers.dev"
+          fi
+          echo "worker_url=$URL" >> "$GITHUB_OUTPUT"
+
+      - name: Verify live WOLF deployment
+        env:
+          WORKER_URL: ${{ steps.deploy.outputs.worker_url }}
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          const base = process.env.WORKER_URL;
+          if (!base || !/^https:\/\//.test(base)) throw new Error('Worker URL was not resolved.');
+          const root = await fetch(base + '/', { signal: AbortSignal.timeout(20000) });
+          const html = await root.text();
+          if (root.status !== 200) throw new Error('Root endpoint expected HTTP 200; received ' + root.status);
+          const visible = html.replace(/<script\b[\s\S]*?<\/script>/gi, ' ')
+            .replace(/<style\b[\s\S]*?<\/style>/gi, ' ')
+            .replace(/<[^>]+>/g, ' ');
+          if (!visible.includes('MASTER YOUSEF WOLF') || /ZEUS|زئوس/i.test(visible)) {
+            throw new Error('Live page branding verification failed.');
+          }
+          const manifestResponse = await fetch(base + '/manifest.json', { signal: AbortSignal.timeout(15000) });
+          if (!manifestResponse.ok) throw new Error('Manifest endpoint failed: HTTP ' + manifestResponse.status);
+          const manifest = await manifestResponse.json();
+          if (manifest.name !== 'MASTER YOUSEF WOLF') throw new Error('Manifest identity mismatch.');
+          const iconResponse = await fetch(base + '/icon.svg', { signal: AbortSignal.timeout(15000) });
+          const icon = await iconResponse.text();
+          if (!iconResponse.ok || !icon.includes('MASTER YOUSEF WOLF')) throw new Error('WOLF icon verification failed.');
+          if (/error code: 1101|worker threw exception|internal server error/i.test(html)) {
+            throw new Error('Cloudflare runtime error signature detected.');
+          }
+          console.log('PASS: live root HTTP 200, WOLF identity, manifest and icon.');
+          console.log('Live Worker URL: ' + base);
+          console.log('Login, user lifecycle and V2Ray client connectivity require separate live acceptance tests.');
+          NODE
+
+      - name: Clean temporary config
+        if: always()
+        run: rm -f wrangler.self-hosted.deploy.toml
