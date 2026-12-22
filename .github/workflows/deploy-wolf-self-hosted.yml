@@ -123,10 +123,10 @@ jobs:
         run: |
           set -euo pipefail
           npx wrangler deploy --config wrangler.self-hosted.deploy.toml 2>&1 | tee /tmp/wolf-deploy.log
-          URL="$(grep -Eo 'https://master-yousef-wolf\.[A-Za-z0-9-]+\.workers\.dev' /tmp/wolf-deploy.log | head -n 1 || true)"
+          URL="$(grep -Eo 'https://master-yousef-wolf-selfhosted\.[A-Za-z0-9-]+\.workers\.dev' /tmp/wolf-deploy.log | head -n 1 || true)"
           if [[ -z "$URL" ]]; then
             SUBDOMAIN="$(node scripts/cf-self-hosted-api.js subdomain "${{ steps.cf.outputs.account_id }}")"
-            URL="https://master-yousef-wolf.${SUBDOMAIN}.workers.dev"
+            URL="https://master-yousef-wolf-selfhosted.${SUBDOMAIN}.workers.dev"
           fi
           echo "worker_url=$URL" >> "$GITHUB_OUTPUT"
 
