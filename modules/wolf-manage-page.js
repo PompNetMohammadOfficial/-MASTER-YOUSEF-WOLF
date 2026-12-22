@@ -108,7 +108,7 @@ async function loadUser(name){
 $("buildConfigs").onclick=async function(){
  say("در حال اعتبارسنجی ورودی‌ها...");
  var payload={name:$("cfgName").value,host:$("cfgHost").value,port:Number($("cfgPort").value),uuid:$("cfgUuid").value,password:$("cfgPassword").value,sni:$("cfgSni").value,wsHost:$("cfgWsHost").value,wsPath:$("cfgWsPath").value,method:$("cfgMethod").value,tls:$("cfgTls").value==="true"};
- try{var result=await post("/_my/api/config/preview",payload);var c=result.configs;$("configOutput").textContent="VLESS:\n"+c.vless+"\n\nTrojan:\n"+c.trojan+"\n\nShadowsocks:\n"+c.shadowsocks+"\n\nBase64 Subscription:\n"+c.subscriptionBase64+"\n\nClash YAML:\n"+c.clashYaml+"\n\n"+c.notice;say("سه لینک پیش‌نمایش ساخته شد؛ اتصال واقعی هنوز تست نشده است.");}
+ try{var result=await post("/_my/api/config/preview",payload);var c=result.configs;$("configOutput").textContent="VLESS:\\n"+c.vless+"\\n\\nTrojan:\\n"+c.trojan+"\\n\\nShadowsocks:\\n"+c.shadowsocks+"\\n\\nBase64 Subscription:\\n"+c.subscriptionBase64+"\\n\\nClash YAML:\\n"+c.clashYaml+"\\n\\n"+c.notice;say("سه لینک پیش‌نمایش ساخته شد؛ اتصال واقعی هنوز تست نشده است.");}
  catch(e){$("configOutput").textContent="خطا: "+e.message;say("ساخت لینک ناموفق بود.");}
 };
 $("search").onclick=search;$("bulkEnable").onclick=function(){bulkStatus("enable");};$("bulkDisable").onclick=function(){bulkStatus("disable");};
