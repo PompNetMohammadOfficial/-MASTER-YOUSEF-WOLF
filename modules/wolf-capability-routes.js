@@ -12,13 +12,13 @@
     let wsPath=String(input.wsPath||'/').trim();
     const tls=input.tls!==false;
     const method=String(input.method||'chacha20-ietf-poly1305');
-    if(!/^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)(\\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$/.test(host)) throw new Error('دامنه یا IP مقصد نامعتبر است.');
+    if(!/^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)(\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$/.test(host)) throw new Error('دامنه یا IP مقصد نامعتبر است.');
     if(!Number.isInteger(port)||port<1||port>65535) throw new Error('پورت باید بین ۱ تا ۶۵۵۳۵ باشد.');
     if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(uuid)) throw new Error('UUID معتبر وارد کن.');
     if(password.length<8||password.length>256) throw new Error('رمز پروتکل باید بین ۸ تا ۲۵۶ نویسه باشد.');
     if(!/^[a-z0-9.-]{1,253}$/.test(sni)||! /^[a-z0-9.-]{1,253}$/.test(wsHost)) throw new Error('SNI یا Host نامعتبر است.');
     if(!wsPath.startsWith('/')) wsPath='/'+wsPath;
-    if(wsPath.length>256||/[\\r\\n?#]/.test(wsPath)) throw new Error('مسیر WebSocket نامعتبر است.');
+    if(wsPath.length>256||/[\r\n?#]/.test(wsPath)) throw new Error('مسیر WebSocket نامعتبر است.');
     const allowed=['chacha20-ietf-poly1305','aes-128-gcm','aes-256-gcm'];
     if(!allowed.includes(method)) throw new Error('روش رمزنگاری Shadowsocks پشتیبانی نمی‌شود.');
     const enc=encodeURIComponent;
