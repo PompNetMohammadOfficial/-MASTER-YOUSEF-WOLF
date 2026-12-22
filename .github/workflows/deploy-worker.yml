@@ -130,12 +130,12 @@ jobs:
           set -euo pipefail
           node --input-type=module <<'NODE'
           import { readFileSync } from 'node:fs';
-          const configured = process.env.WORKER_URL || readFileSync('wrangler.toml', 'utf8').match(/^PUBLIC_URL\\s*=\\s*"([^"]+)"/m)?.[1];
+          const configured = process.env.WORKER_URL || readFileSync('wrangler.toml', 'utf8').match(/^PUBLIC_URL\s*=\s*"([^"]+)"/m)?.[1];
           if (!configured) {
             console.error('No WORKER_URL Environment variable or PUBLIC_URL in wrangler.toml.');
             process.exit(1);
           }
-          const normalized = /^https?:\\/\\//i.test(configured) ? configured : `https://${configured}`;
+          const normalized = /^https?:\/\//i.test(configured) ? configured : `https://${configured}`;
           const url = normalized.endsWith('/') ? normalized.slice(0, -1) : normalized;
           let response;
           for (let attempt = 1; attempt <= 8; attempt++) {
