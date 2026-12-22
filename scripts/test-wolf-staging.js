@@ -42,6 +42,8 @@ try {
     .replace(/<!--[\s\S]*?-->/g, " ")
     .replace(/<[^>]+>/g, " ");
   assert(visiblePanelText.includes("MASTER YOUSEF WOLF"), "Visible panel must carry MASTER YOUSEF WOLF identity");
+  const legacyVisibleMatches = visiblePanelText.match(/.{0,90}(?:ZEUS|زئوس).{0,90}/gi) || [];
+  if (legacyVisibleMatches.length) console.log("LEGACY VISIBLE MATCHES: " + JSON.stringify(legacyVisibleMatches.slice(0, 20)));
   assert(!/ZEUS|زئوس/i.test(visiblePanelText), "Legacy ZEUS brand must not appear in visible panel text");
   assert(panelText.includes("https://github.com/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF"), "Panel GitHub links must point to the WOLF repository");
   assert(!panelText.includes("github.com/panel-zeus/Z-E-U-S"), "Panel must not link to the old branded repository");
