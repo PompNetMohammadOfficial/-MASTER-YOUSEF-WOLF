@@ -8,7 +8,7 @@ const crypto = require('node:crypto');
 const { execFileSync } = require('node:child_process');
 
 const root = path.resolve(__dirname, '..');
-const relativeFile = 'vendor/zeus/Source.js';
+const relativeFile = 'vendor/wolf-core/worker.js';
 const file = path.join(root, relativeFile);
 const expectedBlobSha = 'b54a7fbdb13d526a91aec227de698e48c3898ec8';
 
