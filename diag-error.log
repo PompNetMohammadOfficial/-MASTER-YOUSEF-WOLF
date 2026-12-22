@@ -1,9 +1,7 @@
---- /hello ---
+--- ROOT BODY ---
 error code: 1101
 
---- /nodb ---
-error code: 1101
+--- TAIL STATE ---
+tail running
 
---- / ---
-error code: 1101
-
+--- TAIL LOG ---
