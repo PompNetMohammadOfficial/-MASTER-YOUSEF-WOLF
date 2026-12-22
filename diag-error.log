@@ -1,4 +1,10 @@
---- https://wolf-b1.masteryousef125.workers.dev/ ---
-v1 import ok: function
---- https://wolf-b2.masteryousef125.workers.dev/ ---
-v2 import ok: function
+--- wolf-c0 ---
+cut3327 import ok: function
+--- wolf-c1 ---
+error code: 1103
+
+--- wolf-c2 ---
+error code: 1101
+
+--- wolf-c3 ---
+cut6760 import ok: function
