@@ -47,7 +47,7 @@
 
 - **Telegram Channel:** https://t.me/vpnstan1
 - **Support:** https://t.me/Kmnbvczx0090
-- **Creator:** MASTER YOUSEF WOLF
+- **Creator:** MASTER YOUSEF
 
 کانال و پشتیبانی دو مقصد مستقل هستند و نباید به‌جای یکدیگر نمایش داده شوند.
 
