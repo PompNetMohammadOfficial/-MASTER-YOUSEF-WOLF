@@ -152,6 +152,9 @@ async function transformResponse(request, response) {
       const safeScanner = '<div id="ip-scanner-modal" class="fixed inset-0 z-[65] flex items-center justify-center p-4 bg-black/60 opacity-0 pointer-events-none transition-all duration-300 ease-out overscroll-contain"><div class="w-full max-w-lg bg-white dark:bg-amoled-card border border-gray-200 dark:border-amoled-border rounded-md shadow-xl p-6 text-right"><h3 class="font-black text-base text-gray-900 dark:text-white mb-3">اسکن شبکه — MASTER YOUSEF WOLF</h3><p class="text-sm text-gray-600 dark:text-zinc-300 leading-7">این ابزار تا زمان تکمیل بررسی امنیتی غیرفعال است. برای محافظت از دستگاه، هیچ فرمانی برای دریافت و اجرای کد ناشناس از سرور خارجی ارائه نمی‌شود.</p><button type="button" onclick="toggleIpScannerModal(false)" class="mt-5 w-full py-2.5 border border-amber-500 text-amber-600 dark:text-amber-400 font-bold rounded-lg">بستن</button></div></div>';
       body = body.slice(0, scannerStart) + safeScanner + body.slice(scannerEnd);
     }
+    body = body.replace(/<button\b[^>]*onclick="copyScannerCode\([\s\S]*?<\/button>/gi,
+      '<button type="button" disabled class="w-full py-2.5 border border-amber-500 text-amber-600 dark:text-amber-400 font-bold rounded-lg opacity-70 cursor-not-allowed">دستور خارجی بررسی‌نشده — غیرفعال</button>');
+    body = body.replace(/function copyScannerCode\(text, btn\)\s*\{[\s\S]*?\n\}/, "");
     const visible = body.replace(/<script\b[\s\S]*?<\/script>/gi, " ")
       .replace(/<style\b[\s\S]*?<\/style>/gi, " ")
       .replace(/<!--[\s\S]*?-->/g, " ")
