@@ -59,7 +59,13 @@ try {
 
   const loginPage = await request(base + "/");
   const loginHtml = await loginPage.text();
-  assert(loginHtml.includes("data-wolf-brand") && loginHtml.includes("MASTER YOUSEF WOLF"), "Setup/login screen must show WOLF brand");
+  const visibleLoginText = loginHtml
+    .replace(/<script\b[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style\b[\s\S]*?<\/style>/gi, " ")
+    .replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/<[^>]+>/g, " ");
+  assert(visibleLoginText.includes("MASTER YOUSEF WOLF"), "Setup/login screen must visibly show WOLF brand");
+  assert(!/ZEUS|زئوس/i.test(visibleLoginText), "Setup/login screen must not display legacy product branding");
 
   const badLogin = await request(base + "/api/login", {
     method: "POST", headers: { "content-type": "application/json" },
