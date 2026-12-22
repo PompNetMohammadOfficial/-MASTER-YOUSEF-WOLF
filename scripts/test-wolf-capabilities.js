@@ -164,5 +164,33 @@ async function check(label,fn){await fn();process.stdout.write('PASS  '+label+'\
     const r=await call('/_my/api/users/bulk-status','POST',{action:'erase',names:['capability-test-user']});
     assert.equal(r.status,400);assert.equal(JSON.stringify(db.users),before);
   });
+
+  await check('Protocol preview creates VLESS, Trojan and Shadowsocks links without persisting users',async()=>{
+    const before=JSON.stringify(db.users);
+    const j=await json(await call('/_my/api/config/preview','POST',{
+      name:'WOLF Test',host:'node.example.com',port:443,
+      uuid:'123e4567-e89b-42d3-a456-426614174000',password:'strong-test-password',
+      sni:'node.example.com',wsHost:'node.example.com',wsPath:'/ws',method:'chacha20-ietf-poly1305',tls:true
+    }));
+    assert.equal(j.ok,true);
+    assert.match(j.configs.vless,/^vless:\/\//);
+    assert.match(j.configs.trojan,/^trojan:\/\//);
+    assert.match(j.configs.shadowsocks,/^ss:\/\//);
+    assert.match(j.configs.vless,/security=tls/);
+    assert.equal(JSON.stringify(db.users),before);
+  });
+  await check('Protocol preview rejects unauthenticated requests',async()=>{
+    adminAllowed=false;
+    const r=await call('/_my/api/config/preview','POST',{});
+    assert.equal(r.status,401);
+    adminAllowed=true;
+  });
+  await check('Protocol preview rejects invalid ports and hostnames',async()=>{
+    const base={name:'WOLF',host:'node.example.com',port:443,uuid:'123e4567-e89b-42d3-a456-426614174000',password:'strong-test-password'};
+    const badPort=await call('/_my/api/config/preview','POST',{...base,port:70000});
+    assert.equal(badPort.status,400);
+    const badHost=await call('/_my/api/config/preview','POST',{...base,host:'https://evil.example/path'});
+    assert.equal(badHost.status,400);
+  });
   process.stdout.write('WOLF capability route tests passed: '+passed+'\n');
 })().catch(error=>{console.error(error);process.exit(1);});
