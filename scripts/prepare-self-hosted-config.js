@@ -18,65 +18,15 @@ function buildConfig(source, accountId, databaseId) {
     .replace(/^database_id = "00000000-0000-0000-0000-000000000000"$/m, 'database_id = "' + databaseId + '"')
     .replace(/^WORKER_NAME = "master-yousef-wolf-staging"$/m, 'WORKER_NAME = "master-yousef-wolf"');
 
+  const accountLine = new RegExp('^account_id = "' + accountId + '"$', 'm');
+  const databaseLine = new RegExp('^database_id = "' + databaseId + '"$', 'm');
   if (config === source ||
       config.includes('00000000-0000-0000-0000-000000000000') ||
       !/^name = "master-yousef-wolf"$/m.test(config) ||
       !/^main = "wolf-branded-worker.js"$/m.test(config) ||
-      !new RegExp('^account_id = \"' + accountId + '\" ||
+      !accountLine.test(config) ||
       !/^database_name = "master-yousef-wolf"$/m.test(config) ||
-      !new RegExp('^database_id = \"' + databaseId + '\" ||
-      !/^binding = "DB"$/m.test(config)) {
-    throw new Error('Generated Wrangler config failed required WOLF runtime safety checks.');
-  }
-  return config;
-}
-
-if (require.main === module) {
-  const root = path.resolve(__dirname, '..');
-  const source = fs.readFileSync(path.join(root, 'wrangler.wolf-staging.toml'), 'utf8');
-  const config = buildConfig(source, process.env.ACCOUNT_ID || '', process.env.D1_ID || '');
-  fs.writeFileSync(path.join(root, 'wrangler.self-hosted.deploy.toml'), config, { mode: 0o600 });
-  console.log('Generated a temporary account-specific WOLF config; production wrangler.toml was not changed.');
-}
-
-module.exports = { buildConfig };
-, 'm').test(config) ||
-      !/^database_name = "master-yousef-wolf"$/m.test(config) ||
-      !/^database_id = "' + databaseId + '"$/m.test(config) ||
-      !/^binding = "DB"$/m.test(config)) {
-    throw new Error('Generated Wrangler config failed required WOLF runtime safety checks.');
-  }
-  return config;
-}
-
-if (require.main === module) {
-  const root = path.resolve(__dirname, '..');
-  const source = fs.readFileSync(path.join(root, 'wrangler.wolf-staging.toml'), 'utf8');
-  const config = buildConfig(source, process.env.ACCOUNT_ID || '', process.env.D1_ID || '');
-  fs.writeFileSync(path.join(root, 'wrangler.self-hosted.deploy.toml'), config, { mode: 0o600 });
-  console.log('Generated a temporary account-specific WOLF config; production wrangler.toml was not changed.');
-}
-
-module.exports = { buildConfig };
-, 'm').test(config) ||
-      !/^binding = "DB"$/m.test(config)) {
-    throw new Error('Generated Wrangler config failed required WOLF runtime safety checks.');
-  }
-  return config;
-}
-
-if (require.main === module) {
-  const root = path.resolve(__dirname, '..');
-  const source = fs.readFileSync(path.join(root, 'wrangler.wolf-staging.toml'), 'utf8');
-  const config = buildConfig(source, process.env.ACCOUNT_ID || '', process.env.D1_ID || '');
-  fs.writeFileSync(path.join(root, 'wrangler.self-hosted.deploy.toml'), config, { mode: 0o600 });
-  console.log('Generated a temporary account-specific WOLF config; production wrangler.toml was not changed.');
-}
-
-module.exports = { buildConfig };
-, 'm').test(config) ||
-      !/^database_name = "master-yousef-wolf"$/m.test(config) ||
-      !/^database_id = "' + databaseId + '"$/m.test(config) ||
+      !databaseLine.test(config) ||
       !/^binding = "DB"$/m.test(config)) {
     throw new Error('Generated Wrangler config failed required WOLF runtime safety checks.');
   }
