@@ -100,7 +100,33 @@ async function loadUser(name){
 $("search").onclick=search;$("bulkEnable").onclick=function(){bulkStatus("enable");};$("bulkDisable").onclick=function(){bulkStatus("disable");};
 $("refreshOps").onclick=refreshOps;
 $("loadTickets").onclick=loadTickets;
-$("downloadBackup").onclick=async function(){try{var r=await fetch("/_my/api/backup/export",{credentials:"same-origin"});if(!r.ok)throw new Error("HTTP "+r.status);var blob=await r.blob();var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="wolf-backup.json";a.click();URL.revokeObjectURL(a.href);say("نسخه پشتیبان دانلود شد.");}catch(e){say("دانلود بکاپ ناموفق: "+e.message);}};
+function bytesToB64(value){
+ var bytes=value instanceof Uint8Array?value:new Uint8Array(value),binary="";
+ for(var i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode.apply(null,bytes.subarray(i,i+0x8000));
+ return btoa(binary);
+}
+$("downloadBackup").onclick=async function(){
+ try{
+  if(!window.crypto||!window.crypto.subtle)throw new Error("مرورگر از رمزگذاری امن پشتیبانی نمی‌کند.");
+  var password=prompt("برای رمزگذاری فایل پشتیبان، یک رمز قوی حداقل ۱۲ کاراکتری وارد کن:");
+  if(password===null)return;
+  if(password.length<12)throw new Error("رمز پشتیبان باید حداقل ۱۲ کاراکتر باشد.");
+  var confirmPassword=prompt("رمز پشتیبان را دوباره وارد کن:");
+  if(confirmPassword!==password)throw new Error("تکرار رمز یکسان نیست.");
+  say("در حال دریافت و رمزگذاری بکاپ...");
+  var r=await fetch("/_my/api/backup/export",{credentials:"same-origin",cache:"no-store"});
+  if(!r.ok)throw new Error("HTTP "+r.status);
+  var payload=await r.json(),salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+  var material=await crypto.subtle.importKey("raw",new TextEncoder().encode(password),"PBKDF2",false,["deriveKey"]);
+  var key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:salt,iterations:310000,hash:"SHA-256"},material,{name:"AES-GCM",length:256},false,["encrypt"]);
+  var cipher=await crypto.subtle.encrypt({name:"AES-GCM",iv:iv},key,new TextEncoder().encode(JSON.stringify(payload)));
+  var envelope={format:"wolf-encrypted-backup-v1",kdf:"PBKDF2-SHA-256",iterations:310000,cipher:"AES-256-GCM",salt:bytesToB64(salt),iv:bytesToB64(iv),data:bytesToB64(cipher)};
+  var blob=new Blob([JSON.stringify(envelope)],{type:"application/json"});
+  var a=document.createElement("a"),objectUrl=URL.createObjectURL(blob);a.href=objectUrl;a.download="wolf-encrypted-backup.json";a.click();
+  setTimeout(function(){URL.revokeObjectURL(objectUrl);},1000);
+  say("بکاپ رمزگذاری‌شده دانلود شد. رمز را جداگانه و امن نگه دار.");
+ }catch(e){say("تهیه بکاپ ناموفق: "+e.message);}
+};
 $("query").addEventListener("keydown",function(e){if(e.key==="Enter")search();});
 $("save").onclick=async function(){
  if(!current)return;
