@@ -1,0 +1,69 @@
+
+  // WOLF CAPABILITY ROUTES V1 — additive only; never removes or replaces user records.
+  if (path === '/_my/manage' && method === 'GET'){
+    if (!await isAdmin(req, env, ctx, originalFetch)) return new Response('Unauthorized', {status:401, headers:{'cache-control':'no-store'}});
+    return new Response(wolfManagePageHTML(), {headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-store'}});
+  }
+  if (path === '/_my/api/health' && method === 'GET'){
+    let kvReadable = false;
+    try { if (env && env.KV) { await env.KV.get('wolf_state'); await env.KV.get('panel_users'); kvReadable = true; } } catch(e) {}
+    return jout({ok:true, worker:'responding', kvBound:!!(env && env.KV), kvReadable:kvReadable, at:Date.now()});
+  }
+  if (path === '/_my/api/user/detail' && method === 'POST'){
+    if (!admin) return jout({error:'unauthorized'}, 401);
+    const body = await readBody(req);
+    const name = (body.name||'').toString().trim();
+    if (!name || name.length > 120) return jout({error:'نام کاربر نامعتبر است'}, 400);
+    const users = await kvGet(env, 'panel_users', {users:[]});
+    const u = (users.users||[]).find(x=>x.name===name);
+    if (!u) return jout({error:'کاربر پیدا نشد'}, 404);
+    const host = (env.PUBLIC_URL || url.origin).toString().trim().replace(/^https?:\/\//i,'').replace(/\/+$/,'');
+    const subUrl = u.subToken ? 'https://' + host + '/sub?token=' + encodeURIComponent(u.subToken) : '';
+    return jout({user:{name:u.name,enabled:!!u.enabled,expiry:Number(u.expiry)||0,quota:Number(u.quota)||0,used:Number(u.used)||0,maxConn:Number(u.maxConn)||10,note:(u.note||'').toString().slice(0,500),subUrl:subUrl}});
+  }
+  if (path === '/_my/api/user/update' && method === 'POST'){
+    if (!admin) return jout({error:'unauthorized'}, 401);
+    const body = await readBody(req);
+    const name = (body.name||'').toString().trim();
+    if (!name || name.length > 120) return jout({error:'نام کاربر نامعتبر است'}, 400);
+    const users = await kvGet(env, 'panel_users', {users:[]});
+    const u = (users.users||[]).find(x=>x.name===name);
+    if (!u) return jout({error:'کاربر پیدا نشد'}, 404);
+    if (typeof body.enabled === 'boolean') u.enabled = body.enabled;
+    if (body.extendDays !== undefined){
+      const days = Number(body.extendDays);
+      if (!Number.isInteger(days) || days < 0 || days > 36500) return jout({error:'تعداد روز تمدید نامعتبر است'}, 400);
+      if (days > 0) u.expiry = Math.max(Number(u.expiry)||0, Date.now()) + days*86400000;
+    }
+    if (body.quotaGb !== undefined){
+      const gb = Number(body.quotaGb);
+      if (!Number.isFinite(gb) || gb < 0 || gb > 100000) return jout({error:'حجم نامعتبر است'}, 400);
+      u.quota = gb === 0 ? 0 : Math.round(gb*1073741824);
+    }
+    if (body.maxConn !== undefined){
+      const n = Number(body.maxConn);
+      if (!Number.isInteger(n) || n < 1 || n > 64) return jout({error:'حداکثر اتصال باید بین ۱ تا ۶۴ باشد'}, 400);
+      u.maxConn = n;
+    }
+    if (body.note !== undefined) u.note = String(body.note).slice(0,500);
+    if (!await kvSet(env, 'panel_users', users)) return jout({error:'ذخیره در KV ناموفق بود'}, 503);
+    const check = await kvGet(env, 'panel_users', {users:[]});
+    const saved = (check.users||[]).find(x=>x.name===name);
+    if (!saved) return jout({error:'ذخیره انجام شد اما بازخوانی تأیید نشد'}, 503);
+    return jout({ok:true,user:{name:saved.name,enabled:!!saved.enabled,expiry:Number(saved.expiry)||0,quota:Number(saved.quota)||0,used:Number(saved.used)||0,maxConn:Number(saved.maxConn)||10,note:(saved.note||'').toString().slice(0,500)}});
+  }
+  if (path === '/_my/api/user/reset-usage' && method === 'POST'){
+    if (!admin) return jout({error:'unauthorized'}, 401);
+    const body = await readBody(req);
+    const name = (body.name||'').toString().trim();
+    if (!name || name.length > 120) return jout({error:'نام کاربر نامعتبر است'}, 400);
+    const users = await kvGet(env, 'panel_users', {users:[]});
+    const u = (users.users||[]).find(x=>x.name===name);
+    if (!u) return jout({error:'کاربر پیدا نشد'}, 404);
+    u.used = 0;
+    if (!await kvSet(env, 'panel_users', users)) return jout({error:'ذخیره در KV ناموفق بود'}, 503);
+    const check = await kvGet(env, 'panel_users', {users:[]});
+    const saved = (check.users||[]).find(x=>x.name===name);
+    if (!saved || Number(saved.used)!==0) return jout({error:'بازخوانی صفرشدن مصرف تأیید نشد'}, 503);
+    return jout({ok:true,name:name,used:0});
+  }
