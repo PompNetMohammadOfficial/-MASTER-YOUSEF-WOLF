@@ -9,11 +9,11 @@
       const items=input.locations.map((location,index)=>wolfBuildProtocolPreview(Object.assign({},shared,location,{name:location.name||((shared.name||'WOLF')+' '+(index+1))})));
       const links=[];
       items.forEach(item=>links.push(item.vless,item.trojan,item.shadowsocks));
-      const bytes=new TextEncoder().encode(links.join('\\n'));
+      const bytes=new TextEncoder().encode(links.join('\n'));
       let binary='';
       for(let i=0;i<bytes.length;i++) binary+=String.fromCharCode(bytes[i]);
-      const combinedYaml='proxies:\\n'+items.map(item=>item.clashYaml.slice(item.clashYaml.indexOf('\\n')+1)).join('\\n');
-      return {locations:items.length,vless:items.map(x=>x.vless).join('\\n'),trojan:items.map(x=>x.trojan).join('\\n'),shadowsocks:items.map(x=>x.shadowsocks).join('\\n'),subscriptionBase64:btoa(binary),clashYaml:combinedYaml,notice:'این خروجی فقط لینک چندموقعیتی می‌سازد؛ هیچ نودی provision یا health-check و failover واقعی انجام نمی‌دهد.'};
+      const combinedYaml='proxies:\n'+items.map(item=>item.clashYaml.slice(item.clashYaml.indexOf('\n')+1)).join('\n');
+      return {locations:items.length,vless:items.map(x=>x.vless).join('\n'),trojan:items.map(x=>x.trojan).join('\n'),shadowsocks:items.map(x=>x.shadowsocks).join('\n'),subscriptionBase64:btoa(binary),clashYaml:combinedYaml,notice:'این خروجی فقط لینک چندموقعیتی می‌سازد؛ هیچ نودی provision یا health-check و failover واقعی انجام نمی‌دهد.'};
     }
     const name=String(input.name||'WOLF').trim().slice(0,80);
     const host=String(input.host||'').trim().toLowerCase();
@@ -47,7 +47,7 @@
     const plugin='v2ray-plugin;mode=websocket'+(tls?';tls':'')+';host='+wsHost+';path='+wsPath;
     const ss='ss://'+userinfo+'@'+host+':'+port+'/?plugin='+enc(plugin)+'#'+label;
     const all=[vless,trojan,ss];
-    const subBytes=new TextEncoder().encode(all.join('\\n'));
+    const subBytes=new TextEncoder().encode(all.join('\n'));
     let subBinary='';
     for(let i=0;i<subBytes.length;i++) subBinary+=String.fromCharCode(subBytes[i]);
     const subscriptionBase64=btoa(subBinary);
@@ -90,7 +90,7 @@
       '      tls: '+(tls?'true':'false'),
       '      host: '+q(wsHost),
       '      path: '+q(wsPath)
-    ].join('\\n');
+    ].join('\n');
     return {vless,trojan,shadowsocks:ss,subscriptionBase64,clashYaml,notice:'این خروجی فقط لینک و فایل متنی بر اساس ورودی است؛ ساخت سرور، تست نود و تضمین اتصال انجام نمی‌دهد.'};
   }
 
