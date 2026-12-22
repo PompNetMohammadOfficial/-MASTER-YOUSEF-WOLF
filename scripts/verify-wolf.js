@@ -45,6 +45,7 @@ const checks = [
   ['Signature UI V2 dashboard theme exists', css.includes('MASTER YOUSEF WOLF — SIGNATURE UI V2') && css.includes('--wolf-v2-gold-bright: #ffebbd;')],
   ['Signature UI V2 subscription page theme exists', css.includes('html.wolf-sub-page :is(.card,.panel,.box,.sub-card,#subcard)')],
   ['Signature UI V2 mobile layout exists', css.includes('@media (max-width: 760px)') && css.includes('max-width: 100% !important;')],
+  ['Subscription URLs normalize a full PUBLIC_URL without double https prefix', worker.includes("const publicHost = (env.PUBLIC_URL || new URL(req.url).host).toString().trim()") && worker.includes("const pubUrl = (env.PUBLIC_URL || url.host).toString().trim()")],
   ['Worker main points to the existing core', wrangler.includes('main = "panel-silence-worker.js"')],
   ['KV binding is configured', wrangler.includes('[[kv_namespaces]]') && wrangler.includes('binding = "KV"')],
   ['LiveCounter binding is configured', wrangler.includes('name = "LiveCounter"') && wrangler.includes('class_name = "LiveCounter"')]
