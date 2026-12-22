@@ -5,26 +5,34 @@ import { WOLF_THEME_CSS } from "./branding/wolf-self-hosted-theme.js";
 // Adds the dark-gold theme to HTML responses only. Routes, auth and data stay unchanged.
 export default {
   async fetch(request, env, ctx) {
-    const response = await branded.fetch(request, env, ctx);
-    if (response.status === 101 || !response.body) return response;
-    const contentType = (response.headers.get("content-type") || "").toLowerCase();
-    if (!contentType.includes("text/html")) return response;
+    try {
+      const response = await branded.fetch(request, env, ctx);
+      if (response.status === 101 || !response.body) return response;
+      const contentType = (response.headers.get("content-type") || "").toLowerCase();
+      if (!contentType.includes("text/html")) return response;
 
-    let body = await response.text();
-    if (/id="wolf-self-hosted-theme"/.test(body)) return new Response(body, response);
+      let body = await response.text();
+      if (/id="wolf-self-hosted-theme"/.test(body)) return new Response(body, response);
 
-    const themeStyle = '<style id="wolf-self-hosted-theme">' + WOLF_THEME_CSS + "</style>";
-    body = /<\/head>/i.test(body)
-      ? body.replace(/<\/head>/i, themeStyle + "</head>")
-      : "<head>" + themeStyle + "</head>" + body;
+      const themeStyle = '<style id="wolf-self-hosted-theme">' + WOLF_THEME_CSS + "</style>";
+      body = /<\/head>/i.test(body)
+        ? body.replace(/<\/head>/i, themeStyle + "</head>")
+        : "<head>" + themeStyle + "</head>" + body;
 
-    const headers = new Headers(response.headers);
-    headers.delete("content-length");
-    headers.delete("content-encoding");
-    headers.delete("etag");
-    headers.delete("last-modified");
-    headers.set("content-type", "text/html; charset=utf-8");
-    headers.set("cache-control", "no-store");
-    return new Response(body, { status: response.status, statusText: response.statusText, headers });
+      const headers = new Headers(response.headers);
+      headers.delete("content-length");
+      headers.delete("content-encoding");
+      headers.delete("etag");
+      headers.delete("last-modified");
+      headers.set("content-type", "text/html; charset=utf-8");
+      headers.set("cache-control", "no-store");
+      return new Response(body, { status: response.status, statusText: response.statusText, headers });
+    } catch (error) {
+      const detail = error && error.stack ? String(error.stack) : String(error);
+      return new Response(JSON.stringify({ ok: false, error: "WOLF runtime error", detail: detail.slice(0, 800) }), {
+        status: 500,
+        headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
+      });
+    }
   }
 };
