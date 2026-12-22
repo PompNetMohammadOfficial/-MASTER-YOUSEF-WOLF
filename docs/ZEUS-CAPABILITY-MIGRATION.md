@@ -15,7 +15,7 @@ This document tracks a **non-destructive, independent implementation** of capabi
 
 | Capability area | Required WOLF behavior | Status |
 |---|---|---|
-| Protocol generation | VLESS, Trojan, Shadowsocks generation with validated input and independent protocol tests | Not implemented/verified in this migration |
+| Protocol generation | VLESS, Trojan, Shadowsocks URI preview with validated input and isolated tests; node provisioning, health validation, and client import remain pending | URI preview implemented on PR branch; live runtime/client verification pending |
 | Telegram WebProxy | Optional Worker-backed WebProxy with secret handling, usage limits, and health checks | Not implemented/verified |
 | Region and placement | Region selection and explicit runtime placement configuration | Not implemented/verified |
 | Single-location quick build | Select a location, test candidate endpoints, return the measured best candidate | Not implemented/verified |
@@ -41,7 +41,8 @@ This document tracks a **non-destructive, independent implementation** of capabi
 | SOCKS5 relay | Optional independently implemented relay deployment helper with security hardening | Not implemented/verified |
 | Cloudflare deployment | Reproducible Worker/Pages builds, environment validation, preview and production smoke tests | Worker build passes on PR #26; Pages check failed |
 
-## Current additive implementation in the WOLF PR branch\n\n- Added `modules/wolf-manage-page.js`, a mobile-friendly admin page at `/_my/manage`.\n- Added `modules/wolf-capability-routes.js` with admin-gated detail/update/reset-usage/bulk-status endpoints, usage summary, ticket handling, and a read-only KV health probe. The usage summary reports persisted `panel_users.used` counters only; it is not a live network-traffic or provider-egress measurement.
+## Current additive implementation in the WOLF PR branch\n\n- Added `modules/wolf-manage-page.js`, a mobile-friendly admin page at `/_my/manage`.
+- Added an admin-only protocol URI preview for VLESS, Trojan, and Shadowsocks with hostname, port, UUID, password, TLS, SNI, and WebSocket input validation. It does not create nodes or claim connectivity.\n- Added `modules/wolf-capability-routes.js` with admin-gated detail/update/reset-usage/bulk-status endpoints, usage summary, ticket handling, and a read-only KV health probe. The usage summary reports persisted `panel_users.used` counters only; it is not a live network-traffic or provider-egress measurement.
 - Added browser-side backup encryption (PBKDF2-SHA-256 + AES-256-GCM) before downloading the authenticated JSON export; the passphrase is never sent to the Worker.\n- `scripts/repair-worker.js` injects these additions into the existing Worker router and dispatches the management page without changing the Worker entry point.\n- `scripts/verify-wolf.js` checks that the new modules, route guards, encrypted backup, bulk controls, and Pages build command are present.
 - `scripts/build-pages.js` creates a WOLF static entry page for common Pages output folders while keeping the actual admin application on the existing Worker.\n- User records are updated in place. UUID, subscription token, account identity, existing KV keys, and existing routes are not replaced. No delete endpoint was introduced.\n- This is not yet a full ZEUS capability match: protocols, locations, ECH/fragmentation, QR serializers, PWA, real latency/traffic monitoring, and validated restore still require implementation and tests.\n\n## Implementation order
 
@@ -73,4 +74,4 @@ A release is eligible only when:
 - staging smoke tests pass for signup, login, persistence, user management, subscription/QR output, and client import;
 - production deployment is explicitly approved and post-deploy health checks pass.
 
-**Current verified state:** Worker validation run #131 passed, including 16 isolated route tests and Wrangler dry-run. Cloudflare Pages preview deployment succeeded on commit `12fd0b4` after adding the Pages build command. Later branch commits add static root/public entry documents and are awaiting their own latest-head preview confirmation. The feature checklist above remains unverified until implementation and tests are completed. No production deployment is implied.
+**Current verified state:** Worker validation run #138 passed on the then-current code, including 16 isolated route tests, Pages build generation, and Wrangler dry-run. Cloudflare Pages preview succeeded for commit `657b58c`; the branch head subsequently advanced. New protocol-preview tests and static checks have been added after that run and require a fresh CI result. No production Worker deployment, live login/session test, actual traffic measurement, or V2RayNG import/connectivity test is implied.
