@@ -6,7 +6,7 @@ This is a separate WOLF-branded Worker. It uses its own D1 database and does not
 1. Merge the reviewed WOLF staging PR into `main`.
 2. In GitHub, open **Actions** → **Deploy MASTER YOUSEF WOLF staging**.
 3. Choose **Run workflow** and set `confirm_staging` to `yes`.
-4. The workflow uses the existing `CLOUDFLARE_API_TOKEN` secret in GitHub Environment `production`. The token needs Account Read, D1 Read/Edit, and Workers Scripts Edit permissions.
+4. The workflow uses the existing `CLOUDFLARE_API_TOKEN` secret in GitHub Environment `production`. The token must be scoped to the Cloudflare account whose ID is in `wrangler.wolf-staging.toml`, with **D1: Read + Edit** and **Workers Scripts: Edit** permissions. The workflow verifies token status and D1 access without requiring the broader Account Settings: Read permission. Keep the token only in GitHub Environment `production` as `CLOUDFLARE_API_TOKEN`; never commit it or paste it into chat.
 5. The workflow automatically finds or creates the dedicated D1 database `master-yousef-wolf-staging`, applies the migration, deploys only the staging Worker, and checks its root page, manifest, icon, and visible WOLF identity.
 6. The deployed staging URL and test result appear in the Actions run summary/log.
 

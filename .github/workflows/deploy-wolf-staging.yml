@@ -58,15 +58,33 @@ jobs:
             echo "::error::Invalid Cloudflare Account ID in wrangler.wolf-staging.toml."
             exit 1
           fi
-          ACCOUNT_JSON="$(curl --silent --show-error --fail \
+          VERIFY_JSON="$(curl --silent --show-error --fail \
             --header "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
-            "https://api.cloudflare.com/client/v4/accounts/${ACCOUNT_ID}")"
-          printf '%s' "$ACCOUNT_JSON" | node --input-type=module -e '
+            "https://api.cloudflare.com/client/v4/user/tokens/verify")"
+          printf '%s' "$VERIFY_JSON" | node --input-type=module -e '
             let raw = "";
             for await (const chunk of process.stdin) raw += chunk;
             const data = JSON.parse(raw);
-            if (data.success !== true) process.exit(1);
-            console.log("Cloudflare account access verified; credentials remain hidden.");
+            if (data.success !== true || data.result?.status !== "active") {
+              console.error("Cloudflare API token is invalid or inactive.");
+              process.exit(1);
+            }
+            console.log("Cloudflare API token is active; token value remains hidden.");
+          '
+          # Verify access to the configured account through the narrow D1 API
+          # instead of requiring the broader Account Settings: Read permission.
+          D1_CHECK="$(curl --silent --show-error --fail \
+            --header "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
+            "https://api.cloudflare.com/client/v4/accounts/${ACCOUNT_ID}/d1/database")"
+          printf '%s' "$D1_CHECK" | node --input-type=module -e '
+            let raw = "";
+            for await (const chunk of process.stdin) raw += chunk;
+            const data = JSON.parse(raw);
+            if (data.success !== true) {
+              console.error("Cloudflare token cannot access D1 in the configured account.");
+              process.exit(1);
+            }
+            console.log("Cloudflare D1 account access verified; credentials remain hidden.");
           '
           echo "account_id=$ACCOUNT_ID" >> "$GITHUB_OUTPUT"
 
