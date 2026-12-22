@@ -187,6 +187,26 @@ async function check(label,fn){await fn();process.stdout.write('PASS  '+label+'\
     assert.equal(Buffer.from(j.configs.subscriptionBase64,'base64').toString('utf8'),[j.configs.vless,j.configs.trojan,j.configs.shadowsocks].join('\n'));
     assert.equal(JSON.stringify(db.users),before);
   });
+
+  await check('Multi-location preview bundles up to eight validated endpoints',async()=>{
+    const j=await json(await call('/_my/api/config/preview','POST',{
+      name:'WOLF Multi',host:'base.example.com',port:443,
+      uuid:'123e4567-e89b-42d3-a456-426614174000',password:'strong-test-password',
+      locations:[{host:'eu.example.com',port:443},{host:'us.example.com',port:8443}]
+    }));
+    assert.equal(j.ok,true,JSON.stringify(j));
+    assert.equal(j.configs.locations,2);
+    assert.match(j.configs.vless,/eu\\.example\\.com/);
+    assert.match(j.configs.vless,/us\\.example\\.com/);
+    assert.equal((j.configs.clashYaml.match(/type: vless/g)||[]).length,2);
+    const decoded=Buffer.from(j.configs.subscriptionBase64,'base64').toString('utf8');
+    assert.equal(decoded.split('\\n').length,6);
+  });
+  await check('Multi-location preview refuses more than eight endpoints',async()=>{
+    const base={name:'WOLF',host:'node.example.com',port:443,uuid:'123e4567-e89b-42d3-a456-426614174000',password:'strong-test-password'};
+    const r=await call('/_my/api/config/preview','POST',{...base,locations:Array.from({length:9},(_,i)=>({host:'n'+i+'.example.com',port:443}))});
+    assert.equal(r.status,400);
+  });
   await check('Protocol preview rejects unauthenticated requests',async()=>{
     adminAllowed=false;
     const r=await call('/_my/api/config/preview','POST',{});
