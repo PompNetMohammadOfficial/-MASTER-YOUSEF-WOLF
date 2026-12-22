@@ -9,7 +9,7 @@
     "tail": "wrangler tail",
     "check": "node scripts/verify-zeus-import.js && node scripts/repair-worker.js && node scripts/verify-wolf.js && node scripts/test-wolf-capabilities.js && npm run build && wrangler deploy --dry-run && npm run check:zeus",
     "build": "node scripts/build-pages.js",
-    "check:zeus": "wrangler d1 migrations apply master-yousef-zeus-staging --local --config wrangler.zeus.toml && wrangler deploy --dry-run --config wrangler.zeus.toml"
+    "check:zeus": "wrangler d1 migrations apply master-yousef-zeus-staging --local --config wrangler.zeus.toml && node scripts/test-zeus-runtime.js && wrangler deploy --dry-run --config wrangler.zeus.toml"
   },
   "devDependencies": {
     "wrangler": "^4.0.0"
