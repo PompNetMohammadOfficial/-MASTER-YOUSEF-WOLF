@@ -52,7 +52,7 @@ const supportAnchorLine = "    if (!body.includes('https://t.me/Kmnbvczx0090')) 
 if (!source.includes(supportAnchorLine)) {
   const channelSourceLine = '    ' + officialChannelLine;
   if (!source.includes(channelSourceLine)) throw new Error('Channel rewrite insertion point changed; refusing to add support link.');
-  source = source.replace(channelSourceLine, channelSourceLine + '\\n' + supportAnchorLine);
+  source = source.replace(channelSourceLine, channelSourceLine + '\n' + supportAnchorLine);
   changed = true;
 }
 
