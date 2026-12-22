@@ -33,7 +33,52 @@
     const userinfo=btoa(binary);
     const plugin='v2ray-plugin;mode=websocket'+(tls?';tls':'')+';host='+wsHost+';path='+wsPath;
     const ss='ss://'+userinfo+'@'+host+':'+port+'/?plugin='+enc(plugin)+'#'+label;
-    return {vless,trojan,shadowsocks:ss,notice:'این خروجی فقط لینک اتصال بر اساس ورودی است؛ ساخت سرور، تست نود و تضمین اتصال انجام نمی‌دهد.'};
+    const all=[vless,trojan,ss];
+    const subBytes=new TextEncoder().encode(all.join('\\n'));
+    let subBinary='';
+    for(let i=0;i<subBytes.length;i++) subBinary+=String.fromCharCode(subBytes[i]);
+    const subscriptionBase64=btoa(subBinary);
+    const q=(value)=>JSON.stringify(String(value));
+    const clashYaml=[
+      'proxies:',
+      '  - name: '+q(name+' VLESS'),
+      '    type: vless',
+      '    server: '+q(host),
+      '    port: '+port,
+      '    uuid: '+q(uuid),
+      '    network: ws',
+      '    tls: '+(tls?'true':'false'),
+      '    servername: '+q(sni),
+      '    ws-opts:',
+      '      path: '+q(wsPath),
+      '      headers:',
+      '        Host: '+q(wsHost),
+      '  - name: '+q(name+' Trojan'),
+      '    type: trojan',
+      '    server: '+q(host),
+      '    port: '+port,
+      '    password: '+q(password),
+      '    network: ws',
+      '    tls: '+(tls?'true':'false'),
+      '    sni: '+q(sni),
+      '    ws-opts:',
+      '      path: '+q(wsPath),
+      '      headers:',
+      '        Host: '+q(wsHost),
+      '  - name: '+q(name+' Shadowsocks'),
+      '    type: ss',
+      '    server: '+q(host),
+      '    port: '+port,
+      '    cipher: '+q(method),
+      '    password: '+q(password),
+      '    plugin: v2ray-plugin',
+      '    plugin-opts:',
+      '      mode: websocket',
+      '      tls: '+(tls?'true':'false'),
+      '      host: '+q(wsHost),
+      '      path: '+q(wsPath)
+    ].join('\\n');
+    return {vless,trojan,shadowsocks:ss,subscriptionBase64,clashYaml,notice:'این خروجی فقط لینک و فایل متنی بر اساس ورودی است؛ ساخت سرور، تست نود و تضمین اتصال انجام نمی‌دهد.'};
   }
 
   // WOLF CAPABILITY ROUTES V1 — additive only; never removes or replaces user records.
