@@ -6,19 +6,37 @@ jobs:
   diag:
     runs-on: ubuntu-latest
     environment: production
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
       - run: npm install --no-audit --no-fund
-      - name: Deploy tiny worker
+      - name: Deploy diagnostic workers
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           set -euo pipefail
-          mkdir -p /tmp/diag && cd /tmp/diag
-          printf 'export default { async fetch(req, env, ctx) { return new Response("wolf-diag-ok"); } };\n' > index.js
-          printf 'name = "wolf-diag-test"\nmain = "index.js"\ncompatibility_date = "2024-11-06"\naccount_id = "6eab8193afc93a3ffea6d18d01bda477"\nworkers_dev = true\n' > wrangler.toml
-          "$GITHUB_WORKSPACE/node_modules/.bin/wrangler" deploy --config wrangler.toml
+          W="$GITHUB_WORKSPACE/node_modules/.bin/wrangler"
+          deploy_one() {
+            local name="$1" main="$2" flags="$3"
+            mkdir -p "/tmp/$name"
+            cat > "/tmp/$name/wrangler.toml" <<EOF
+          name = "$name"
+          main = "$GITHUB_WORKSPACE/$main"
+          compatibility_date = "2024-11-06"
+          compatibility_flags = $flags
+          account_id = "6eab8193afc93a3ffea6d18d01bda477"
+          workers_dev = true
+          [[d1_databases]]
+          binding = "DB"
+          database_name = "master-yousef-wolf"
+          database_id = "e3185474-acf3-4c51-8abc-f9a3edff7451"
+          EOF
+            "$W" deploy --config "/tmp/$name/wrangler.toml"
+          }
+          deploy_one wolf-diag-core vendor/wolf-core/worker.js '["nodejs_compat"]'
+          deploy_one wolf-diag-branded wolf-branded-worker.js '["nodejs_compat"]'
+          deploy_one wolf-diag-entry wolf-self-hosted-worker.js '["nodejs_compat"]'
+          deploy_one wolf-diag-core-noflag vendor/wolf-core/worker.js '[]'
