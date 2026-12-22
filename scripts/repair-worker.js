@@ -18,9 +18,10 @@ const start = lines.findIndex((line) => line.startsWith('  const WOLF_JS = "'));
 if (start < 0) throw new Error('Expected WOLF_JS string was not found; refusing to modify source.');
 
 const marker = "ساخته شده با قدرت توسط مستر یوسف";
-const footer = lines[start].includes(marker)
+const markerNew = "ساخته و توسعه توسط MASTER YOUSEF";
+const footer = lines[start].includes(marker) || lines[start].includes(markerNew)
   ? start
-  : lines.findIndex((line, index) => index > start && line.includes(marker));
+  : lines.findIndex((line, index) => index > start && (line.includes(marker) || line.includes(markerNew)));
 if (footer < 0) throw new Error('Expected MASTER YOUSEF footer marker was not found; refusing to modify source.');
 
 const next = lines[footer + 1] || '';
@@ -36,6 +37,11 @@ if (lines[footer].endsWith('\\')) {
   throw new Error('Footer line does not end at the expected string boundary; refusing to modify source.');
 }
 source = lines.join('\n');
+if (source.includes(marker)) {
+  source = source.replaceAll(marker, markerNew);
+  changed = true;
+}
+source = source.replaceAll('Created by MASTER YOUSEF WOLF', 'Created by MASTER YOUSEF');
 
 // Normalize PUBLIC_URL before constructing subscription links.
 // wrangler.toml stores a full https:// URL; prefixing it again produced
@@ -86,7 +92,7 @@ if (legacyCreatorCount > 0) {
 if (/Pomp Net|Mohammad/i.test(source)) {
   throw new Error('Legacy upstream branding remains after replacement; refusing to publish.');
 }
-if (!source.includes('Created by MASTER YOUSEF WOLF')) {
+if (!source.includes('Created by MASTER YOUSEF')) {
   throw new Error('MASTER YOUSEF creator credit was not found after replacement.');
 }
 
