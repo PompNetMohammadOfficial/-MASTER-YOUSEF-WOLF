@@ -4,6 +4,28 @@
     if (!await isAdmin(req, env, ctx, originalFetch)) return new Response('Unauthorized', {status:401, headers:{'cache-control':'no-store'}});
     return new Response(wolfManagePageHTML(), {headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-store'}});
   }
+  if (path === '/_my/api/usage' && method === 'POST'){
+    if (!admin) return jout({error:'unauthorized'}, 401);
+    const users = await kvGet(env, 'panel_users', {users:[]});
+    let usedBytes = 0, quotaBytes = 0, usersWithUsage = 0, usersWithQuota = 0;
+    for (const u of (users.users||[])){
+      const used = Math.max(0, Number(u.used)||0);
+      const quota = Math.max(0, Number(u.quota)||0);
+      usedBytes += used;
+      quotaBytes += quota;
+      if (used > 0) usersWithUsage++;
+      if (quota > 0) usersWithQuota++;
+    }
+    return jout({ok:true,source:'panel_users.used',usedBytes:usedBytes,quotaBytes:quotaBytes,usersWithUsage:usersWithUsage,usersWithQuota:usersWithQuota,at:Date.now()});
+  }
+  if (path === '/_my/api/backup/export' && method === 'GET'){
+    if (!admin) return new Response('Unauthorized', {status:401,headers:{'cache-control':'no-store'}});
+    const users = await kvGet(env, 'panel_users', {users:[]});
+    const st = await getWolfState(env);
+    const payload = JSON.stringify({format:'wolf-backup-v1',generatedAt:Date.now(),users:users,wolf_state:st}, null, 2);
+    const filename = 'wolf-backup-' + new Date().toISOString().replace(/[:.]/g,'-') + '.json';
+    return new Response(payload,{headers:{'content-type':'application/json; charset=utf-8','content-disposition':'attachment; filename="'+filename+'"','cache-control':'no-store, private'}});
+  }
   if (path === '/_my/api/health' && method === 'GET'){
     let kvReadable = false;
     try { if (env && env.KV) { await env.KV.get('wolf_state'); await env.KV.get('panel_users'); kvReadable = true; } } catch(e) {}
