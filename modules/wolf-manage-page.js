@@ -23,6 +23,14 @@ button.danger{border-color:#8e4149;color:#ffd9dc}
 </style></head>
 <body><main>
 <section class="head"><h1>🐺 MASTER YOUSEF WOLF</h1><div>مدیریت امن کاربران و اشتراک‌ها</div><p class="muted">این صفحه فقط داده‌های موجود را ویرایش می‌کند؛ حذف کاربر، UUID یا توکن اشتراک انجام نمی‌دهد.</p></section>
+<section class="card"><h2>سازندهٔ لینک پروتکل‌ها</h2>
+<p class="muted">ساخت پیش‌نمایش لینک VLESS، Trojan و Shadowsocks از اطلاعاتی که وارد می‌کنی. این ابزار سرور یا نود ایجاد نمی‌کند و اتصال را تست نمی‌کند.</p>
+<div class="row"><div class="field"><label for="cfgName">نام کانفیگ</label><input id="cfgName" value="MASTER YOUSEF WOLF"></div><div class="field"><label for="cfgHost">دامنه یا IP سرور</label><input id="cfgHost" placeholder="node.example.com"></div><div class="field"><label for="cfgPort">پورت</label><input id="cfgPort" type="number" min="1" max="65535" value="443"></div></div>
+<div class="row"><div class="field"><label for="cfgUuid">UUID برای VLESS</label><input id="cfgUuid" placeholder="xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx"></div><div class="field"><label for="cfgPassword">رمز Trojan و Shadowsocks</label><input id="cfgPassword" type="password" minlength="8" maxlength="256"></div></div>
+<div class="row"><div class="field"><label for="cfgSni">SNI</label><input id="cfgSni" placeholder="node.example.com"></div><div class="field"><label for="cfgWsHost">WebSocket Host</label><input id="cfgWsHost" placeholder="node.example.com"></div><div class="field"><label for="cfgWsPath">WebSocket Path</label><input id="cfgWsPath" value="/"></div></div>
+<div class="row"><div class="field"><label for="cfgMethod">رمزنگاری Shadowsocks</label><select id="cfgMethod"><option>chacha20-ietf-poly1305</option><option>aes-128-gcm</option><option>aes-256-gcm</option></select></div><div class="field"><label for="cfgTls">امنیت انتقال</label><select id="cfgTls"><option value="true">TLS</option><option value="false">بدون TLS</option></select></div></div>
+<button class="primary" id="buildConfigs">ساخت پیش‌نمایش لینک‌ها</button><pre class="status" id="configOutput" style="white-space:pre-wrap;overflow-wrap:anywhere">هنوز لینکی ساخته نشده است.</pre>
+</section>
 <section class="card"><h2>سلامت KV و مصرف ثبت‌شده</h2><div class="status" id="health">در حال بررسی KV...</div><div class="status" id="usage">در حال خواندن مصرف ثبت‌شده...</div><div class="row"><button id="refreshOps">به‌روزرسانی وضعیت</button><button class="primary" id="downloadBackup">دانلود بکاپ JSON</button></div></section>
 <section class="card"><h2>جست‌وجوی کاربر</h2><div class="row"><input id="query" placeholder="نام کاربر را وارد کن"><button class="primary" id="search">جست‌وجو</button></div><div id="users"></div><div class="row"><button id="bulkEnable" class="primary">فعال‌سازی انتخاب‌شده‌ها</button><button id="bulkDisable" class="danger">غیرفعال‌سازی انتخاب‌شده‌ها</button></div></section>
 <section class="card" id="editor"><h2>ویرایش کاربر: <span id="selected"></span></h2>
@@ -97,6 +105,12 @@ async function loadUser(name){
   $("editor").style.display="block";say("اطلاعات کاربر بارگذاری شد.");
  }catch(e){say("خطا: "+e.message);}
 }
+$("buildConfigs").onclick=async function(){
+ say("در حال اعتبارسنجی ورودی‌ها...");
+ var payload={name:$("cfgName").value,host:$("cfgHost").value,port:Number($("cfgPort").value),uuid:$("cfgUuid").value,password:$("cfgPassword").value,sni:$("cfgSni").value,wsHost:$("cfgWsHost").value,wsPath:$("cfgWsPath").value,method:$("cfgMethod").value,tls:$("cfgTls").value==="true"};
+ try{var result=await post("/_my/api/config/preview",payload);var c=result.configs;$("configOutput").textContent="VLESS:\\n"+c.vless+"\\n\\nTrojan:\\n"+c.trojan+"\\n\\nShadowsocks:\\n"+c.shadowsocks+"\\n\\n"+c.notice;say("سه لینک پیش‌نمایش ساخته شد؛ اتصال واقعی هنوز تست نشده است.");}
+ catch(e){$("configOutput").textContent="خطا: "+e.message;say("ساخت لینک ناموفق بود.");}
+};
 $("search").onclick=search;$("bulkEnable").onclick=function(){bulkStatus("enable");};$("bulkDisable").onclick=function(){bulkStatus("disable");};
 $("refreshOps").onclick=refreshOps;
 $("loadTickets").onclick=loadTickets;
