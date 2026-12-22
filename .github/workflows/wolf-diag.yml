@@ -25,16 +25,12 @@ jobs:
           const fs = require("fs");
           const lines = fs.readFileSync(process.env.GITHUB_WORKSPACE + "/vendor/wolf-core/worker.js", "utf8").split(/\r?\n/);
           const fix = (arr) => { const a = arr.slice(); a[0] = "const connect = null;"; return a.join("\n"); };
-          const make = (arr) => {
-            const idx = String.fromCharCode(65 + Math.floor(Math.random()*1));
-            return fix(arr.concat(["}", "const HTML_TEMPLATES = {};"]));
-          };
-          const build = (bodyStart, bodyEnd, replacement) => lines.slice(0, bodyStart - 1).concat(replacement).concat(lines.slice(bodyEnd));
+          const arr = lines.slice(0, 2317);
           const variants = [];
-          variants.push(lines.slice(0, 2259).concat(["\t\treturn true;", "\t},"]).concat(lines.slice(2317)));
-          variants.push(build(2262, 2275, []));
-          variants.push(build(2277, 2303, []));
-          variants.push(build(2304, 2315, []));
+          variants.push(lines.slice(0, 2259).concat(["\t\treturn true;", "\t},"]));
+          variants.push(arr.slice(0, 2261).concat(arr.slice(2275)));
+          variants.push(arr.slice(0, 2276).concat(arr.slice(2303)));
+          variants.push(arr.slice(0, 2303).concat(arr.slice(2315)));
           variants.forEach((v, idx) => {
             fs.writeFileSync("c" + idx + ".js", fix(v.concat(["}", "const HTML_TEMPLATES = {};"])));
             fs.writeFileSync("e" + idx + ".js", `export default { async fetch() { try { const m = await import("./c${idx}.js"); return new Response("kv${idx} import ok: " + typeof m.default.fetch); } catch (e) { return new Response("KV${idx} ERROR: " + (e && e.stack ? e.stack : String(e)), { status: 500 }); } } };`);
