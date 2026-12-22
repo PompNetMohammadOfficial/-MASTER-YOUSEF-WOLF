@@ -28,6 +28,7 @@ assert.match(template, /master-yousef-wolf-staging/);
 assert.match(production, /main = "panel-silence-worker.js"/);
 assert.match(production, /binding = "KV"/);
 assert.match(workflow, /secrets\.CLOUDFLARE_API_TOKEN/);
+assert.match(workflow, /environment: production/);
 assert.match(workflow, /vars\.CLOUDFLARE_ACCOUNT_ID/);
 assert.match(workflow, /node scripts\/prepare-self-hosted-config\.js/);
 assert.match(workflow, /wrangler deploy --config wrangler\.self-hosted\.deploy\.toml/);
