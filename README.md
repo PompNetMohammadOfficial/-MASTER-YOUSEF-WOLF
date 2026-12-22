@@ -27,7 +27,6 @@
 - کانال رسمی: [@vpnstan1](https://t.me/vpnstan1)
 - پشتیبانی رسمی: [@Kmnbvczx0090](https://t.me/Kmnbvczx0090)
 - نشان اصلی: گرگ تاج‌دار
-- سازنده و اعتبار پنل: فقط MASTER YOUSEF WOLF
 - ساخت کانفیگ جدید: انتخاب از فهرست ۱۰ نام رسمی WOLF
 - طراحی: موبایل‌محور، واکنش‌گرا و مستقل از منطق احراز هویت
 
@@ -41,7 +40,7 @@
 | `assets/master-yousef-wolf-banner.svg` | بنر پروژه |
 | `scripts/repair-worker.js` | اصلاحات محدود و کنترل‌شده روی خروجی Worker |
 | `scripts/verify-wolf.js` | دروازه بررسی ایستای انتشار |
-| `.github/workflows/deploy-worker.yml` | انتشار دستی Cloudflare |
+| `.github/workflows/deploy-worker.yml` | انتشار دستی Cloudflare و نصب runtime secrets |
 | `wrangler.toml` | تنظیمات Worker و bindingها |
 
 ## 📡 اطلاعات رسمی
@@ -89,13 +88,17 @@ npm run dev
 گردش‌کار انتشار دستی است و به تأیید صریح نیاز دارد:
 
 1. در GitHub به **Settings → Environments → production** بروید.
-2. این دو Secret را ثبت کنید:
-   - `CLOUDFLARE_API_TOKEN` با دسترسی Account Details Read و Workers Scripts Edit و KV Storage Read/Write
-   - `WOLF_ADMIN_PASSWORD` برای رمز مدیر پنل؛ مقدار آن فقط در GitHub Secret ذخیره می‌شود.
-3. Account ID و KV namespace از `wrangler.toml` خوانده می‌شوند و نیازی به Secret جداگانه ندارند.
-4. از **Actions → Configure MASTER YOUSEF WOLF settings** اجرا کنید و تأیید را روی `yes` بگذارید تا تنظیمات هویت و رمز در KV ثبت و دوباره‌خوانی شوند.
-5. سپس **Actions → Deploy MASTER YOUSEF WOLF Worker** را اجرا کنید و تأیید انتشار را روی `yes` بگذارید.
-6. نتیجه انتشار و تست زندهٔ Worker، ورود مدیر و ساخت اشتراک را جداگانه بررسی کنید.
+2. این Secretها را با مقادیر تازه و چرخانده‌شده ثبت کنید:
+   - `CLOUDFLARE_API_TOKEN` با دسترسی Account Details Read، Workers Scripts Edit و KV Storage Read/Write
+   - `WOLF_ADMIN_PASSWORD` برای رمز مدیر پنل؛ فقط در Workflow تنظیمات KV استفاده می‌شود.
+   - `GEMINI_API_KEY` برای قابلیت‌های Gemini
+   - `TG_BOT_TOKEN` برای ربات تلگرام
+   - `UUID` برای هویت کاربر/اتصال
+3. هیچ‌یک از کلیدها یا توکن‌های قدیمی موجود در مخزن مبدأ را دوباره استفاده نکنید؛ آن‌ها را در سرویس صادرکننده تعویض کنید.
+4. Account ID و KV namespace از `wrangler.toml` خوانده می‌شوند و نیازی به Secret جداگانه ندارند.
+5. از **Actions → Configure MASTER YOUSEF WOLF settings** اجرا کنید و تأیید را روی `yes` بگذارید تا تنظیمات هویت و رمز در KV ثبت و دوباره‌خوانی شوند.
+6. سپس **Actions → Deploy MASTER YOUSEF WOLF Worker** را اجرا کنید و تأیید انتشار را روی `yes` بگذارید. Workflow پیش از انتشار وجود سه runtime secret را بررسی و آن‌ها را به Cloudflare Worker منتقل می‌کند.
+7. نتیجه انتشار و تست زندهٔ Worker، ورود مدیر و ساخت اشتراک را جداگانه بررسی کنید.
 
 - [GitHub Actions](../../actions/workflows/deploy-worker.yml)
 - [GitHub Environments](../../settings/environments)
@@ -104,8 +107,10 @@ npm run dev
 ## 🔐 امنیت
 
 - رمز مدیر، UUID، توکن ربات و API Key را در کد یا فایل عمومی قرار ندهید.
-- رمزهایی که در گفتگو یا مخزن عمومی افشا شده‌اند باید تعویض شوند.
+- رمزها و توکن‌هایی که در مخزن عمومی یا گفتگو افشا شده‌اند باید در سرویس صادرکننده تعویض شوند؛ حذف از آخرین commit به‌تنهایی کافی نیست.
+- توکن Cloudflare و توکن ربات تلگرام را پیش از انتشار بعدی revoke/rotate کنید.
 - اطلاعات واقعی کاربران را در نمونه‌ها و گزارش‌های عمومی منتشر نکنید.
+- KV و داده‌های کاربران را برای رفع خطای build یا deployment پاک‌سازی نکنید.
 
 ---
 
