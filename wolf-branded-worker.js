@@ -16,6 +16,8 @@ function brandText(input) {
     .replaceAll("پروژه زئوس", "پروژه MASTER YOUSEF WOLF")
     .replaceAll("زئوس", "MASTER YOUSEF WOLF")
     .replaceAll("ZEUS | ", "MASTER YOUSEF WOLF | ")
+    .replaceAll("ZEUS%20%7C%20", "MASTER%20YOUSEF%20WOLF%20%7C%20")
+    .replaceAll("%40ZEUS_PANEL_BOT", "MASTER%20YOUSEF%20WOLF")
     .replaceAll("PANEL_ZEUS@", "MASTER YOUSEF WOLF")
     .replaceAll("@ZEUS_PANEL_BOT", "MASTER YOUSEF WOLF")
     .replaceAll("ZEUS_PANEL_BOT", "MASTER_YOUSEF_WOLF")
