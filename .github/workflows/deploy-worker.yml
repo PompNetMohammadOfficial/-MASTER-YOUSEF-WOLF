@@ -69,3 +69,33 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Smoke-test deployed public Worker
+        env:
+          WORKER_URL: ${{ vars.WORKER_URL }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${WORKER_URL:-}" ]]; then
+            echo "::error::Set the production Environment variable WORKER_URL to the exact public Worker URL (for example https://worker.account.workers.dev)."
+            exit 1
+          fi
+          node --input-type=module <<'NODE'
+          const url = process.env.WORKER_URL.replace(/\\/$/, '');
+          let response;
+          for (let attempt = 1; attempt <= 8; attempt++) {
+            try {
+              response = await fetch(url, { headers: { 'user-agent': 'MASTER-YOUSEF-WOLF-release-smoke-test/1.0' } });
+              if (response.status < 500) break;
+            } catch (error) {
+              if (attempt === 8) throw error;
+            }
+            await new Promise(resolve => setTimeout(resolve, 5000));
+          }
+          const body = await response.text();
+          if (response.status >= 500 || /error code: 1101|worker threw exception|internal server error/i.test(body)) {
+            console.error(`Worker smoke test failed: HTTP ${response.status}; runtime error signature detected.`);
+            process.exit(1);
+          }
+          console.log(`Worker root responded with HTTP ${response.status}; no 1101 signature detected.`);
+          NODE
