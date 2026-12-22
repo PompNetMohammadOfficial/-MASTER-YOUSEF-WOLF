@@ -122,6 +122,8 @@ try {
     .replace(/<!--[\s\S]*?-->/g, " ")
     .replace(/<[^>]+>/g, " ");
   assert(statusResponse.status === 200 && visibleStatusText.includes("MASTER YOUSEF WOLF"), "The public user status page must display WOLF branding");
+  const legacyStatusMatches = visibleStatusText.match(/.{0,100}(?:ZEUS|زئوس).{0,100}/gi) || [];
+  if (legacyStatusMatches.length) console.log("LEGACY STATUS MATCHES: " + JSON.stringify(legacyStatusMatches.slice(0, 20)));
   assert(!/ZEUS|زئوس/i.test(visibleStatusText), "The public status page must not display legacy branding");
 
   const yamlResponse = await request(base + "/yaml/wolf_ci_test");
