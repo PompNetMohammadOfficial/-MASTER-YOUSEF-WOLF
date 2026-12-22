@@ -1,10 +1,8 @@
---- wolf-c0 ---
-cut3327 import ok: function
---- wolf-c1 ---
-error code: 1103
-
---- wolf-c2 ---
-error code: 1101
-
---- wolf-c3 ---
-cut6760 import ok: function
+--- wolf-d0 ---
+cut1793 import ok: function
+--- wolf-d1 ---
+cut1810 import ok: function
+--- wolf-d2 ---
+cut1838 import ok: function
+--- wolf-d3 ---
+cut1876 import ok: function
