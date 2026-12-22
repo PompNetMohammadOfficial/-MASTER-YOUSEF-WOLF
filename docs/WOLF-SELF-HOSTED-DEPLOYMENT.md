@@ -4,10 +4,12 @@ This workflow deploys a separate MASTER YOUSEF WOLF Worker into the Cloudflare a
 
 ## Required GitHub configuration
 
-In the repository's **Settings → Secrets and variables → Actions**:
+In GitHub, open **Settings → Environments → production** (create the environment if it does not exist). You can also use a repository-level Actions secret.
 
-- Add repository secret `CLOUDFLARE_API_TOKEN`.
-- Add repository variable `CLOUDFLARE_ACCOUNT_ID`.
+- Add secret `CLOUDFLARE_API_TOKEN`.
+- When starting the workflow, enter the 32-character Cloudflare Account ID in the `cloudflare_account_id` input.
+
+The workflow explicitly uses the `production` environment so an existing environment-scoped Cloudflare token can be used. The entered account ID must belong to the same account as that token; it is not a secret.
 
 The token must be scoped to the selected account and have:
 - Account / D1 / Read
