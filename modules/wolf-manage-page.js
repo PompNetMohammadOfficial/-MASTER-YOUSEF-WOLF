@@ -23,7 +23,7 @@ button.danger{border-color:#8e4149;color:#ffd9dc}
 </style></head>
 <body><main>
 <section class="head"><h1>🐺 MASTER YOUSEF WOLF</h1><div>مدیریت امن کاربران و اشتراک‌ها</div><p class="muted">این صفحه فقط داده‌های موجود را ویرایش می‌کند؛ حذف کاربر، UUID یا توکن اشتراک انجام نمی‌دهد.</p></section>
-<section class="card"><h2>سلامت و مصرف واقعی ثبت‌شده</h2><div class="status" id="health">در حال بررسی KV...</div><div class="status" id="usage">در حال خواندن مصرف ثبت‌شده...</div><div class="row"><button id="refreshOps">به‌روزرسانی وضعیت</button><button class="primary" id="downloadBackup">دانلود بکاپ JSON</button></div></section>
+<section class="card"><h2>سلامت KV و مصرف ثبت‌شده</h2><div class="status" id="health">در حال بررسی KV...</div><div class="status" id="usage">در حال خواندن مصرف ثبت‌شده...</div><div class="row"><button id="refreshOps">به‌روزرسانی وضعیت</button><button class="primary" id="downloadBackup">دانلود بکاپ JSON</button></div></section>
 <section class="card"><h2>جست‌وجوی کاربر</h2><div class="row"><input id="query" placeholder="نام کاربر را وارد کن"><button class="primary" id="search">جست‌وجو</button></div><div id="users"></div><div class="row"><button id="bulkEnable" class="primary">فعال‌سازی انتخاب‌شده‌ها</button><button id="bulkDisable" class="danger">غیرفعال‌سازی انتخاب‌شده‌ها</button></div></section>
 <section class="card" id="editor"><h2>ویرایش کاربر: <span id="selected"></span></h2>
 <div id="summary" class="status"></div>
