@@ -41,7 +41,11 @@
 | `scripts/repair-worker.js` | اصلاحات محدود و کنترل‌شده روی خروجی Worker |
 | `scripts/verify-wolf.js` | دروازه بررسی ایستای انتشار |\n| `modules/wolf-manage-page.js` | صفحه مدیریت کاربران در مسیر `/_my/manage` پس از ورود مدیر |\n| `modules/wolf-capability-routes.js` | APIهای افزایشی جزئیات، ویرایش و صفرکردن مصرف کاربر |
 | `.github/workflows/deploy-worker.yml` | انتشار دستی Cloudflare و نصب runtime secrets |
-| `wrangler.toml` | تنظیمات Worker و bindingها |
+| `wrangler.toml` | تنظیمات Worker اصلی و bindingها |
+| `wolf-branded-worker.js` | لایهٔ نمایش MASTER YOUSEF WOLF برای runtime مستقل |
+| `wrangler.wolf-staging.toml` | تنظیمات Worker آزمایشی مستقل |
+| `migrations/wolf/0001_init.sql` | ساختار D1 آزمایشی مستقل |
+| `.github/workflows/deploy-wolf-staging.yml` | انتشار دستی و ایمن محیط آزمایشی از GitHub Actions |
 
 ## 👥 مدیریت کاربران WOLF\n\nپس از انتشار نسخه‌ای که این شاخه را در خود دارد و ورود مدیر، صفحه مدیریت از مسیر زیر در دسترس خواهد بود:\n\n- `https://master-yousef-wolf.g7781222.workers.dev/_my/manage`\n\nاین صفحه جست‌وجو، مشاهده جزئیات، فعال/غیرفعال‌سازی، تمدید روز، تنظیم سقف حجم و تعداد اتصال، یادداشت و صفرکردن مصرف ثبت‌شده را فراهم می‌کند. عملیات از APIهای محافظت‌شده با نشست مدیر انجام می‌شود و رکورد کاربر یا شناسه‌ها را حذف نمی‌کند. این مسیر هنوز روی Worker زنده آزمایش نشده است.\n\n## 📡 اطلاعات رسمی
 
@@ -82,6 +86,18 @@ npm run dev
 ```
 
 مقادیر محرمانه را فقط در فایل محلی خارج از Git یا Secret Manager نگه دارید.
+
+## ☁️ انتشار آزمایشی WOLF
+
+پیش از انتشار Production، نسخهٔ آزمایشی را از GitHub اجرا کنید:
+
+1. ابتدا PR شاخهٔ اصلاحات WOLF را بررسی و در `main` ادغام کنید.
+2. در GitHub وارد **Actions → Deploy MASTER YOUSEF WOLF staging** شوید.
+3. گزینهٔ تأیید را روی `yes` بگذارید و Run workflow را بزنید.
+4. Workflow دیتابیس D1 مستقل را می‌سازد یا دیتابیس آزمایشی موجود را پیدا می‌کند، Migration را اعمال می‌کند و فقط Worker آزمایشی را منتشر می‌کند.
+5. لینک Worker و نتیجهٔ تست هویت WOLF، صفحهٔ اصلی، manifest و آیکون در گزارش Actions نمایش داده می‌شود.
+
+این گردش‌کار از Secret موجود `CLOUDFLARE_API_TOKEN` در GitHub Environment با نام `production` استفاده می‌کند، اما Worker اصلی، KV کاربران و Durable Object تولید را منتشر یا تغییر نمی‌دهد. برای جزئیات و سطح دسترسی توکن، [راهنمای محیط آزمایشی](docs/WOLF-STAGING-RUNTIME.md) را ببینید.
 
 ## ☁️ انتشار Production
 
