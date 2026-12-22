@@ -20,18 +20,26 @@ jobs:
           set -euo pipefail
           W="$GITHUB_WORKSPACE/node_modules/.bin/wrangler"
           mkdir -p /tmp/fresh
-          printf 'export default { async fetch() { return new Response("fresh-a-ok"); } };\n' > /tmp/fresh/a.js
-          cat > /tmp/fresh/wrangler.toml <<EOF
-          name = "wolf-diag-a"
-          main = "/tmp/fresh/a.js"
+          cd /tmp/fresh
+          node -e 'const fs=require("fs");const big=Array(1100*1024).fill("a").join("");fs.writeFileSync("/tmp/fresh/size.js",`const BIG = "${big}";\nexport default { async fetch() { return new Response("size ok " + BIG.length); } };\n`)'
+          cat > wrangler.toml <<EOF
+          name = "wolf-diag-size"
+          main = "/tmp/fresh/size.js"
           compatibility_date = "2024-11-06"
           account_id = "6eab8193afc93a3ffea6d18d01bda477"
           workers_dev = true
           EOF
-          cd /tmp/fresh
           "$W" deploy
-          cat > /tmp/fresh/wrangler.toml <<EOF
-          name = "wolf-diag-b"
+          cat > wrangler.toml <<EOF
+          name = "wolf-diag-nocompat"
+          main = "$GITHUB_WORKSPACE/diag-import.js"
+          compatibility_date = "2024-11-06"
+          account_id = "6eab8193afc93a3ffea6d18d01bda477"
+          workers_dev = true
+          EOF
+          "$W" deploy
+          cat > wrangler.toml <<EOF
+          name = "wolf-diag-b2"
           main = "$GITHUB_WORKSPACE/diag-import.js"
           compatibility_date = "2024-11-06"
           compatibility_flags = ["nodejs_compat"]
@@ -49,7 +57,7 @@ jobs:
         run: |
           set -uo pipefail
           sleep 8
-          { for u in https://wolf-diag-a.masteryousef125.workers.dev/ https://wolf-diag-b.masteryousef125.workers.dev/; do echo "--- $u ---"; curl -sS -m 20 "$u" | head -c 2000; echo; done; } > /tmp/diag-error.log 2>&1 || true
+          { for u in https://wolf-diag-size.masteryousef125.workers.dev/ https://wolf-diag-nocompat.masteryousef125.workers.dev/ https://wolf-diag-b2.masteryousef125.workers.dev/; do echo "--- $u ---"; curl -sS -m 20 "$u" | head -c 2000; echo; done; } > /tmp/diag-error.log 2>&1 || true
           node -e '
           (async () => {
             const fs = require("node:fs");
