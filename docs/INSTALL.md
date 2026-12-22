@@ -54,3 +54,26 @@ npm run deploy
 8. Test Telegram integration only after rotating the bot token.
 
 Do not use production customer accounts for initial tests. No production deployment is claimed by this document.
+
+## Optional KV branding update (safe replacement for the old updater)
+
+The old source repository's KV updater contained a hard-coded Cloudflare token. Do not copy or reuse it. This repository provides `scripts/update-kv-branding.py`, which reads credentials from environment variables and defaults to a read-only dry run.
+
+Set these variables in your local shell (never in a committed file):
+- `CLOUDFLARE_API_TOKEN`: a newly rotated token with access to the intended account and KV namespace.
+- `CLOUDFLARE_ACCOUNT_ID`: the 32-character Account ID.
+- `KV_NAMESPACE_ID`: the intended WOLF KV namespace ID.
+- `WORKER_URL`: the deployed Worker base URL.
+- Optional: `WOLF_SUPPORT_URL` and `WOLF_CHANNEL_URL`.
+
+Run a preview first:
+```bash
+python3 scripts/update-kv-branding.py
+```
+
+Only after checking the preview, apply the announcement/support-field update:
+```bash
+python3 scripts/update-kv-branding.py --apply
+```
+
+The updater does not modify the admin password, users, subscriptions, or other KV keys. The Telegram channel remains a separate setting from the support contact.
