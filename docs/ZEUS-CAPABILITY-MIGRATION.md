@@ -73,4 +73,4 @@ A release is eligible only when:
 - staging smoke tests pass for signup, login, persistence, user management, subscription/QR output, and client import;
 - production deployment is explicitly approved and post-deploy health checks pass.
 
-**Current verified state:** Worker validation run #131 passed, including 16 isolated route tests and Wrangler dry-run. Cloudflare Pages previously failed; a Pages compatibility build has now been added and is awaiting a fresh Pages result. The feature checklist above remains unverified until implementation and tests are completed. No production deployment is implied.
+**Current verified state:** Worker validation run #131 passed, including 16 isolated route tests and Wrangler dry-run. Cloudflare Pages preview deployment succeeded on commit `12fd0b4` after adding the Pages build command. Later branch commits add static root/public entry documents and are awaiting their own latest-head preview confirmation. The feature checklist above remains unverified until implementation and tests are completed. No production deployment is implied.
