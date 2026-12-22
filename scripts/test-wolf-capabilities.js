@@ -176,6 +176,9 @@ async function check(label,fn){await fn();process.stdout.write('PASS  '+label+'\
     assert.match(j.configs.vless,/^vless:\/\//);
     assert.match(j.configs.trojan,/^trojan:\/\//);
     assert.match(j.configs.shadowsocks,/^ss:\/\//);
+    const ssUserInfo=j.configs.shadowsocks.slice(5).split('@')[0];
+    assert.doesNotMatch(ssUserInfo,/[+/=]/);
+    assert.equal(Buffer.from(ssUserInfo.replace(/-/g,'+').replace(/_/g,'/'),'base64').toString('utf8'),'chacha20-ietf-poly1305:strong-test-password');
     assert.match(j.configs.vless,/security=tls/);
     assert.ok(j.configs.subscriptionBase64.length>20);
     assert.match(j.configs.clashYaml,/type: vless/);
