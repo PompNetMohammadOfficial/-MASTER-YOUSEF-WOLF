@@ -37,9 +37,9 @@ try {
   assert(panel.status === 200, "Authenticated panel must return HTTP 200; got " + panel.status);
   assert(panelText.length > 1000, "Authenticated panel response is unexpectedly empty");
   const visiblePanelText = panelText
-    .replace(/<script\\b[\\s\\S]*?<\\/script>/gi, " ")
-    .replace(/<style\\b[\\s\\S]*?<\\/style>/gi, " ")
-    .replace(/<!--[\\s\\S]*?-->/g, " ")
+    .replace(/<script\b[\s\S]*?<\/script>/gi, " ")
+    .replace(/<style\b[\s\S]*?<\/style>/gi, " ")
+    .replace(/<!--[\s\S]*?-->/g, " ")
     .replace(/<[^>]+>/g, " ");
   assert(visiblePanelText.includes("MASTER YOUSEF WOLF"), "Visible panel must carry MASTER YOUSEF WOLF identity");
   assert(!/ZEUS|زئوس/i.test(visiblePanelText), "Legacy ZEUS brand must not appear in visible panel text");
