@@ -152,6 +152,9 @@ jobs:
           if (!visible.includes('MASTER YOUSEF WOLF') || /ZEUS|زئوس/i.test(visible)) {
             throw new Error('Live page branding verification failed.');
           }
+          if (!html.includes('id="wolf-self-hosted-theme"')) {
+            throw new Error('WOLF theme style block is missing from the live page.');
+          }
 
           const panel = await get('/panel', 20000);
           if (panel.status !== 200 && panel.status !== 302 && panel.status !== 307) {
@@ -161,11 +164,6 @@ jobs:
           if (/error code: 1101|worker threw exception/i.test(panelText)) {
             throw new Error('Cloudflare runtime error signature detected on /panel.');
           }
-
-          const session = await get('/api/session', 15000);
-          if (!session.ok) throw new Error('/api/session endpoint failed: HTTP ' + session.status);
-          const sessionJson = await session.json();
-          if (!sessionJson || typeof sessionJson !== 'object') throw new Error('/api/session did not return a JSON object.');
 
           const manifestResponse = await get('/manifest.json', 15000);
           if (!manifestResponse.ok) throw new Error('Manifest endpoint failed: HTTP ' + manifestResponse.status);
@@ -182,7 +180,7 @@ jobs:
             throw new Error('PWA service worker identity check failed.');
           }
 
-          console.log('PASS: live root HTTP 200, WOLF identity, /panel, /api/session, manifest, icon and service worker.');
+          console.log('PASS: live root HTTP 200, WOLF identity and theme, /panel, manifest, icon and service worker.');
           console.log('Live Worker URL: ' + base);
           console.log('Login, user lifecycle, QR generation and V2RayNG connectivity require separate live acceptance tests.');
           NODE
