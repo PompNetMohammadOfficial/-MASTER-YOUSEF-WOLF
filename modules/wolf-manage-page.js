@@ -23,6 +23,7 @@ button.danger{border-color:#8e4149;color:#ffd9dc}
 </style></head>
 <body><main>
 <section class="head"><h1>🐺 MASTER YOUSEF WOLF</h1><div>مدیریت امن کاربران و اشتراک‌ها</div><p class="muted">این صفحه فقط داده‌های موجود را ویرایش می‌کند؛ حذف کاربر، UUID یا توکن اشتراک انجام نمی‌دهد.</p></section>
+<section class="card"><h2>سلامت و مصرف واقعی ثبت‌شده</h2><div class="status" id="health">در حال بررسی KV...</div><div class="status" id="usage">در حال خواندن مصرف ثبت‌شده...</div><div class="row"><button id="refreshOps">به‌روزرسانی وضعیت</button><button class="primary" id="downloadBackup">دانلود بکاپ JSON</button></div></section>
 <section class="card"><h2>جست‌وجوی کاربر</h2><div class="row"><input id="query" placeholder="نام کاربر را وارد کن"><button class="primary" id="search">جست‌وجو</button></div><div id="users"></div></section>
 <section class="card" id="editor"><h2>ویرایش کاربر: <span id="selected"></span></h2>
 <div id="summary" class="status"></div>
@@ -53,6 +54,7 @@ async function post(path,data){
  if(!r.ok)throw new Error(j.error||("HTTP "+r.status));
  return j;
 }
+async function refreshOps(){try{var h=await fetch("/_my/api/health",{credentials:"same-origin"}).then(function(r){return r.json();});$("health").textContent="Worker: "+(h.ok?"پاسخ‌گو":"نامشخص")+" · KV: "+(h.kvBound?(h.kvReadable?"خواندن موفق":"خواندن ناموفق"):"متصل نیست");var u=await post("/_my/api/usage",{});$("usage").textContent="مصرف ثبت‌شده: "+(u.usedBytes/1073741824).toFixed(3)+" GB · مجموع سقف‌ها: "+(u.quotaBytes/1073741824).toFixed(2)+" GB · کاربران دارای مصرف: "+u.usersWithUsage;}catch(e){$("health").textContent="بررسی ناموفق: "+e.message;}}
 async function search(){
  say("در حال دریافت فهرست...");
  try{
@@ -84,6 +86,8 @@ async function loadUser(name){
  }catch(e){say("خطا: "+e.message);}
 }
 $("search").onclick=search;
+$("refreshOps").onclick=refreshOps;
+$("downloadBackup").onclick=async function(){try{var r=await fetch("/_my/api/backup/export",{credentials:"same-origin"});if(!r.ok)throw new Error("HTTP "+r.status);var blob=await r.blob();var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="wolf-backup.json";a.click();URL.revokeObjectURL(a.href);say("نسخه پشتیبان دانلود شد.");}catch(e){say("دانلود بکاپ ناموفق: "+e.message);}};
 $("query").addEventListener("keydown",function(e){if(e.key==="Enter")search();});
 $("save").onclick=async function(){
  if(!current)return;
@@ -101,7 +105,7 @@ $("reset").onclick=async function(){
  try{await post("/_my/api/user/reset-usage",{name:current.name});await loadUser(current.name);say("مصرف ثبت‌شده صفر شد.");}
  catch(e){say("خطا: "+e.message);}
 };
-search();
+search();refreshOps();
 })();
 </script></body></html>`;
 }
