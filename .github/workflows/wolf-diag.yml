@@ -21,34 +21,38 @@ jobs:
           W="$GITHUB_WORKSPACE/node_modules/.bin/wrangler"
           mkdir -p /tmp/fresh
           cd /tmp/fresh
-          node -e 'const fs=require("fs");const big=Array(1100*1024).fill("a").join("");fs.writeFileSync("/tmp/fresh/size.js",`const BIG = "${big}";\nexport default { async fetch() { return new Response("size ok " + BIG.length); } };\n`)'
+          cat > g.js <<'EOF'
+          import { connect } from "cloudflare:sockets";
+          export default { async fetch() { return new Response("sockets " + typeof connect); } };
+          EOF
           cat > wrangler.toml <<EOF
-          name = "wolf-diag-size"
-          main = "/tmp/fresh/size.js"
+          name = "wolf-diag-g"
+          main = "/tmp/fresh/g.js"
           compatibility_date = "2024-11-06"
           account_id = "6eab8193afc93a3ffea6d18d01bda477"
           workers_dev = true
           EOF
           "$W" deploy
-          cat > wrangler.toml <<EOF
-          name = "wolf-diag-nocompat"
-          main = "$GITHUB_WORKSPACE/diag-import.js"
-          compatibility_date = "2024-11-06"
-          account_id = "6eab8193afc93a3ffea6d18d01bda477"
-          workers_dev = true
+          sed '1s/.*/const connect = null;/' "$GITHUB_WORKSPACE/vendor/wolf-core/worker.js" > /tmp/fresh/hcore.js
+          cat > h.js <<'EOF'
+          export default {
+            async fetch() {
+              try {
+                const m = await import("./hcore.js");
+                return new Response("hcore import: " + typeof m.default.fetch);
+              } catch (error) {
+                return new Response("HCORE ERROR: " + (error && error.stack ? error.stack : String(error)), { status: 500 });
+              }
+            }
+          };
           EOF
-          "$W" deploy
           cat > wrangler.toml <<EOF
-          name = "wolf-diag-b2"
-          main = "$GITHUB_WORKSPACE/diag-import.js"
+          name = "wolf-diag-h"
+          main = "/tmp/fresh/h.js"
           compatibility_date = "2024-11-06"
           compatibility_flags = ["nodejs_compat"]
           account_id = "6eab8193afc93a3ffea6d18d01bda477"
           workers_dev = true
-          [[d1_databases]]
-          binding = "DB"
-          database_name = "master-yousef-wolf"
-          database_id = "e3185474-acf3-4c51-8abc-f9a3edff7451"
           EOF
           "$W" deploy
       - name: Probe live responses
@@ -57,7 +61,7 @@ jobs:
         run: |
           set -uo pipefail
           sleep 8
-          { for u in https://wolf-diag-size.masteryousef125.workers.dev/ https://wolf-diag-nocompat.masteryousef125.workers.dev/ https://wolf-diag-b2.masteryousef125.workers.dev/; do echo "--- $u ---"; curl -sS -m 20 "$u" | head -c 2000; echo; done; } > /tmp/diag-error.log 2>&1 || true
+          { for u in https://wolf-diag-g.masteryousef125.workers.dev/ https://wolf-diag-h.masteryousef125.workers.dev/; do echo "--- $u ---"; curl -sS -m 20 "$u" | head -c 2000; echo; done; } > /tmp/diag-error.log 2>&1 || true
           node -e '
           (async () => {
             const fs = require("node:fs");
