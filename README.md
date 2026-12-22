@@ -39,11 +39,11 @@
 | `assets/master-yousef-wolf-logo.svg` | نشان اصلی |
 | `assets/master-yousef-wolf-banner.svg` | بنر پروژه |
 | `scripts/repair-worker.js` | اصلاحات محدود و کنترل‌شده روی خروجی Worker |
-| `scripts/verify-wolf.js` | دروازه بررسی ایستای انتشار |
+| `scripts/verify-wolf.js` | دروازه بررسی ایستای انتشار |\n| `modules/wolf-manage-page.js` | صفحه مدیریت کاربران در مسیر `/_my/manage` پس از ورود مدیر |\n| `modules/wolf-capability-routes.js` | APIهای افزایشی جزئیات، ویرایش و صفرکردن مصرف کاربر |
 | `.github/workflows/deploy-worker.yml` | انتشار دستی Cloudflare و نصب runtime secrets |
 | `wrangler.toml` | تنظیمات Worker و bindingها |
 
-## 📡 اطلاعات رسمی
+## 👥 مدیریت کاربران WOLF\n\nپس از انتشار نسخه‌ای که این شاخه را در خود دارد و ورود مدیر، صفحه مدیریت از مسیر زیر در دسترس خواهد بود:\n\n- `https://master-yousef-wolf.g7781222.workers.dev/_my/manage`\n\nاین صفحه جست‌وجو، مشاهده جزئیات، فعال/غیرفعال‌سازی، تمدید روز، تنظیم سقف حجم و تعداد اتصال، یادداشت و صفرکردن مصرف ثبت‌شده را فراهم می‌کند. عملیات از APIهای محافظت‌شده با نشست مدیر انجام می‌شود و رکورد کاربر یا شناسه‌ها را حذف نمی‌کند. این مسیر هنوز روی Worker زنده آزمایش نشده است.\n\n## 📡 اطلاعات رسمی
 
 - **Telegram Channel:** https://t.me/vpnstan1
 - **Support:** https://t.me/Kmnbvczx0090
