@@ -12,17 +12,17 @@ function buildConfig(source, accountId, databaseId) {
     throw new Error('D1 database ID must be a UUID.');
   }
   const config = source
-    .replace(/^name = "master-yousef-wolf-staging"$/m, 'name = "master-yousef-wolf"')
+    .replace(/^name = "master-yousef-wolf-staging"$/m, 'name = "master-yousef-wolf-selfhosted"')
     .replace(/^account_id = ".*"$/m, 'account_id = "' + accountId + '"')
     .replace(/^database_name = "master-yousef-wolf-staging"$/m, 'database_name = "master-yousef-wolf"')
     .replace(/^database_id = "00000000-0000-0000-0000-000000000000"$/m, 'database_id = "' + databaseId + '"')
-    .replace(/^WORKER_NAME = "master-yousef-wolf-staging"$/m, 'WORKER_NAME = "master-yousef-wolf"');
+    .replace(/^WORKER_NAME = "master-yousef-wolf-staging"$/m, 'WORKER_NAME = "master-yousef-wolf-selfhosted"');
 
   const accountLine = new RegExp('^account_id = "' + accountId + '"$', 'm');
   const databaseLine = new RegExp('^database_id = "' + databaseId + '"$', 'm');
   if (config === source ||
       config.includes('00000000-0000-0000-0000-000000000000') ||
-      !/^name = "master-yousef-wolf"$/m.test(config) ||
+      !/^name = "master-yousef-wolf-selfhosted"$/m.test(config) ||
       !/^main = "wolf-self-hosted-worker.js"$/m.test(config) ||
       !accountLine.test(config) ||
       !/^database_name = "master-yousef-wolf"$/m.test(config) ||

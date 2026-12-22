@@ -17,10 +17,11 @@ const accountId = 'c928add6dbc281ff05f06c9ba7703aef';
 const databaseId = '12345678-1234-1234-1234-123456789abc';
 const generated = buildConfig(template, accountId, databaseId);
 
-assert.match(generated, /^name = "master-yousef-wolf"$/m);
+assert.match(generated, /^name = "master-yousef-wolf-selfhosted"$/m);
 assert.match(generated, /^main = "wolf-self-hosted-worker.js"$/m);
 assert.match(generated, new RegExp('^account_id = "' + accountId + '"$', 'm'));
 assert.match(generated, /^database_name = "master-yousef-wolf"$/m);
+assert.match(generated, /^WORKER_NAME = "master-yousef-wolf-selfhosted"$/m);
 assert.match(generated, new RegExp('^database_id = "' + databaseId + '"$', 'm'));
 assert.match(generated, /^binding = "DB"$/m);
 assert.match(generated, /^migrations_dir = "migrations\/wolf"$/m);
@@ -40,6 +41,7 @@ assert.match(workflow, /d1 migrations apply master-yousef-wolf --remote --force/
 assert.match(workflow, /sqlite_master/);
 assert.match(workflow, /\/api\/session/);
 assert.match(workflow, /\/sw\.js/);
+assert.match(workflow, /master-yousef-wolf-selfhosted/);
 assert.match(template, /^account_id = "c928add6dbc281ff05f06c9ba7703aef"$/m);
 assert.doesNotMatch(template, /90b167a62cd32cbadc577515649e328d/);
 assert.doesNotMatch(production, /90b167a62cd32cbadc577515649e328d/);

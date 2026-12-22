@@ -27,7 +27,7 @@ Do not paste tokens into source code, issues, pull requests, or chat. Use a toke
 3. Set `confirm_deploy` to `yes` and run the workflow.
 4. Read the workflow summary/log for the generated `workers.dev` URL.
 
-The workflow creates or reuses a D1 database named `master-yousef-wolf` in the selected account, applies `migrations/wolf` and confirms that the `users` and `settings` tables exist, creates a temporary account-specific Wrangler config, deploys `wolf-self-hosted-worker.js`, and checks the live root, `/panel`, `/api/session`, manifest, icon and service worker. If more than one D1 database has the name `master-yousef-wolf`, the workflow stops instead of guessing.
+The workflow creates or reuses a D1 database named `master-yousef-wolf` in the selected account, applies `migrations/wolf` and confirms that the `users` and `settings` tables exist, creates a temporary account-specific Wrangler config, deploys the independent Worker named `master-yousef-wolf-selfhosted` from `wolf-self-hosted-worker.js`, and checks the live root, `/panel`, `/api/session`, manifest, icon and service worker. If more than one D1 database has the name `master-yousef-wolf`, the workflow stops instead of guessing.
 
 ## Admin password
 
@@ -35,6 +35,7 @@ The migration `migrations/wolf/0002_admin_password.sql` sets the permanent defau
 
 ## Important boundaries
 
+- The Worker name is `master-yousef-wolf-selfhosted`, not `master-yousef-wolf`, so it never replaces an existing production Worker or its Durable Objects (`LiveCounter`).
 - This workflow uses the independent WOLF runtime and its D1 schema. It does not import the older production panel's KV users or Durable Object state.
 - It does not change `wrangler.toml`, the existing production Worker, or the existing production KV namespace.
 - The deployment check verifies public page availability and visible identity only. It does **not** certify administrator login, signup, subscriptions, QR generation, traffic accounting, or V2RayNG connectivity. Those need separate live tests.
