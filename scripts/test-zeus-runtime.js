@@ -1,7 +1,7 @@
 import { spawn } from "node:child_process";
 
 const base = "http://127.0.0.1:8788";
-const child = spawn("npx", ["wrangler", "dev", "--config", "wrangler.zeus.toml", "--ip", "127.0.0.1", "--port", "8788", "--log-level", "error"], { stdio: ["ignore", "pipe", "pipe"] });
+const child = spawn("./node_modules/.bin/wrangler", ["dev", "--config", "wrangler.zeus.toml", "--ip", "127.0.0.1", "--port", "8788", "--log-level", "error"], { stdio: ["ignore", "pipe", "pipe"] });
 let output = "";
 child.stdout.on("data", (b) => { output += b.toString(); });
 child.stderr.on("data", (b) => { output += b.toString(); });
