@@ -80,6 +80,11 @@ async function check(label,fn){await fn();process.stdout.write('PASS  '+label+'\
     assert.equal(r.status,200);
     assert.match(html,/MASTER YOUSEF WOLF/);
     assert.match(html,/downloadBackup/);
+    assert.match(html,/cfgLocations/);
+    assert.match(html,/copyConfigs/);
+    const script=(html.match(/<script>([\\s\\S]*?)<\\/script>/)||[])[1];
+    assert.ok(script,'management page script exists');
+    new Function(script);
   });
   await check('Health endpoint reports KV read capability',async()=>{
     const j=await json(await call('/_my/api/health','GET'));
