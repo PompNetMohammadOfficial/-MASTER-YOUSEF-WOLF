@@ -71,6 +71,7 @@ const checks = [
   ['Protocol preview exports Base64 subscriptions and Clash YAML', capabilityRoutes.includes('subscriptionBase64') && capabilityRoutes.includes('clashYaml') && managePage.includes('subscriptionBase64') && managePage.includes('clashYaml')],
   ['Multi-location preview is capped at eight endpoints', capabilityRoutes.includes('input.locations.length>8') && managePage.includes('cfgLocations') && managePage.includes('حداکثر ۸ موقعیت')],
   ['Management page exposes protocol preview without claiming node provisioning', managePage.includes('buildConfigs') && managePage.includes('/_my/api/config/preview') && managePage.includes('سرور یا نود ایجاد نمی‌کند')],
+  ['Management page provides a copy action for generated configs', managePage.includes('copyConfigs') && managePage.includes('navigator.clipboard.writeText')],
   ['Cloudflare Pages build command generates static entry output', packageJson.scripts.build === 'node scripts/build-pages.js' && pagesBuild.includes("['public', 'dist', 'build']") && pagesBuild.includes('index.html')],
   ['Static Pages entry points target the existing Worker and WOLF support', rootPage.includes('master-yousef-wolf.g7781222.workers.dev') && publicPage.includes('master-yousef-wolf.g7781222.workers.dev') && rootPage.includes('t.me/Kmnbvczx0090')]
 ];
