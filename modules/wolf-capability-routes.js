@@ -30,7 +30,7 @@
     const bytes=new TextEncoder().encode(raw);
     let binary='';
     for(let i=0;i<bytes.length;i++) binary+=String.fromCharCode(bytes[i]);
-    const userinfo=btoa(binary);
+    const userinfo=btoa(binary).replace(/\\+/g,'-').replace(/\\//g,'_').replace(/=+$/,'');
     const plugin='v2ray-plugin;mode=websocket'+(tls?';tls':'')+';host='+wsHost+';path='+wsPath;
     const ss='ss://'+userinfo+'@'+host+':'+port+'/?plugin='+enc(plugin)+'#'+label;
     const all=[vless,trojan,ss];
