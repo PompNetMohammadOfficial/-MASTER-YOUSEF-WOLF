@@ -8,7 +8,7 @@ function buildConfig(source, accountId, databaseId) {
   if (!/^[a-fA-F0-9]{32}$/.test(accountId || '')) {
     throw new Error('CLOUDFLARE_ACCOUNT_ID must be exactly 32 hexadecimal characters.');
   }
-  if (!/^[a-fA-F0-9-]{36}$/.test(databaseId || '')) {
+  if (!/^[a-f0-9-]{36}$/i.test(databaseId || '')) {
     throw new Error('D1 database ID must be a UUID.');
   }
   const config = source
@@ -23,7 +23,7 @@ function buildConfig(source, accountId, databaseId) {
   if (config === source ||
       config.includes('00000000-0000-0000-0000-000000000000') ||
       !/^name = "master-yousef-wolf"$/m.test(config) ||
-      !/^main = "wolf-branded-worker.js"$/m.test(config) ||
+      !/^main = "wolf-self-hosted-worker.js"$/m.test(config) ||
       !accountLine.test(config) ||
       !/^database_name = "master-yousef-wolf"$/m.test(config) ||
       !databaseLine.test(config) ||
