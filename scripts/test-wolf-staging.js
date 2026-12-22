@@ -47,7 +47,7 @@ try {
   assert(!/ZEUS|زئوس/i.test(visiblePanelText), "Legacy ZEUS brand must not appear in visible panel text");
   assert(panelText.includes("https://github.com/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF"), "Panel GitHub links must point to the WOLF repository");
   assert(!panelText.includes("github.com/panel-zeus/Z-E-U-S"), "Panel must not link to the old branded repository");
-  assert(!panelText.includes("zeus-scanner.txt") && !panelText.includes("copyScannerCode("), "Unverified remote scanner commands must not be exposed in the WOLF panel");
+  assert(!panelText.includes("zeus-scanner.txt") && !panelText.includes("zeus-relay.sh") && !panelText.includes("copyScannerCode(") && !panelText.includes("curl -sL"), "Unverified remote shell commands must not be exposed in the WOLF panel");
   assert(panelText.includes("اسکن شبکه — MASTER YOUSEF WOLF"), "Scanner modal must show the safe WOLF notice");
 
   const manifestResponse = await request(base + "/manifest.json");
