@@ -25,7 +25,7 @@ jobs:
           const fs = require("fs");
           const lines = fs.readFileSync(process.env.GITHUB_WORKSPACE + "/vendor/wolf-core/worker.js", "utf8").split(/\r?\n/);
           const fix = (arr) => { const a = arr.slice(); a[0] = "const connect = null;"; return a.join("\n"); };
-          const cuts = [1884, 1902, 1938, 2068];
+          const cuts = [2084, 2105, 2131, 2152];
           cuts.forEach((cut, idx) => {
             fs.writeFileSync("c" + idx + ".js", fix(lines.slice(0, cut).concat(["}", "const HTML_TEMPLATES = {};"])));
             fs.writeFileSync("e" + idx + ".js", `export default { async fetch() { try { const m = await import("./c${idx}.js"); return new Response("router${cut} import ok: " + typeof m.default.fetch); } catch (e) { return new Response("R${cut} ERROR: " + (e && e.stack ? e.stack : String(e)), { status: 500 }); } } };`);
@@ -33,7 +33,7 @@ jobs:
           '
           for n in 0 1 2 3; do
             cat > wrangler.toml <<EOF
-          name = "wolf-g$n"
+          name = "wolf-h$n"
           main = "/tmp/fresh/e$n.js"
           compatibility_date = "2024-11-06"
           compatibility_flags = ["nodejs_compat"]
