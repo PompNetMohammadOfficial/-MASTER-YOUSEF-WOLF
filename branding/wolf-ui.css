@@ -137,7 +137,7 @@ html:not(.wolf-sub-page) body :is(.badge,.tag,.status,.chip) {
 
 /* Official creator credit bar */
 html:not(.wolf-sub-page) body::before {
-  content: "کدنویسی شده توسط تیم پمپ نت محمد  •  MASTER YOUSEF WOLF";
+  content: "ساخته و توسعه توسط MASTER YOUSEF WOLF";
   display: block;
   position: relative;
   z-index: 20;
