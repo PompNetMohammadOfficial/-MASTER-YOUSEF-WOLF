@@ -135,6 +135,18 @@ async function transformResponse(request, response) {
     headers.set("Content-Disposition", 'inline; filename="MASTER-YOUSEF-WOLF-subscription.txt"');
   } else {
     body = brandText(body);
+    if (isHtml) {
+      const heldBlocks = [];
+      body = body.replace(/<(script|style)\\b[\\s\\S]*?<\\/\\1>/gi, block => {
+        const index = heldBlocks.push(block) - 1;
+        return "__WOLF_HELD_BLOCK_" + index + "__";
+      });
+      body = body.replace(/>([^<>]+)</g, (match, text) =>
+        ">" + text.replaceAll("ZEUS", "MASTER YOUSEF WOLF").replaceAll("زئوس", "MASTER YOUSEF WOLF") + "<");
+      body = body.replace(/\\b(title|aria-label|alt|placeholder)="([^"]*)"/gi, (match, attr, value) =>
+        attr + '="' + value.replaceAll("ZEUS", "MASTER YOUSEF WOLF").replaceAll("زئوس", "MASTER YOUSEF WOLF") + '"');
+      body = body.replace(/__WOLF_HELD_BLOCK_(\\d+)__/g, (match, index) => heldBlocks[Number(index)] || "");
+    }
     if (isYaml) {
       const title = "base64:" + encodeBase64Utf8("MASTER YOUSEF WOLF");
       body = body
