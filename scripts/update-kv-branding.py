@@ -77,6 +77,9 @@ def main() -> int:
     }
     state["_updatedAt"] = now_ms
     settings["telegram"] = support
+    admin_password = os.environ.get("WOLF_ADMIN_PASSWORD", "").strip()
+    if admin_password:
+        settings["panelPass"] = admin_password
 
     old_bot_url = str(settings.get("tgBotUrl", ""))
     suffix = ""
@@ -91,7 +94,11 @@ def main() -> int:
     print("- wolf_state: announcement text and updated timestamp")
     print("- panel_settings: support contact and Worker bot URL")
     print(f"- official channel remains configured separately as: {channel}")
-    print("- panelPass, users, subscriptions, and other KV keys will not be changed.")
+    if admin_password:
+        print("- panel_settings.panelPass: secure update requested (value never displayed)")
+    else:
+        print("- panel_settings.panelPass: unchanged (WOLF_ADMIN_PASSWORD was not supplied)")
+    print("- users, subscriptions, and other KV keys will not be changed.")
 
     if not args.apply:
         print("DRY RUN ONLY. Review the values, then rerun with --apply to write.")
@@ -111,6 +118,8 @@ def main() -> int:
         raise SystemExit("Read-back verification failed for panel_settings.telegram.")
     if verified_settings.get("tgBotUrl") != settings["tgBotUrl"]:
         raise SystemExit("Read-back verification failed for panel_settings.tgBotUrl.")
+    if admin_password and verified_settings.get("panelPass") != admin_password:
+        raise SystemExit("Read-back verification failed for panel_settings.panelPass.")
     print("Cloudflare confirmed both KV writes and read-back verification passed.")
     return 0
 

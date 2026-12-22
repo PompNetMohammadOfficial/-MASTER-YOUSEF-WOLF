@@ -56,15 +56,41 @@ if (!source.includes(supportAnchorLine)) {
   changed = true;
 }
 
-// Replace every legacy upstream creator credit in generated Worker templates and HTML.
-const oldCreator = '✦ Created by Pomp Net Mohammad ✦';
-const newCreator = '✦ Created by MASTER YOUSEF WOLF ✦';
-const oldCreatorCount = source.split(oldCreator).length - 1;
-if (oldCreatorCount > 0) {
-  source = source.split(oldCreator).join(newCreator);
+// Remove all legacy upstream creator strings from every generated Worker template.
+const legacyCreatorPattern = /Pomp Net Mohammad/gi;
+const legacyCreatorCount = (source.match(legacyCreatorPattern) || []).length;
+if (legacyCreatorCount > 0) {
+  source = source.replace(legacyCreatorPattern, 'MASTER YOUSEF WOLF');
   changed = true;
-} else if (!source.includes(newCreator)) {
-  throw new Error('Expected legacy creator credit was not found; refusing to modify source.');
+}
+if (/Pomp Net|Mohammad/i.test(source)) {
+  throw new Error('Legacy upstream branding remains after replacement; refusing to publish.');
+}
+if (!source.includes('Created by MASTER YOUSEF WOLF')) {
+  throw new Error('MASTER YOUSEF creator credit was not found after replacement.');
+}
+
+// Use the ten owner-approved WOLF names when creating new panel configurations.
+const wolfConfigNames = [
+  '𝐒𝐓𝐄𝐑 𝐘𝐎𝐔𝐒𝐄𝐅 | 🐺 𝐖𝐎𝐋𝐅 𝐕𝐈𝐏',
+  '🔥 𝐌𝐀𝐒𝐓𝐄𝐑 𝐘𝐎𝐔𝐒𝐄𝐅 | ⚡',
+  '🐺 𝐌𝐀𝐒𝐓𝐄𝐑 𝐘𝐎𝐔𝐒𝐄𝐅 | 👑',
+  '💎 𝐌𝐀𝐒𝐓𝐄𝐑 𝐘𝐎𝐔𝐒𝐄𝐅 | 🚀',
+  '🩸 𝐌𝐀𝐒𝐓𝐄𝐑 𝐘𝐎𝐔𝐒𝐄𝐅 | 🦅',
+  '⚜️ 𝐌𝐀𝐒𝐓𝐄𝐑 𝐘𝐎𝐔𝐒𝐄𝐅 | 🔱',
+  '🌌 𝐌𝐀𝐒𝐓𝐄𝐑 𝐘𝐎𝐔𝐒𝐄𝐅 | ✨',
+  '🖤 𝐌𝐀𝐒𝐓𝐄𝐑 𝐘𝐎𝐔𝐒𝐄𝐅 | 🐉',
+  '⚡ 𝐌𝐀𝐒𝐓𝐄𝐑 𝐘𝐎𝐔𝐒𝐄𝐅 | 🔥',
+  '🏆 𝐌𝐀𝐒𝐓𝐄𝐑 𝐘𝐎𝐔𝐒𝐄𝐅 | 👑'
+];
+const oldProxyPrompt = "      var name = prompt('اسم پروکسی جدید:'); if (!name) return;";
+const configNameLiterals = wolfConfigNames.map((name) => "'" + name.replace(/\\\\/g, "\\\\\\\\").replace(/'/g, "\\\\'") + "'").join(', ');
+const newProxyPrompt = "      var wolfConfigNames = [" + configNameLiterals + "]; var choice = prompt('شماره نام کانفیگ را انتخاب کن (1 تا 10):\\\\n' + wolfConfigNames.map(function(n,i){ return (i+1)+'. '+n; }).join('\\\\n'), '1'); if (choice === null) return; var selected = parseInt(choice, 10) - 1; if (!Number.isInteger(selected) || selected < 0 || selected >= wolfConfigNames.length) { toast('شماره کانفیگ باید بین 1 تا 10 باشد'); return; } var name = wolfConfigNames[selected];";
+if (source.includes(oldProxyPrompt)) {
+  source = source.replace(oldProxyPrompt, newProxyPrompt);
+  changed = true;
+} else if (!wolfConfigNames.every((name) => source.includes(name))) {
+  throw new Error('Expected proxy creation prompt changed; refusing to inject WOLF config names.');
 }
 
 // Keep the public channel and support contact distinct.
