@@ -30,7 +30,7 @@ button.danger{border-color:#8e4149;color:#ffd9dc}
 <div class="row"><div class="field"><label for="cfgUuid">UUID برای VLESS</label><input id="cfgUuid" placeholder="xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx"></div><div class="field"><label for="cfgPassword">رمز Trojan و Shadowsocks</label><input id="cfgPassword" type="password" minlength="8" maxlength="256"></div></div>
 <div class="row"><div class="field"><label for="cfgSni">SNI</label><input id="cfgSni" placeholder="node.example.com"></div><div class="field"><label for="cfgWsHost">WebSocket Host</label><input id="cfgWsHost" placeholder="node.example.com"></div><div class="field"><label for="cfgWsPath">WebSocket Path</label><input id="cfgWsPath" value="/"></div></div>
 <div class="row"><div class="field"><label for="cfgMethod">رمزنگاری Shadowsocks</label><select id="cfgMethod"><option>chacha20-ietf-poly1305</option><option>aes-128-gcm</option><option>aes-256-gcm</option></select></div><div class="field"><label for="cfgTls">امنیت انتقال</label><select id="cfgTls"><option value="true">TLS</option><option value="false">بدون TLS</option></select></div></div>
-<button class="primary" id="buildConfigs">ساخت پیش‌نمایش لینک‌ها</button><pre class="status" id="configOutput" style="white-space:pre-wrap;overflow-wrap:anywhere">هنوز لینکی ساخته نشده است.</pre>
+<button class="primary" id="buildConfigs">ساخت پیش‌نمایش لینک‌ها</button><pre class="status" id="configOutput" style="white-space:pre-wrap;overflow-wrap:anywhere">هنوز لینکی ساخته نشده است.</pre><button id="copyConfigs">کپی همهٔ خروجی‌ها</button>
 </section>
 <section class="card"><h2>سلامت KV و مصرف ثبت‌شده</h2><div class="status" id="health">در حال بررسی KV...</div><div class="status" id="usage">در حال خواندن مصرف ثبت‌شده...</div><div class="row"><button id="refreshOps">به‌روزرسانی وضعیت</button><button class="primary" id="downloadBackup">دانلود بکاپ JSON</button></div></section>
 <section class="card"><h2>جست‌وجوی کاربر</h2><div class="row"><input id="query" placeholder="نام کاربر را وارد کن"><button class="primary" id="search">جست‌وجو</button></div><div id="users"></div><div class="row"><button id="bulkEnable" class="primary">فعال‌سازی انتخاب‌شده‌ها</button><button id="bulkDisable" class="danger">غیرفعال‌سازی انتخاب‌شده‌ها</button></div></section>
@@ -118,6 +118,7 @@ $("buildConfigs").onclick=async function(){
  try{var result=await post("/_my/api/config/preview",payload);var c=result.configs;$("configOutput").textContent="VLESS:\\n"+c.vless+"\\n\\nTrojan:\\n"+c.trojan+"\\n\\nShadowsocks:\\n"+c.shadowsocks+"\\n\\nBase64 Subscription:\\n"+c.subscriptionBase64+"\\n\\nClash YAML:\\n"+c.clashYaml+"\\n\\n"+c.notice;say((c.locations||1)+" موقعیت پیش‌نمایش ساخته شد؛ اتصال واقعی هنوز تست نشده است.");}
  catch(e){$("configOutput").textContent="خطا: "+e.message;say("ساخت لینک ناموفق بود.");}
 };
+$("copyConfigs").onclick=async function(){try{await navigator.clipboard.writeText($("configOutput").textContent);say("خروجی‌ها کپی شدند.");}catch(e){say("کپی خودکار در این مرورگر در دسترس نیست؛ متن خروجی را انتخاب و کپی کن.");}};
 $("search").onclick=search;$("bulkEnable").onclick=function(){bulkStatus("enable");};$("bulkDisable").onclick=function(){bulkStatus("disable");};
 $("refreshOps").onclick=refreshOps;
 $("loadTickets").onclick=loadTickets;
