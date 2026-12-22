@@ -61,6 +61,31 @@ jobs:
           fi
           echo "Cloudflare secret names and Account ID format are valid; values are not displayed."
 
+      - name: Verify Cloudflare token can access the selected account
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! payload="$(curl --silent --show-error --fail \
+            --header "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
+            "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}")"; then
+            echo "::error::Cloudflare rejected the token/account pair. Check that CLOUDFLARE_ACCOUNT_ID belongs to the intended account and that CLOUDFLARE_API_TOKEN has permission to read account details and deploy Workers."
+            exit 1
+          fi
+          printf '%s' "$payload" | node --input-type=module -e '
+            let raw = "";
+            for await (const chunk of process.stdin) raw += chunk;
+            const data = JSON.parse(raw);
+            const expected = process.env.CLOUDFLARE_ACCOUNT_ID.toLowerCase();
+            if (data.success !== true || !data.result || data.result.id?.toLowerCase() !== expected) {
+              console.error("::error::Cloudflare API did not confirm the configured account ID.");
+              process.exit(1);
+            }
+            console.log("Cloudflare API confirmed the configured account ID. Secret values remain hidden.");
+          '
+
       - name: Validate Worker build
         run: npm run check
 
