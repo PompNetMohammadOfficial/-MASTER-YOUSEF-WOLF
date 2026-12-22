@@ -37,8 +37,8 @@ function brandText(input) {
     .replaceAll("ادامه این مسیر پرفراز و نشیب و مقابله با این تخریب‌های سازمان‌یافته، بدون همراهی شما دشوار است. حمایت‌های شما، تنها پشتوانه ما برای زنده نگه داشتن زئوس است.",
       "MASTER YOUSEF WOLF — پنل مدیریت و زیرساخت شبکه با هویت مستقل.")
     .replaceAll("پنل مدیریت پیشرفته کانفیگ و کاربران زئوس", "پنل مدیریت MASTER YOUSEF WOLF")
-    .replace(/<div class="text-xs text-gray-600 dark:text-gray-300 mb-4 leading-relaxed font-medium text-justify space-y-2">[\\s\\S]*?<\\/div>/, '<div class="text-xs text-gray-600 dark:text-gray-300 mb-4 leading-relaxed font-medium text-justify space-y-2"><p>به پنل رسمی MASTER YOUSEF WOLF خوش آمدید. این پنل برای مدیریت کاربران و سرویس‌های شبکه طراحی شده است.</p><p>سورس‌کد و تغییرات پروژه در مخزن رسمی GitHub نگهداری می‌شود و وضعیت قابلیت‌ها باید بر اساس تست واقعی اعلام شود.</p><p class="text-amber-600 dark:text-amber-400 font-bold text-center mt-2 border-t border-gray-100 dark:border-amoled-border/50 pt-2.5">MASTER YOUSEF WOLF — توسعه و نگهداری مستقل.</p></div>')
-    .replace(/function downloadZeusSource\\(\\)\\s*\\{[\\s\\S]*?\\n\\}/, "function downloadZeusSource() { window.open('" + REPOSITORY + "','_blank'); }");
+    .replace(/<div class="text-xs text-gray-600 dark:text-gray-300 mb-4 leading-relaxed font-medium text-justify space-y-2">[\s\S]*?<\\/div>/, '<div class="text-xs text-gray-600 dark:text-gray-300 mb-4 leading-relaxed font-medium text-justify space-y-2"><p>به پنل رسمی MASTER YOUSEF WOLF خوش آمدید. این پنل برای مدیریت کاربران و سرویس‌های شبکه طراحی شده است.</p><p>سورس‌کد و تغییرات پروژه در مخزن رسمی GitHub نگهداری می‌شود و وضعیت قابلیت‌ها باید بر اساس تست واقعی اعلام شود.</p><p class="text-amber-600 dark:text-amber-400 font-bold text-center mt-2 border-t border-gray-100 dark:border-amoled-border/50 pt-2.5">MASTER YOUSEF WOLF — توسعه و نگهداری مستقل.</p></div>')
+    .replace(/function downloadZeusSource\\(\\)\\s*\\{[\s\S]*?\\n\\}/, "function downloadZeusSource() { window.open('" + REPOSITORY + "','_blank'); }");
 }
 
 function copyHeaders(source) {
@@ -134,7 +134,17 @@ async function transformResponse(request, response) {
     body = brandText(body);
   }
 
-  if (isHtml) headers.set("content-type", "text/html; charset=utf-8");
+  if (isHtml) {
+    const visible = body.replace(/<script\\b[\\s\\S]*?<\\/script>/gi, " ")
+      .replace(/<style\\b[\\s\\S]*?<\\/style>/gi, " ")
+      .replace(/<!--[\\s\\S]*?-->/g, " ")
+      .replace(/<[^>]+>/g, " ");
+    if (!visible.includes("MASTER YOUSEF WOLF")) {
+      const badge = '<a data-wolf-brand href="' + REPOSITORY + '" style="position:fixed;top:12px;right:12px;z-index:2147483000;display:flex;align-items:center;gap:8px;padding:7px 11px;border:1px solid rgba(199,164,91,.55);border-radius:14px;background:rgba(8,9,12,.94);color:#f3e5c4;text-decoration:none;font:800 12px Arial,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.25)"><img src="/icon.svg" alt="" style="width:28px;height:28px;border-radius:8px">MASTER YOUSEF WOLF</a>';
+      body = body.replace(/<body\\b([^>]*)>/i, "<body$1>" + badge);
+    }
+    headers.set("content-type", "text/html; charset=utf-8");
+  }
   if (isYaml) headers.set("content-type", "text/plain; charset=utf-8");
   headers.set("cache-control", "no-store");
   return new Response(body, { status: response.status, statusText: response.statusText, headers });
