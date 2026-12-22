@@ -177,6 +177,11 @@ async function check(label,fn){await fn();process.stdout.write('PASS  '+label+'\
     assert.match(j.configs.trojan,/^trojan:\/\//);
     assert.match(j.configs.shadowsocks,/^ss:\/\//);
     assert.match(j.configs.vless,/security=tls/);
+    assert.ok(j.configs.subscriptionBase64.length>20);
+    assert.match(j.configs.clashYaml,/type: vless/);
+    assert.match(j.configs.clashYaml,/type: trojan/);
+    assert.match(j.configs.clashYaml,/type: ss/);
+    assert.equal(Buffer.from(j.configs.subscriptionBase64,'base64').toString('utf8'),[j.configs.vless,j.configs.trojan,j.configs.shadowsocks].join('\\n'));
     assert.equal(JSON.stringify(db.users),before);
   });
   await check('Protocol preview rejects unauthenticated requests',async()=>{
