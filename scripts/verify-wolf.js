@@ -58,6 +58,7 @@ const checks = [
   ['Health endpoint reports KV read status', capabilityRoutes.includes("path === '/_my/api/health'") && capabilityRoutes.includes('kvReadable:kvReadable')],
   ['Usage summary reads actual panel_users.used values', capabilityRoutes.includes("path === '/_my/api/usage'") && capabilityRoutes.includes("source:'panel_users.used'")],
   ['Backup export is admin-only and read-only', capabilityRoutes.includes("path === '/_my/api/backup/export'") && capabilityRoutes.includes("if (!admin) return new Response('Unauthorized'") && capabilityRoutes.includes("format:'wolf-backup-v1'")],
+  ['Browser backup download uses PBKDF2 and AES-GCM encryption', managePage.includes('PBKDF2-SHA-256') && managePage.includes('AES-GCM') && managePage.includes('wolf-encrypted-backup-v1')],
   ['Management page exposes usage and backup controls', managePage.includes('refreshOps') && managePage.includes('downloadBackup') && managePage.includes('/_my/api/backup/export')],
   ['Management page includes ticket reply and close controls', managePage.includes('loadTickets') && managePage.includes('/_my/api/ticket/reply') && managePage.includes('close:true')],
   ['Management page exposes bulk user activation and deactivation controls', managePage.includes('bulkEnable') && managePage.includes('bulkDisable') && managePage.includes('/_my/api/users/bulk-status')]
