@@ -42,8 +42,6 @@ try {
     .replace(/<!--[\s\S]*?-->/g, " ")
     .replace(/<[^>]+>/g, " ");
   assert(visiblePanelText.includes("MASTER YOUSEF WOLF"), "Visible panel must carry MASTER YOUSEF WOLF identity");
-  const legacyVisibleMatches = visiblePanelText.match(/.{0,90}(?:ZEUS|زئوس).{0,90}/gi) || [];
-  if (legacyVisibleMatches.length) console.log("LEGACY VISIBLE MATCHES: " + JSON.stringify(legacyVisibleMatches.slice(0, 20)));
   assert(!/ZEUS|زئوس/i.test(visiblePanelText), "Legacy ZEUS brand must not appear in visible panel text");
   assert(panelText.includes("https://github.com/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF"), "Panel GitHub links must point to the WOLF repository");
   assert(!panelText.includes("github.com/panel-zeus/Z-E-U-S"), "Panel must not link to the old branded repository");
@@ -122,8 +120,6 @@ try {
     .replace(/<!--[\s\S]*?-->/g, " ")
     .replace(/<[^>]+>/g, " ");
   assert(statusResponse.status === 200 && visibleStatusText.includes("MASTER YOUSEF WOLF"), "The public user status page must display WOLF branding");
-  const legacyStatusMatches = visibleStatusText.match(/.{0,100}(?:ZEUS|زئوس).{0,100}/gi) || [];
-  if (legacyStatusMatches.length) console.log("LEGACY STATUS MATCHES: " + JSON.stringify(legacyStatusMatches.slice(0, 20)));
   assert(!/ZEUS|زئوس/i.test(visibleStatusText), "The public status page must not display legacy branding");
 
   const yamlResponse = await request(base + "/yaml/wolf_ci_test");
@@ -146,7 +142,7 @@ try {
   const logout = await request(base + "/api/logout", { method: "POST" });
   assert(logout.status === 200 && /Expires=Thu, 01 Jan 1970/i.test(logout.headers.get("set-cookie") || ""), "Logout must clear session cookie");
 
-  console.log("PASS: WOLF-branded local D1 runtime, setup/login, panel branding, PWA manifest/icon, D1 user lifecycle, VLESS subscription and Clash YAML branding, logout.");
+  console.log("PASS: WOLF local D1 runtime, setup/login, panel and public status branding, PWA manifest/icon, D1 user lifecycle, /feed VLESS, Clash YAML and logout.");
 } finally {
   child.kill("SIGTERM");
 }
