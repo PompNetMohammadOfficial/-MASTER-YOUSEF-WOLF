@@ -1,8 +1,5 @@
---- wolf-d0 ---
-cut1793 import ok: function
---- wolf-d1 ---
-cut1810 import ok: function
---- wolf-d2 ---
-cut1838 import ok: function
---- wolf-d3 ---
-cut1876 import ok: function
+--- wolf-e0 ---
+variant0 import ok: function
+--- wolf-e1 ---
+error code: 1104
+
