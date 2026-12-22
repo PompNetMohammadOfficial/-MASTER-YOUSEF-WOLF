@@ -1,8 +1,52 @@
 
+
+  // Independent protocol URI preview. It does not provision servers or alter user records.
+  function wolfBuildProtocolPreview(input){
+    const name=String(input.name||'WOLF').trim().slice(0,80);
+    const host=String(input.host||'').trim().toLowerCase();
+    const port=Number(input.port);
+    const uuid=String(input.uuid||'').trim();
+    const password=String(input.password||'');
+    const sni=String(input.sni||host).trim().toLowerCase();
+    const wsHost=String(input.wsHost||sni||host).trim().toLowerCase();
+    let wsPath=String(input.wsPath||'/').trim();
+    const tls=input.tls!==false;
+    const method=String(input.method||'chacha20-ietf-poly1305');
+    if(!/^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)(\\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*$/.test(host)) throw new Error('دامنه یا IP مقصد نامعتبر است.');
+    if(!Number.isInteger(port)||port<1||port>65535) throw new Error('پورت باید بین ۱ تا ۶۵۵۳۵ باشد.');
+    if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(uuid)) throw new Error('UUID معتبر وارد کن.');
+    if(password.length<8||password.length>256) throw new Error('رمز پروتکل باید بین ۸ تا ۲۵۶ نویسه باشد.');
+    if(!/^[a-z0-9.-]{1,253}$/.test(sni)||! /^[a-z0-9.-]{1,253}$/.test(wsHost)) throw new Error('SNI یا Host نامعتبر است.');
+    if(!wsPath.startsWith('/')) wsPath='/'+wsPath;
+    if(wsPath.length>256||/[\\r\\n?#]/.test(wsPath)) throw new Error('مسیر WebSocket نامعتبر است.');
+    const allowed=['chacha20-ietf-poly1305','aes-128-gcm','aes-256-gcm'];
+    if(!allowed.includes(method)) throw new Error('روش رمزنگاری Shadowsocks پشتیبانی نمی‌شود.');
+    const enc=encodeURIComponent;
+    const label=enc(name);
+    const common='&type=ws&host='+enc(wsHost)+'&path='+enc(wsPath);
+    const vless='vless://'+uuid+'@'+host+':'+port+'?encryption=none&security='+(tls?'tls':'none')+'&sni='+enc(sni)+common+'#'+label;
+    const trojan='trojan://'+enc(password)+'@'+host+':'+port+'?security='+(tls?'tls':'none')+'&sni='+enc(sni)+common+'#'+label;
+    const raw=method+':'+password;
+    const bytes=new TextEncoder().encode(raw);
+    let binary='';
+    for(let i=0;i<bytes.length;i++) binary+=String.fromCharCode(bytes[i]);
+    const userinfo=btoa(binary);
+    const plugin='v2ray-plugin;mode=websocket'+(tls?';tls':'')+';host='+wsHost+';path='+wsPath;
+    const ss='ss://'+userinfo+'@'+host+':'+port+'/?plugin='+enc(plugin)+'#'+label;
+    return {vless,trojan,shadowsocks:ss,notice:'این خروجی فقط لینک اتصال بر اساس ورودی است؛ ساخت سرور، تست نود و تضمین اتصال انجام نمی‌دهد.'};
+  }
+
   // WOLF CAPABILITY ROUTES V1 — additive only; never removes or replaces user records.
   if (path === '/_my/manage' && method === 'GET'){
     if (!await isAdmin(req, env, ctx, originalFetch)) return new Response('Unauthorized', {status:401, headers:{'cache-control':'no-store'}});
     return new Response(wolfManagePageHTML(), {headers:{'content-type':'text/html; charset=utf-8','cache-control':'no-store'}});
+  }
+
+  if (path === '/_my/api/config/preview' && method === 'POST'){
+    if (!admin) return jout({error:'unauthorized'}, 401);
+    const body = await readBody(req);
+    try { return jout({ok:true,configs:wolfBuildProtocolPreview(body)}); }
+    catch(e){ return jout({error:e.message||'ورودی نامعتبر است'}, 400); }
   }
   if (path === '/_my/api/usage' && method === 'POST'){
     if (!admin) return jout({error:'unauthorized'}, 401);
