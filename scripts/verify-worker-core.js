@@ -10,7 +10,7 @@ const { execFileSync } = require('node:child_process');
 const root = path.resolve(__dirname, '..');
 const relativeFile = 'vendor/wolf-core/worker.js';
 const file = path.join(root, relativeFile);
-const expectedBlobSha = 'b54a7fbdb13d526a91aec227de698e48c3898ec8';
+const expectedBlobSha = 'a122365adb4c1c812d7ff6be3bc0498df75d6771';
 
 // Read the Git object itself so checkout line-ending conversion cannot cause
 // a false mismatch between the committed blob and the upstream snapshot.
