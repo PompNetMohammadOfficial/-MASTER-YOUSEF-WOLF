@@ -44,7 +44,7 @@ The workflow creates or reuses a D1 database named `master-yousef-wolf` in the s
 
 ## Admin password
 
-The migration `migrations/wolf/0002_admin_password.sql` sets the permanent default admin password to `ADMIN_tanel9990` (stored as a SHA-256 hash in `settings.panel_password`). The setup screen is skipped after this migration. The login page and dashboard use the MASTER YOUSEF WOLF dark-gold theme from `branding/wolf-self-hosted-theme.js`, injected by `wolf-self-hosted-worker.js`.
+The historical migration `0002_admin_password.sql` contains a previously published default hash for compatibility. Migration `0003_remove_public_admin_default.sql` removes only that exact known hash and preserves any custom admin password already stored in D1. On a fresh database, the first-run setup screen remains available so the owner can choose a private password. The login page and dashboard use the MASTER YOUSEF WOLF dark-gold theme from `branding/wolf-self-hosted-theme.js`, injected by `wolf-self-hosted-worker.js`.
 
 ## Runtime compatibility
 
