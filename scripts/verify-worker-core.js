@@ -10,7 +10,7 @@ const { execFileSync } = require('node:child_process');
 const root = path.resolve(__dirname, '..');
 const relativeFile = 'vendor/wolf-core/worker.js';
 const file = path.join(root, relativeFile);
-const expectedBlobSha = 'a122365adb4c1c812d7ff6be3bc0498df75d6771';
+const expectedBlobSha = '532b7b214a612a4d36b3b80e4994ec0fbdd016a9';
 
 // Read the Git object itself so checkout line-ending conversion cannot cause
 // a false mismatch between the committed blob and the upstream snapshot.
@@ -43,6 +43,9 @@ if (schemaStart < 0 || schemaEnd < 0 || schemaMethod.includes('catch (e) { }') |
 }
 if (!source.includes('url.pathname === "/health" || url.pathname === "/healthz"') || !source.includes('SELECT 1 AS ok')) {
   throw new Error('A real D1-backed /health and /healthz endpoint is required.');
+}
+if (!source.includes('if (!hasPassword)') || !source.includes('ON CONFLICT(key) DO NOTHING')) {
+  throw new Error('First-run setup must be one-time and all management APIs must remain locked until setup completes.');
 }
 execFileSync(process.execPath, ['--input-type=module', '--check'], {
   input: source,
