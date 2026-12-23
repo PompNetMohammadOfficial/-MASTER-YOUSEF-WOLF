@@ -168,8 +168,7 @@ async function transformResponse(request, response) {
         attr + '="' + value.replaceAll("ZEUS", "MASTER YOUSEF WOLF").replaceAll("زئوس", "MASTER YOUSEF WOLF") + '"');
       body = body.replace(/__WOLF_HELD_BLOCK_(\d+)__/g, (match, index) => heldBlocks[Number(index)] || "");
       // Remove old promotional cards while preserving the application routes and handlers.
-      body = body.replace(/<a\\b(?=[^>]*href="https:\\/\\/github\\.com\\/PompNetMohammadOfficial\\/-MASTER-YOUSEF-WOLF")[\\s\\S]*?<\\/a>/gi, "");
-      body = body.replace(/<a\b(?=[^>]*href="https:\/\/github\.com\/panel-zeus\/Z-E-U-S")[\s\S]*?<\/a>/gi, "");
+      body = body.replace(/<a\b(?=[^>]*href="https:\/\/github\.com\/PompNetMohammadOfficial\/-MASTER-YOUSEF-WOLF")[\s\S]*?<\/a>/gi, "");
       body = body.replace(/<a\b(?=[^>]*href="https:\/\/donatonion\.ir-netlify\.workers\.dev")[\s\S]*?<\/a>/gi, "");
       body = body.replace(/>(\s*)PANEL_ZEUS@(\s*)</g, ">$1کانال رسمی$2<");
       body = body.replace(/>(\s*)ساخت رایگان پـنـل(\s*)</g, ">$1پشتیبانی$2<");
