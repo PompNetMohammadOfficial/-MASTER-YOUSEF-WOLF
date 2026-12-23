@@ -13,7 +13,7 @@ jobs:
         with:
           node-version: "22"
       - run: npm install --no-audit --no-fund
-      - name: Deploy bisect workers
+      - name: Deploy test workers
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
@@ -21,28 +21,39 @@ jobs:
           W="$GITHUB_WORKSPACE/node_modules/.bin/wrangler"
           mkdir -p /tmp/fresh
           cd /tmp/fresh
+          cat > n0.js <<'EOF'
+          function ob() { return new Function("return 1")(); }
+          export default { async fetch() { try { return new Response("call " + ob()); } catch (e) { return new Response("NF ERR: " + (e && e.stack ? e.stack : String(e)), { status: 500 }); } } };
+          EOF
           node -e '
           const fs = require("fs");
           const lines = fs.readFileSync(process.env.GITHUB_WORKSPACE + "/vendor/wolf-core/worker.js", "utf8").split(/\r?\n/);
           const fix = (arr) => { const a = arr.slice(); a[0] = "const connect = null;"; return a.join("\n"); };
           const arr = lines.slice(0, 2317);
-          const variants = [];
-          const body1 = ["\t\t\t\ttry {", "\t\t\t\t\tconst srcRes = await fetchWithFallback(\"Source.js?t=\" + Date.now(), { headers: {} });", "\t\t\t\t} catch (e) { }"];
-          const body2 = ["\t\t\t\ttry {", "\t\t\t\t\tconst srcRes = { ok: false, status: 0 };", "\t\t\t\t\tif (srcRes.ok) { finalCode = obfuscateSourceForUpdate(await srcRes.text()); } else { fetchErr = \"x\"; }", "\t\t\t\t} catch (e) { }"];
-          variants.push(arr.slice(0, 2262).concat(arr.slice(2274)));
-          variants.push(arr.slice(0, 2262).concat(body1).concat(arr.slice(2274)));
-          variants.push(arr.slice(0, 2262).concat(body2).concat(arr.slice(2274)));
-          const m3 = arr.slice(); m3[2269] = "\t\t\t\t\tfetchErr = \"x\" + srcRes.status;"; m3[2272] = "\t\t\t\tfetchErr = e?.message || \"x\";";
-          variants.push(m3);
-          variants.forEach((v, idx) => {
+          const v1 = arr.slice();
+          const start = v1.findIndex(l => l.startsWith("function obfuscateSourceForUpdate"));
+          let end = start; for (let i = start + 1; i < v1.length; i++) { if (/^\}$/.test(v1[i])) { end = i; break; } }
+          v1.splice(start, end - start + 1, "function obfuscateSourceForUpdate(sourceCode) { return sourceCode; }");
+          const v2 = arr.slice();
+          v2[2267] = v2[2267].replace(/obfuscateSourceForUpdate\((.*)\)/, "$1");
+          [v1, v2].forEach((v, idx) => {
             fs.writeFileSync("c" + idx + ".js", fix(v.concat(["}", "const HTML_TEMPLATES = {};"])));
-            fs.writeFileSync("e" + idx + ".js", `export default { async fetch() { try { const m = await import("./c${idx}.js"); return new Response("kv${idx} import ok: " + typeof m.default.fetch); } catch (e) { return new Response("KV${idx} ERROR: " + (e && e.stack ? e.stack : String(e)), { status: 500 }); } } };`);
+            fs.writeFileSync("e" + idx + ".js", `export default { async fetch() { try { const m = await import("./c${idx}.js"); return new Response("nv${idx} import ok: " + typeof m.default.fetch); } catch (e) { return new Response("NV${idx} ERROR: " + (e && e.stack ? e.stack : String(e)), { status: 500 }); } } };`);
           });
           '
-          for n in 0 1 2 3; do
+          cat > wrangler.toml <<EOF
+          name = "wolf-n0"
+          main = "/tmp/fresh/n0.js"
+          compatibility_date = "2024-11-06"
+          compatibility_flags = ["nodejs_compat"]
+          account_id = "6eab8193afc93a3ffea6d18d01bda477"
+          workers_dev = true
+          EOF
+          "$W" deploy
+          for n in 1 2; do
             cat > wrangler.toml <<EOF
-          name = "wolf-l$n"
-          main = "/tmp/fresh/e$n.js"
+          name = "wolf-n$n"
+          main = "/tmp/fresh/e$((n-1)).js"
           compatibility_date = "2024-11-06"
           compatibility_flags = ["nodejs_compat"]
           account_id = "6eab8193afc93a3ffea6d18d01bda477"
