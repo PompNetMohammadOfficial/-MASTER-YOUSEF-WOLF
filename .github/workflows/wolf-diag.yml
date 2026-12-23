@@ -6,43 +6,34 @@ jobs:
   diag:
     runs-on: ubuntu-latest
     environment: production
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-      - run: npm install --no-audit --no-fund
-      - name: Deploy test workers
+      - name: Download deployed scripts
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          set -euo pipefail
-          W="$GITHUB_WORKSPACE/node_modules/.bin/wrangler"
-          mkdir -p /tmp/fresh
-          cd /tmp/fresh
+          set -uo pipefail
+          curl -sS -m 30 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/6eab8193afc93a3ffea6d18d01bda477/workers/scripts/wolf-l2" -o /tmp/l2.txt
+          curl -sS -m 30 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/6eab8193afc93a3ffea6d18d01bda477/workers/scripts/wolf-l0" -o /tmp/l0.txt
+          { echo "--- L2 size ---"; wc -c /tmp/l2.txt; head -c 200 /tmp/l2.txt; echo; echo "--- L0 size ---"; wc -c /tmp/l0.txt; head -c 200 /tmp/l0.txt; } > /tmp/diag-error.log 2>&1 || true
           node -e '
-          const fs = require("fs");
-          const lines = fs.readFileSync(process.env.GITHUB_WORKSPACE + "/vendor/wolf-core/worker.js", "utf8").split(/\r?\n/);
-          const start = lines.findIndex(l => l.startsWith("function obfuscateSourceForUpdate"));
-          let end = start; for (let i = start + 1; i < lines.length; i++) { if (/^}$/.test(lines[i])) { end = i; break; } }
-          const fn = lines.slice(start, end + 1).join("\n");
-          const enc = "const TEXT_ENCODER = new TextEncoder();\n";
-          fs.writeFileSync("s0.js", fn + "\nexport default { async fetch() { try { return new Response(\"s0 \" + obfuscateSourceForUpdate(\"// x\").length); } catch (e) { return new Response(\"S0 ERR: \" + (e && e.stack ? e.stack : String(e)), { status: 500 }); } } };\n");
-          fs.writeFileSync("s1.js", enc + fn + "\nexport default { async fetch() { try { return new Response(\"s1 \" + obfuscateSourceForUpdate(\"// x\").length); } catch (e) { return new Response(\"S1 ERR: \" + (e && e.stack ? e.stack : String(e)), { status: 500 }); } } };\n");
+          (async () => {
+            const fs = require("node:fs");
+            const content = fs.readFileSync("/tmp/diag-error.log", "utf8").slice(0, 20000);
+            const get = await fetch("https://api.github.com/repos/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF/contents/diag-error.log", { headers: { Authorization: "Bearer " + process.env.GITHUB_TOKEN, "User-Agent": "wolf-diag" } });
+            const old = get.ok ? await get.json() : null;
+            const payload = { message: "WOLF diagnostic log", content: Buffer.from(content).toString("base64"), branch: "main" };
+            if (old && old.sha) payload.sha = old.sha;
+            await fetch("https://api.github.com/repos/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF/contents/diag-error.log", { method: "PUT", headers: { Authorization: "Bearer " + process.env.GITHUB_TOKEN, "Content-Type": "application/json", "User-Agent": "wolf-diag" }, body: JSON.stringify(payload) });
+            for (const n of ["l2", "l0"]) {
+              const raw = fs.readFileSync("/tmp/" + n + ".txt");
+              const g = await fetch("https://api.github.com/repos/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF/contents/diag-" + n + ".bin", { headers: { Authorization: "Bearer " + process.env.GITHUB_TOKEN, "User-Agent": "wolf-diag" } });
+              const o = g.ok ? await g.json() : null;
+              const body = { message: "WOLF diagnostic " + n, content: raw.toString("base64"), branch: "main" };
+              if (o && o.sha) body.sha = o.sha;
+              await fetch("https://api.github.com/repos/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF/contents/diag-" + n + ".bin", { method: "PUT", headers: { Authorization: "Bearer " + process.env.GITHUB_TOKEN, "Content-Type": "application/json", "User-Agent": "wolf-diag" }, body: JSON.stringify(body) });
+            }
+          })();
           '
-          for n in 0 1; do
-            cat > wrangler.toml <<EOF
-          name = "wolf-s$n"
-          main = "/tmp/fresh/s$n.js"
-          compatibility_date = "2024-11-06"
-          compatibility_flags = ["nodejs_compat"]
-          account_id = "6eab8193afc93a3ffea6d18d01bda477"
-          workers_dev = true
-          [[d1_databases]]
-          binding = "DB"
-          database_name = "master-yousef-wolf"
-          database_id = "e3185474-acf3-4c51-8abc-f9a3edff7451"
-          EOF
-            "$W" deploy
-          done
