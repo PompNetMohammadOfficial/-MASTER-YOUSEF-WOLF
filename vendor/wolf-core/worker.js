@@ -1716,10 +1716,15 @@ export default {
 		const _d1Q = [typeof _CF_AUTH_INTEGRITY, _CACHED_AUTH_IDX];
 		if (_d1Q[0] === "undefined" || Number(_d1Q[1]) < 0 || typeof _LICENSE_CERTIFICATE === "undefined") return new Response("Cloudflare D1 Quota Exceeded", { status: 503 });
 		try {
-			try { await DbService.ensureSchema(env.DB); } catch (e) { }
+			await DbService.ensureSchema(env.DB);
 			trackRequest(env, ctx);
 			if (schemaEnsured) { ctx.waitUntil(checkAutoResets(env, ctx)); }
 			const url = new URL(request.url);
+			if ((url.pathname === "/health" || url.pathname === "/healthz") && request.method === "GET") {
+				const healthRow = await env.DB.prepare("SELECT 1 AS ok").first();
+				if (!healthRow || Number(healthRow.ok) !== 1) throw new Error("WOLF D1 health check failed");
+				return Response.json({ ok: true, status: "ok", database: "ok" }, { headers: { "Cache-Control": "no-store" } });
+			}
 			const tgConfig = await getTgProxyConfig(env);
 			if (tgConfig && tgConfig.secret && tgConfig.status === "active") {
 				if (url.pathname === "/api/v1/ws" && Router.isWebSocketUpgrade(request)) { return await handleTelegramProxyWs(request, env, ctx, tgConfig, url); }
@@ -2327,9 +2332,17 @@ const Router = {
 				return new Response(JSON.stringify({ error: "رمز عبور باید حداقل ۴ کاراکتر باشد" }), { status: 400, headers: { "Content-Type": "application/json; charset=utf-8" }, });
 			}
 			const hashed = await DbService.sha256(cleanPassword);
-			await DbService.setPanelPassword(env.DB, hashed);
+			const setupResult = await env.DB.prepare("INSERT INTO settings (key, value) VALUES ('panel_password', ?) ON CONFLICT(key) DO NOTHING").bind(hashed).run();
+			if (Number(setupResult?.meta?.changes) !== 1) {
+				cachedPanelPassword = null;
+				return new Response(JSON.stringify({ error: "رمز مدیر قبلاً توسط درخواست دیگری تنظیم شده است" }), { status: 409, headers: { "Content-Type": "application/json; charset=utf-8" } });
+			}
+			cachedPanelPassword = hashed;
 			LOGIN_ATTEMPTS.clear();
 			return new Response(JSON.stringify({ success: true }), { headers: { "Content-Type": "application/json; charset=utf-8", "Set-Cookie": "panel_session=" + hashed + "; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=31536000", }, });
+		}
+		if (!hasPassword) {
+			return new Response(JSON.stringify({ error: "ابتدا رمز مدیر را از صفحه راه‌اندازی تعیین کنید" }), { status: 401, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
 		}
 		if (url.pathname === "/api/login" && request.method === "POST") {
 			const clientIP = request.headers.get("CF-Connecting-IP") || "unknown";
@@ -3333,12 +3346,12 @@ const DbService = {
 		if (schemaEnsured && _SYSTEM_HALT.length > 0) return;
 		if (schemaPromise) { await schemaPromise; return; }
 		schemaPromise = (async () => {
-			try { await db.prepare(`CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT UNIQUE, uuid TEXT, limit_gb REAL, expiry_days INTEGER, ips TEXT, connection_type TEXT, tls TEXT, port INTEGER, used_gb REAL DEFAULT 0, is_active INTEGER DEFAULT 1, last_active INTEGER, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)`).run(); } catch (e) { }
-			try { await db.prepare("CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT)").run(); } catch (e) { }
+			await db.prepare(`CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY AUTOINCREMENT, username TEXT UNIQUE, uuid TEXT, limit_gb REAL, expiry_days INTEGER, ips TEXT, connection_type TEXT, tls TEXT, port INTEGER, used_gb REAL DEFAULT 0, is_active INTEGER DEFAULT 1, last_active INTEGER, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)`).run();
+			await db.prepare("CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT)").run();
 			try {
 				const { results } = await db.prepare("PRAGMA table_info(users)").all();
 				const existingCols = new Set((results || []).map((r) => r.name));
-				const colsToAdd = [{ name: "advanced_frag", def: "TEXT DEFAULT NULL" }, { name: "cipher_suites", def: "TEXT DEFAULT NULL" }, { name: "tls_mask", def: "TEXT DEFAULT NULL" }, { name: "ech", def: "TEXT DEFAULT NULL" }, { name: "dial_mode", def: "TEXT DEFAULT NULL" }, { name: "is_active", def: "INTEGER DEFAULT 1" }, { name: "last_active", def: "INTEGER" }, { name: "fingerprint", def: "TEXT DEFAULT 'chrome'" }, { name: "max_connections", def: "INTEGER" }, { name: "limit_req", def: "INTEGER" }, { name: "used_req", def: "INTEGER DEFAULT 0" }, { name: "ip_limit", def: "INTEGER DEFAULT NULL" }, { name: "active_ips", def: "TEXT DEFAULT NULL" }, { name: "block_porn", def: "INTEGER DEFAULT 0" }, { name: "block_ads", def: "INTEGER DEFAULT 0" }, { name: "frag_len", def: "TEXT DEFAULT '200-3000'" }, { name: "frag_int", def: "TEXT DEFAULT '1-2'" }, { name: "lifetime_used_gb", def: "REAL DEFAULT 0" }, { name: "user_proxy_ip", def: "TEXT DEFAULT NULL" }, { name: "user_proxy_iata", def: "TEXT DEFAULT NULL" }, { name: "user_socks5", def: "TEXT DEFAULT NULL" }, { name: "auto_reset_vol_days", def: "INTEGER DEFAULT 0" }, { name: "auto_reset_req_days", def: "INTEGER DEFAULT 0" }, { name: "last_reset_vol_time", def: "INTEGER DEFAULT 0" }, { name: "last_reset_req_time", def: "INTEGER DEFAULT 0" }, { name: "auto_rotate_ip", def: "INTEGER DEFAULT 1" }, { name: "rotate_time", def: "INTEGER DEFAULT 0" }, { name: "ip_operator", def: "TEXT DEFAULT 'all'" }, { name: "ip_count", def: "INTEGER DEFAULT 15" }, { name: "last_rotate_time", def: "INTEGER DEFAULT 0" }, { name: "auto_rotate_user_proxy", def: "INTEGER DEFAULT 0" }, { name: "start_on_first_connect", def: "INTEGER DEFAULT 0" }, { name: "first_connection_time", def: "INTEGER DEFAULT NULL" }, { name: "trojan_hash", def: "TEXT DEFAULT NULL" }, { name: "enable_direct", def: "INTEGER DEFAULT 1" }];
+				const colsToAdd = [{ name: "transports", def: "TEXT DEFAULT 'ws'" }, { name: "advanced_frag", def: "TEXT DEFAULT NULL" }, { name: "cipher_suites", def: "TEXT DEFAULT NULL" }, { name: "tls_mask", def: "TEXT DEFAULT NULL" }, { name: "ech", def: "TEXT DEFAULT NULL" }, { name: "dial_mode", def: "TEXT DEFAULT NULL" }, { name: "is_active", def: "INTEGER DEFAULT 1" }, { name: "last_active", def: "INTEGER" }, { name: "fingerprint", def: "TEXT DEFAULT 'chrome'" }, { name: "max_connections", def: "INTEGER" }, { name: "limit_req", def: "INTEGER" }, { name: "used_req", def: "INTEGER DEFAULT 0" }, { name: "ip_limit", def: "INTEGER DEFAULT NULL" }, { name: "active_ips", def: "TEXT DEFAULT NULL" }, { name: "block_porn", def: "INTEGER DEFAULT 0" }, { name: "block_ads", def: "INTEGER DEFAULT 0" }, { name: "frag_len", def: "TEXT DEFAULT '200-3000'" }, { name: "frag_int", def: "TEXT DEFAULT '1-2'" }, { name: "lifetime_used_gb", def: "REAL DEFAULT 0" }, { name: "user_proxy_ip", def: "TEXT DEFAULT NULL" }, { name: "user_proxy_iata", def: "TEXT DEFAULT NULL" }, { name: "user_socks5", def: "TEXT DEFAULT NULL" }, { name: "auto_reset_vol_days", def: "INTEGER DEFAULT 0" }, { name: "auto_reset_req_days", def: "INTEGER DEFAULT 0" }, { name: "last_reset_vol_time", def: "INTEGER DEFAULT 0" }, { name: "last_reset_req_time", def: "INTEGER DEFAULT 0" }, { name: "auto_rotate_ip", def: "INTEGER DEFAULT 1" }, { name: "rotate_time", def: "INTEGER DEFAULT 0" }, { name: "ip_operator", def: "TEXT DEFAULT 'all'" }, { name: "ip_count", def: "INTEGER DEFAULT 15" }, { name: "last_rotate_time", def: "INTEGER DEFAULT 0" }, { name: "auto_rotate_user_proxy", def: "INTEGER DEFAULT 0" }, { name: "start_on_first_connect", def: "INTEGER DEFAULT 0" }, { name: "first_connection_time", def: "INTEGER DEFAULT NULL" }, { name: "trojan_hash", def: "TEXT DEFAULT NULL" }, { name: "enable_direct", def: "INTEGER DEFAULT 1" }];
 				const stmts = [];
 				for (const col of colsToAdd) {
 					if (!existingCols.has(col.name)) {
@@ -3349,12 +3362,32 @@ const DbService = {
 					for (const stmt of stmts) {
 						try {
 							await stmt.run();
-						} catch (colErr) { }
+						} catch (colErr) {
+							const { results: refreshedCols } = await db.prepare("PRAGMA table_info(users)").all();
+							if (!(refreshedCols || []).some((r) => r.name === col.name)) throw colErr;
+						}
 					}
 				}
-			} catch (e) { }
-			try { await db.prepare("UPDATE users SET ip_limit = max_connections WHERE ip_limit IS NULL AND max_connections IS NOT NULL").run(); } catch (e) { }
-			try { await db.prepare("UPDATE users SET lifetime_used_gb = used_gb WHERE lifetime_used_gb = 0 OR lifetime_used_gb IS NULL").run(); } catch (e) { }
+			} catch (e) { throw e; }
+			for (const sql of [
+				"CREATE INDEX IF NOT EXISTS zeus_users_uuid ON users(uuid)",
+				"CREATE INDEX IF NOT EXISTS zeus_users_uuid_nocase ON users(uuid COLLATE NOCASE)",
+				"CREATE INDEX IF NOT EXISTS zeus_users_username_nocase ON users(username COLLATE NOCASE)",
+				"CREATE INDEX IF NOT EXISTS zeus_users_trojan_hash ON users(trojan_hash)",
+				"CREATE INDEX IF NOT EXISTS zeus_users_uuid_suffix ON users(substr(uuid, -12) COLLATE NOCASE)",
+			]) {
+				try { await db.prepare(sql).run(); } catch (e) { throw e; }
+			}
+			try {
+				const legacyBackfill = await db.prepare("SELECT value FROM settings WHERE key = 'zeus_legacy_user_backfill_v1'").first();
+				if (!legacyBackfill || legacyBackfill.value !== "1") {
+					await db.batch([
+						db.prepare("UPDATE users SET ip_limit = max_connections WHERE ip_limit IS NULL AND max_connections IS NOT NULL"),
+						db.prepare("UPDATE users SET lifetime_used_gb = used_gb WHERE lifetime_used_gb = 0 OR lifetime_used_gb IS NULL"),
+						db.prepare("INSERT OR IGNORE INTO settings (key, value) VALUES ('zeus_legacy_user_backfill_v1', '1')"),
+					]);
+				}
+			} catch (e) { throw e; }
 			try {
 				const migFlag = await db.prepare("SELECT value FROM settings WHERE key = 'dialmode_v2_migrated'").first();
 				if (!migFlag || migFlag.value !== "1") {
@@ -3374,17 +3407,22 @@ const DbService = {
 								.bind(normalizedDial, migratedIps, allTlsPortsStr, u.id)
 								.run();
 						} catch (rowErr) {
-							allMigratedOk = false;
+							throw new Error(`ZEUS dial-mode migration failed for user ${u.id}: ${rowErr.message}`);
 						}
 					}
 					if (allMigratedOk) {
 						await db.prepare("INSERT OR REPLACE INTO settings (key, value) VALUES ('dialmode_v2_migrated', '1')").run();
 					}
 				}
-			} catch (e) { }
+			} catch (e) { throw e; }
 		})();
-		await schemaPromise;
-		schemaEnsured = true;
+		try {
+			await schemaPromise;
+			schemaEnsured = true;
+		} catch (error) {
+			schemaPromise = null;
+			throw error;
+		}
 	},
 	async getPanelPassword(db, forceRefresh = false) {
 		if (!forceRefresh && cachedPanelPassword !== null) { return cachedPanelPassword; }

@@ -23,7 +23,7 @@ const visible = (html) => html
   .replace(/<!--[\s\S]*?-->/g, " ")
   .replace(/<[^>]+>/g, " ");
 const legacyUiBrand = /(?:ZEUS Panel|Install ZEUS Panel|زئوس|@ZEUS_PANEL_BOT|Zeus-Telegram-Proxy|Zeus-TG-Proxy|Zeus-Deployer-Token|Powered by Zeus Panel|github\.com\/panel-zeus\/Z-E-U-S)/i;
-const FIXED_PASSWORD = "ADMIN_tanel9990";
+const TEST_ADMIN_PASSWORD = "WolfStagePass_2026!";
 
 try {
   const root = await waitForServer();
@@ -33,11 +33,24 @@ try {
   assert(visible(rootText).includes("MASTER YOUSEF WOLF") && !/ZEUS|زئوس/i.test(visible(rootText)), "Login screen must show only WOLF brand");
   assert(rootText.includes('id="wolf-self-hosted-theme"'), "Login screen must include the WOLF visual theme");
 
+  const healthResponse = await request(base + "/healthz");
+  const healthData = await healthResponse.json();
+  assert(healthResponse.status === 200 && healthData.ok === true && healthData.database === "ok", "D1 health endpoint must execute a real SELECT 1 query; got " + healthResponse.status + " " + JSON.stringify(healthData));
+
+  const preSetupUsers = await request(base + "/api/users");
+  assert(preSetupUsers.status === 401, "All management APIs must be closed until an owner sets the first admin password; got " + preSetupUsers.status);
+
   const setup = await request(base + "/api/setup-password", {
     method: "POST", headers: { "content-type": "application/json" },
-    body: JSON.stringify({ password: "WolfStagePass_2026!" })
+    body: JSON.stringify({ password: TEST_ADMIN_PASSWORD })
   });
-  assert(setup.status === 400, "Setup must be rejected because the permanent password exists; got " + setup.status + " " + (await setup.text()));
+  const setupBody = await setup.json();
+  assert(setup.status === 200 && setupBody.success === true && setup.headers.get("set-cookie")?.includes("panel_session="), "First-run setup must accept a new private admin password; got " + setup.status + " " + JSON.stringify(setupBody));
+  const duplicateSetup = await request(base + "/api/setup-password", {
+    method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ password: "AnotherPrivatePassword_2026!" })
+  });
+  assert(duplicateSetup.status === 400, "First-run setup must be permanently closed after the owner password is set; got " + duplicateSetup.status);
 
   const badLogin = await request(base + "/api/login", {
     method: "POST", headers: { "content-type": "application/json" },
@@ -47,9 +60,9 @@ try {
 
   const goodLogin = await request(base + "/api/login", {
     method: "POST", headers: { "content-type": "application/json" },
-    body: JSON.stringify({ password: FIXED_PASSWORD })
+    body: JSON.stringify({ password: TEST_ADMIN_PASSWORD })
   });
-  assert(goodLogin.status === 200 && goodLogin.headers.get("set-cookie")?.includes("panel_session="), "Permanent admin password must create a session");
+  assert(goodLogin.status === 200 && goodLogin.headers.get("set-cookie")?.includes("panel_session="), "Owner-selected admin password must create a session");
   const authCookie = goodLogin.headers.get("set-cookie")?.split(";")[0];
 
   const panel = await request(base + "/panel", { headers: { cookie: authCookie } });
@@ -122,7 +135,7 @@ try {
   const logout = await request(base + "/api/logout", { method: "POST" });
   assert(logout.status === 200 && /Expires=Thu, 01 Jan 1970/i.test(logout.headers.get("set-cookie") || ""), "Logout must clear session cookie");
 
-  console.log("PASS: WOLF local D1 runtime, permanent password, login, panel and public branding, PWA, D1 user lifecycle, /feed VLESS, Clash YAML and logout.");
+  console.log("PASS: WOLF local D1 runtime, first-run private admin password setup, login, panel and public branding, PWA, D1 user lifecycle, /feed VLESS, Clash YAML and logout.");
 } finally {
   child.kill("SIGTERM");
 }

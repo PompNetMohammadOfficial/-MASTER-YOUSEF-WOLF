@@ -81,7 +81,7 @@
 - ورود اشتباه با **HTTP 401** و ورود صحیح با ساخت نشست `panel_session`.
 - صفحهٔ `/panel` و همهٔ APIهای مدیریتی پشت نشست مدیر محافظت می‌شوند.
 - خروج از حساب، کوکی نشست را پاک می‌کند.
-- صفحهٔ راه‌اندازی اولیه (`/api/setup-password`) پس از Migration دائمی مسدود است.
+- در دیتابیس تازه، صفحهٔ راه‌اندازی (`/api/setup-password`) تا تعیین رمز اختصاصی مدیر فعال می‌ماند؛ مقدار پیش‌فرض عمومی در Migration امنیتی حذف می‌شود.
 - پاسخ خطای عمومی `WOLF runtime error` بدون افشای جزئیات داخلی یا Secret.
 - اعتبارسنجی سخت‌گیرانهٔ ورودی‌ها در APIها و لایهٔ برندینگ.
 
@@ -143,6 +143,8 @@ Workflow قبل از انتشار، تست کامل محلی D1 را اجرا م
 ```bash
 npm install
 npm run dev
+
+`npm run dev` runs the isolated WOLF D1 staging Worker (`wrangler.wolf-staging.toml`) and applies its migrations locally. It does not start or overwrite the legacy KV/LiveCounter Worker. For production, use the manual GitHub Actions deployment workflow above. The optional local `npm run deploy` requires `ACCOUNT_ID` and `D1_ID` environment variables and deploys only the generated self-hosted config; it no longer targets the legacy default `wrangler.toml` Worker.
 ```
 
 برای بررسی کامل کیفیت، ساخت، Migration محلی D1، تست ورود و کاربران و اعتبارسنجی تنظیمات استقرار:
@@ -194,7 +196,8 @@ npm run check
 | `vendor/wolf-core/worker.js` | هستهٔ Runtime؛ سورس اصلی دست‌نخورده و پین‌شده |
 | `wrangler.wolf-staging.toml` | قالب تنظیمات Wrangler برای Worker مستقل |
 | `migrations/wolf/0001_init.sql` | ساخت جدول‌های `users` و `settings` |
-| `migrations/wolf/0002_admin_password.sql` | ثبت هش رمز دائمی مدیر |
+| `migrations/wolf/0002_admin_password.sql` | Migration سازگاری قدیمی؛ مقدار عمومی آن در Migration بعدی حذف می‌شود |
+| `migrations/wolf/0003_remove_public_admin_default.sql` | حذف فقط هش رمز پیش‌فرض افشاشده و حفظ رمزهای سفارشی |
 | `scripts/prepare-self-hosted-config.js` | ساخت تنظیمات موقت مخصوص حساب و D1 |
 | `scripts/cf-self-hosted-api.js` | بررسی توکن و دسترسی‌های Cloudflare بدون افشای توکن |
 | `scripts/test-wolf-staging.js` | تست کامل Runtime محلی با D1 موقت |
@@ -223,7 +226,7 @@ flowchart LR
 | بررسی | وضعیت |
 |---|---|
 | بررسی ایستا، ساخت و Dry-Run روی GitHub Actions | ✅ موفق |
-| Migration محلی D1 و تست ورود با `ADMIN_tanel9990` | ✅ موفق |
+| Migration محلی D1 و آزمون تعیین رمز اختصاصی مدیر | ⏳ پس از اجرای CI جدید |
 | تست رمز اشتباه (`401`) و محافظت از `/panel` | ✅ موفق |
 | تست ساخت/ویرایش/حذف کاربر در D1 | ✅ موفق |
 | تست `/sub`، `/feed`، `/yaml`، `/status` | ✅ موفق |
@@ -241,7 +244,7 @@ flowchart LR
 
 - توکن Cloudflare، رمزها، UUID کاربران و کلیدهای API را در کد، فایل عمومی یا گفتگو قرار ندهید.
 - توکن Cloudflare را فقط در **GitHub Environment `production`** با نام `CLOUDFLARE_API_TOKEN` نگه دارید.
-- رمز مدیر در D1 هش می‌شود؛ برای تغییر آن از مسیر امن داشبورد استفاده کنید.
+- رمز اختصاصی مدیر در D1 به‌صورت هش ذخیره می‌شود؛ در نصب تازه آن را در اولین ورود تعیین کنید و هرگز از رمز عمومی استفاده نکنید.
 - توکن‌ها و رمزهایی که در گذشته افشا شده‌اند باید در سرویس صادرکننده چرخش (Rotate) شوند.
 - داده‌های واقعی کاربران را در تست‌ها، اسکرین‌شات‌ها یا گزارش‌های عمومی منتشر نکنید.
 - Worker مستقل از `wrangler.toml` تولیدی، KV و Durable Object `LiveCounter` جداست و آن‌ها را تغییر نمی‌دهد.

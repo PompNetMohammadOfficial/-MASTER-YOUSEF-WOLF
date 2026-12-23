@@ -4,13 +4,13 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const crypto = require('node:crypto');
 const { buildConfig } = require('./prepare-self-hosted-config.js');
 
 const root = path.resolve(__dirname, '..');
 const template = fs.readFileSync(path.join(root, 'wrangler.wolf-staging.toml'), 'utf8');
 const production = fs.readFileSync(path.join(root, 'wrangler.toml'), 'utf8');
 const workflow = fs.readFileSync(path.join(root, '.github/workflows/deploy-wolf-self-hosted.yml'), 'utf8');
+const packageJson = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 const docs = fs.readFileSync(path.join(root, 'docs/WOLF-SELF-HOSTED-DEPLOYMENT.md'), 'utf8');
 
 const accountId = 'c928add6dbc281ff05f06c9ba7703aef';
@@ -41,6 +41,9 @@ assert.match(workflow, /npm run check:wolf-staging/);
 assert.match(workflow, /npm run check:self-hosted/);
 assert.match(workflow, /default: "c928add6dbc281ff05f06c9ba7703aef"/);
 assert.match(workflow, /node scripts\/prepare-self-hosted-config\.js/);
+assert.match(packageJson.scripts.dev, /wrangler dev --config wrangler\.wolf-staging\.toml/);
+assert.match(packageJson.scripts.deploy, /wrangler deploy --config wrangler\.self-hosted\.deploy\.toml/);
+assert.doesNotMatch(packageJson.scripts.deploy, /wrangler deploy(?! --config)/);
 assert.match(workflow, /wrangler deploy --config wrangler\.self-hosted\.deploy\.toml/);
 assert.match(workflow, /rm -f wrangler\.self-hosted\.deploy\.toml/);
 assert.match(workflow, /node scripts\/cf-self-hosted-api\.js verify-token/);
@@ -84,11 +87,14 @@ assert.throws(
   'nodejs_compat must be rejected for the self-hosted WOLF Worker.'
 );
 
-const passwordMigration = fs.readFileSync(path.join(root, 'migrations/wolf/0002_admin_password.sql'), 'utf8');
-const expectedHash = crypto.createHash('sha256').update('ADMIN_tanel9990').digest('hex');
-assert.match(passwordMigration, new RegExp(expectedHash), 'Permanent admin password hash must match the documented password.');
-assert.match(passwordMigration, /INSERT OR REPLACE INTO settings/);
-assert.doesNotMatch(passwordMigration, /ADMIN_tanel9990/);
+const legacyPasswordMigration = fs.readFileSync(path.join(root, 'migrations/wolf/0002_admin_password.sql'), 'utf8');
+const publicDefaultHash = legacyPasswordMigration.match(/VALUES \('panel_password', '([a-f0-9]{64})'\)/)?.[1];
+assert.ok(publicDefaultHash, 'Legacy migration must expose a detectable hash for the known default so the next migration can remove it.');
+const passwordHardeningMigration = fs.readFileSync(path.join(root, 'migrations/wolf/0003_remove_public_admin_default.sql'), 'utf8');
+assert.match(passwordHardeningMigration, /DELETE FROM settings\s+WHERE key = 'panel_password'/);
+assert.ok(passwordHardeningMigration.includes(publicDefaultHash), 'Hardening migration must remove only the known public default hash.');
+
+assert.doesNotMatch(passwordHardeningMigration, /DELETE FROM settings WHERE key = 'panel_password';/);
 const theme = fs.readFileSync(path.join(root, 'branding/wolf-self-hosted-theme.js'), 'utf8');
 assert.match(theme, /WOLF_THEME_CSS/);
 const brandedWorker = fs.readFileSync(path.join(root, 'wolf-self-hosted-worker.js'), 'utf8');
@@ -96,4 +102,4 @@ assert.match(brandedWorker, /WOLF_THEME_CSS/);
 assert.match(brandedWorker, /wolf-self-hosted-theme/);
 assert.match(brandedWorker, /wolf-branded-worker\.js/);
 
-console.log('PASS: self-hosted config generation, account isolation, D1 binding, deployment workflow, permanent admin password and WOLF theme.');
+console.log('PASS: self-hosted config generation, account isolation, D1 binding, deployment workflow, first-run admin password hardening and WOLF theme.');
