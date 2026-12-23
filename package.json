@@ -4,8 +4,8 @@
   "version": "1.0.0",
   "description": "MASTER YOUSEF WOLF Cloudflare Worker panel",
   "scripts": {
-    "dev": "node scripts/repair-worker.js && node scripts/verify-wolf.js && wrangler dev",
-    "deploy": "node scripts/repair-worker.js && node scripts/verify-wolf.js && wrangler deploy",
+    "dev": "node scripts/verify-worker-core.js && wrangler d1 migrations apply master-yousef-wolf-staging --local --config wrangler.wolf-staging.toml && wrangler dev --config wrangler.wolf-staging.toml",
+    "deploy": "node scripts/verify-worker-core.js && node scripts/prepare-self-hosted-config.js && wrangler deploy --config wrangler.self-hosted.deploy.toml",
     "tail": "wrangler tail",
     "check": "node scripts/verify-worker-core.js && node scripts/repair-worker.js && node scripts/verify-wolf.js && node scripts/test-wolf-capabilities.js && npm run build && wrangler deploy --dry-run && npm run check:wolf-staging && npm run check:self-hosted",
     "build": "node scripts/build-pages.js",
