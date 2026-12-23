@@ -124,6 +124,9 @@ assert.match(brandedUiWorker, /const SUPPORT = "https:\/\/t\.me\/Kmnbvczx0090"/)
 assert.match(brandedUiWorker, /PANEL_ZEUS@/);
 assert.match(brandedUiWorker, /ساخت رایگان پـنـل/);
 assert.match(brandedUiWorker, /donatonion/);
+assert.match(brandedUiWorker, /کانال رسمی/);
+assert.match(brandedUiWorker, /پشتیبانی/);
+assert.match(brandedUiWorker, /href=.*PompNetMohammadOfficial.*MASTER-YOUSEF-WOLF/);
 assert.match(brandedUiWorker, /MASTER YOUSEF WOLF \\|/);
 const brandedWorker = fs.readFileSync(path.join(root, 'wolf-self-hosted-worker.js'), 'utf8');
 assert.match(brandedWorker, /WOLF_THEME_CSS/);
