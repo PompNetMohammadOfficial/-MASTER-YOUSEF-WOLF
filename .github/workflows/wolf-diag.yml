@@ -27,10 +27,13 @@ jobs:
           const fix = (arr) => { const a = arr.slice(); a[0] = "const connect = null;"; return a.join("\n"); };
           const arr = lines.slice(0, 2317);
           const variants = [];
-          variants.push(lines.slice(0, 2259).concat(["\t\treturn true;", "\t},"]));
-          variants.push(arr.slice(0, 2261).concat(arr.slice(2275)));
-          variants.push(arr.slice(0, 2276).concat(arr.slice(2303)));
-          variants.push(arr.slice(0, 2303).concat(arr.slice(2315)));
+          const body1 = ["\t\t\t\ttry {", "\t\t\t\t\tconst srcRes = await fetchWithFallback(\"Source.js?t=\" + Date.now(), { headers: {} });", "\t\t\t\t} catch (e) { }"];
+          const body2 = ["\t\t\t\ttry {", "\t\t\t\t\tconst srcRes = { ok: false, status: 0 };", "\t\t\t\t\tif (srcRes.ok) { finalCode = obfuscateSourceForUpdate(await srcRes.text()); } else { fetchErr = \"x\"; }", "\t\t\t\t} catch (e) { }"];
+          variants.push(arr.slice(0, 2262).concat(arr.slice(2274)));
+          variants.push(arr.slice(0, 2262).concat(body1).concat(arr.slice(2274)));
+          variants.push(arr.slice(0, 2262).concat(body2).concat(arr.slice(2274)));
+          const m3 = arr.slice(); m3[2269] = "\t\t\t\t\tfetchErr = \"x\" + srcRes.status;"; m3[2272] = "\t\t\t\tfetchErr = e?.message || \"x\";";
+          variants.push(m3);
           variants.forEach((v, idx) => {
             fs.writeFileSync("c" + idx + ".js", fix(v.concat(["}", "const HTML_TEMPLATES = {};"])));
             fs.writeFileSync("e" + idx + ".js", `export default { async fetch() { try { const m = await import("./c${idx}.js"); return new Response("kv${idx} import ok: " + typeof m.default.fetch); } catch (e) { return new Response("KV${idx} ERROR: " + (e && e.stack ? e.stack : String(e)), { status: 500 }); } } };`);
@@ -38,7 +41,7 @@ jobs:
           '
           for n in 0 1 2 3; do
             cat > wrangler.toml <<EOF
-          name = "wolf-k$n"
+          name = "wolf-l$n"
           main = "/tmp/fresh/e$n.js"
           compatibility_date = "2024-11-06"
           compatibility_flags = ["nodejs_compat"]
