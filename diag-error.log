@@ -1,14 +1,6 @@
---- L2 size ---
-138145 /tmp/l2.txt
---9467b38fe5e25b4e2e8c957ec173dc545b241428558aa2bc7d2454cb651f
-Content-Disposition: form-data; name="e2.js"
-
-var __defProp = Object.defineProperty;
-var __getOwnPropNames = Object.getOwnPropertyName
---- L0 size ---
-136052 /tmp/l0.txt
---9b95f5fe517f8435bf08bb93247c20759ec4785f820938bd19af3701856b
-Content-Disposition: form-data; name="e0.js"
-
-var __defProp = Object.defineProperty;
-var __getOwnPropNames = Object.getOwnPropertyName
+Cloudflare API token is active; token value is hidden.
+verify_exit=0
+::error::D1 access check failed with HTTP 401.
+Cloudflare API message: 10000: Authentication error
+Cause: The API token is invalid, expired, or revoked. Create a new token and update the CLOUDFLARE_API_TOKEN secret.
+access_exit=1
