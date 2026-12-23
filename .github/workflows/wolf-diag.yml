@@ -21,39 +21,19 @@ jobs:
           W="$GITHUB_WORKSPACE/node_modules/.bin/wrangler"
           mkdir -p /tmp/fresh
           cd /tmp/fresh
-          cat > n0.js <<'EOF'
-          function ob() { return new Function("return 1")(); }
-          export default { async fetch() { try { return new Response("call " + ob()); } catch (e) { return new Response("NF ERR: " + (e && e.stack ? e.stack : String(e)), { status: 500 }); } } };
-          EOF
           node -e '
           const fs = require("fs");
           const lines = fs.readFileSync(process.env.GITHUB_WORKSPACE + "/vendor/wolf-core/worker.js", "utf8").split(/\r?\n/);
-          const fix = (arr) => { const a = arr.slice(); a[0] = "const connect = null;"; return a.join("\n"); };
-          const arr = lines.slice(0, 2317);
-          const v1 = arr.slice();
-          const start = v1.findIndex(l => l.startsWith("function obfuscateSourceForUpdate"));
-          let end = start; for (let i = start + 1; i < v1.length; i++) { if (/^\}$/.test(v1[i])) { end = i; break; } }
-          v1.splice(start, end - start + 1, "function obfuscateSourceForUpdate(sourceCode) { return sourceCode; }");
-          const v2 = arr.slice();
-          v2[2267] = v2[2267].replace(/obfuscateSourceForUpdate\((.*)\)/, "$1");
-          [v1, v2].forEach((v, idx) => {
-            fs.writeFileSync("c" + idx + ".js", fix(v.concat(["}", "const HTML_TEMPLATES = {};"])));
-            fs.writeFileSync("e" + idx + ".js", `export default { async fetch() { try { const m = await import("./c${idx}.js"); return new Response("nv${idx} import ok: " + typeof m.default.fetch); } catch (e) { return new Response("NV${idx} ERROR: " + (e && e.stack ? e.stack : String(e)), { status: 500 }); } } };`);
-          });
+          const start = lines.findIndex(l => l.startsWith("function obfuscateSourceForUpdate"));
+          let end = start; for (let i = start + 1; i < lines.length; i++) { if (/^}$/.test(lines[i])) { end = i; break; } }
+          const fn = lines.slice(start, end + 1).join("\n");
+          fs.writeFileSync("p1.js", fn + "\nexport default { async fetch() { try { return new Response(\"iso ok \" + obfuscateSourceForUpdate(\"// x\").length); } catch (e) { return new Response(\"ISO ERR: \" + (e && e.stack ? e.stack : String(e)), { status: 500 }); } } };\n");
+          fs.writeFileSync("p2.js", "function f(s){ return new Function(\"connect\", s)(null); }\nexport default { async fetch() { try { return new Response(\"p2 \" + f(\"return 1\")); } catch (e) { return new Response(\"P2 ERR: \" + (e && e.stack ? e.stack : String(e)), { status: 500 }); } } };\n");
           '
-          cat > wrangler.toml <<EOF
-          name = "wolf-n0"
-          main = "/tmp/fresh/n0.js"
-          compatibility_date = "2024-11-06"
-          compatibility_flags = ["nodejs_compat"]
-          account_id = "6eab8193afc93a3ffea6d18d01bda477"
-          workers_dev = true
-          EOF
-          "$W" deploy
           for n in 1 2; do
             cat > wrangler.toml <<EOF
-          name = "wolf-n$n"
-          main = "/tmp/fresh/e$((n-1)).js"
+          name = "wolf-p$n"
+          main = "/tmp/fresh/p$n.js"
           compatibility_date = "2024-11-06"
           compatibility_flags = ["nodejs_compat"]
           account_id = "6eab8193afc93a3ffea6d18d01bda477"
