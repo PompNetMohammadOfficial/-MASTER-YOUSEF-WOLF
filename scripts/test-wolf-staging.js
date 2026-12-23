@@ -35,7 +35,7 @@ try {
 
   const setup = await request(base + "/api/setup-password", {
     method: "POST", headers: { "content-type": "application/json" },
-    body: JSON.stringify({ password: "WolfStagePass_2026!" })
+    body: JSON.stringify({ password: TEST_ADMIN_PASSWORD })
   });
   const setupBody = await setup.json();
   assert(setup.status === 200 && setupBody.success === true && setup.headers.get("set-cookie")?.includes("panel_session="), "First-run setup must accept a new private admin password; got " + setup.status + " " + JSON.stringify(setupBody));
@@ -50,7 +50,7 @@ try {
     method: "POST", headers: { "content-type": "application/json" },
     body: JSON.stringify({ password: TEST_ADMIN_PASSWORD })
   });
-  assert(goodLogin.status === 200 && goodLogin.headers.get("set-cookie")?.includes("panel_session="), "Permanent admin password must create a session");
+  assert(goodLogin.status === 200 && goodLogin.headers.get("set-cookie")?.includes("panel_session="), "Owner-selected admin password must create a session");
   const authCookie = goodLogin.headers.get("set-cookie")?.split(";")[0];
 
   const panel = await request(base + "/panel", { headers: { cookie: authCookie } });
