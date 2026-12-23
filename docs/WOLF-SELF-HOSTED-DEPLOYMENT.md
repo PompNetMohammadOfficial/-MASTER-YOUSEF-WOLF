@@ -42,9 +42,11 @@ Before any Cloudflare API call, the workflow runs `scripts/verify-worker-core.js
 
 The workflow creates or reuses a D1 database named `master-yousef-wolf` in the selected account, applies `migrations/wolf` and confirms that the `users` and `settings` tables exist, creates a temporary account-specific Wrangler config, deploys the independent Worker named `master-yousef-wolf-selfhosted` from `wolf-self-hosted-worker.js`, and checks the live root (including the WOLF theme style block), `/panel`, manifest, icon and service worker. If more than one D1 database has the name `master-yousef-wolf`, the workflow stops instead of guessing.
 
-## Admin password
+## Admin password and browser sessions
 
-The historical migration `0002_admin_password.sql` contains a previously published default hash for compatibility. Migration `0003_remove_public_admin_default.sql` removes only that exact known hash and preserves any custom admin password already stored in D1. On a fresh database, the first-run setup screen remains available so the owner can choose a private password. The login page and dashboard use the MASTER YOUSEF WOLF dark-gold theme from `branding/wolf-self-hosted-theme.js`, injected by `wolf-self-hosted-worker.js`.
+The historical migration `0002_admin_password.sql` contains a previously published default hash for compatibility. Migration `0003_remove_public_admin_default.sql` removes only that exact known hash and preserves any custom admin password already stored in D1. On a fresh database, the first-run setup screen remains available so the owner can choose a private password.
+
+Migration `0004_admin_sessions.sql` creates the D1-backed `wolf_admin_sessions` registry. The self-hosted entry adapter issues a cryptographically random 256-bit browser token, stores only its SHA-256 digest, enforces a 12-hour expiry, and checks that the session still matches the current admin-password hash. The legacy core’s password-hash cookie is translated only inside the Worker request boundary; the password hash is not sent to the browser. Logout revokes the current session, and changing/resetting the admin password invalidates old sessions. The login page and dashboard use the MASTER YOUSEF WOLF dark-gold theme from `branding/wolf-self-hosted-theme.js`, injected by `wolf-self-hosted-worker.js`.
 
 ## Runtime compatibility
 

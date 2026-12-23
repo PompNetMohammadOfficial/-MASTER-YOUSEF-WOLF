@@ -1,4 +1,5 @@
 import { spawn } from "node:child_process";
+import { createHash } from "node:crypto";
 
 const base = "http://127.0.0.1:8788";
 const request = (url, options = {}) => fetch(url, { ...options, signal: AbortSignal.timeout(8000) });
@@ -45,7 +46,13 @@ try {
     body: JSON.stringify({ password: TEST_ADMIN_PASSWORD })
   });
   const setupBody = await setup.json();
-  assert(setup.status === 200 && setupBody.success === true && setup.headers.get("set-cookie")?.includes("panel_session="), "First-run setup must accept a new private admin password; got " + setup.status + " " + JSON.stringify(setupBody));
+  const setupCookie = setup.headers.get("set-cookie") || "";
+  const setupToken = setupCookie.split(";")[0].slice("panel_session=".length);
+  const setupPasswordHash = createHash("sha256").update(TEST_ADMIN_PASSWORD).digest("hex");
+  assert(setup.status === 200 && setupBody.success === true && setupCookie.includes("panel_session="), "First-run setup must accept a new private admin password; got " + setup.status + " " + JSON.stringify(setupBody));
+  assert(setupToken.length >= 40 && setupToken !== setupPasswordHash && !/^[a-f0-9]{64}$/i.test(setupToken), "Browser session must be an opaque random token, never the password hash.");
+  const forgedPasswordHash = await request(base + "/api/users", { headers: { cookie: "panel_session=" + setupPasswordHash } });
+  assert(forgedPasswordHash.status === 401, "A copied password hash must not authenticate as an admin session.");
   const duplicateSetup = await request(base + "/api/setup-password", {
     method: "POST", headers: { "content-type": "application/json" },
     body: JSON.stringify({ password: "AnotherPrivatePassword_2026!" })
@@ -62,8 +69,11 @@ try {
     method: "POST", headers: { "content-type": "application/json" },
     body: JSON.stringify({ password: TEST_ADMIN_PASSWORD })
   });
-  assert(goodLogin.status === 200 && goodLogin.headers.get("set-cookie")?.includes("panel_session="), "Owner-selected admin password must create a session");
-  const authCookie = goodLogin.headers.get("set-cookie")?.split(";")[0];
+  const loginCookie = goodLogin.headers.get("set-cookie") || "";
+  const loginToken = loginCookie.split(";")[0].slice("panel_session=".length);
+  assert(goodLogin.status === 200 && loginCookie.includes("panel_session="), "Owner-selected admin password must create a session");
+  assert(loginToken.length >= 40 && loginToken !== setupPasswordHash && !/^[a-f0-9]{64}$/i.test(loginToken), "Login must issue a new opaque random token instead of the password hash.");
+  const authCookie = loginCookie.split(";")[0];
 
   const panel = await request(base + "/panel", { headers: { cookie: authCookie } });
   const panelText = await panel.text();
@@ -132,8 +142,10 @@ try {
   const missingSub = await request(base + "/sub/no-such-user");
   assert(missingSub.status === 404, "Unknown subscription user must return HTTP 404; got " + missingSub.status);
 
-  const logout = await request(base + "/api/logout", { method: "POST" });
+  const logout = await request(base + "/api/logout", { method: "POST", headers: { cookie: authCookie } });
   assert(logout.status === 200 && /Expires=Thu, 01 Jan 1970/i.test(logout.headers.get("set-cookie") || ""), "Logout must clear session cookie");
+  const afterLogout = await request(base + "/api/users", { headers: { cookie: authCookie } });
+  assert(afterLogout.status === 401, "A logged-out opaque session must be rejected on subsequent requests.");
 
   console.log("PASS: WOLF local D1 runtime, first-run private admin password setup, login, panel and public branding, PWA, D1 user lifecycle, /feed VLESS, Clash YAML and logout.");
 } finally {
