@@ -145,38 +145,15 @@ async function main() {
   }
 
   if (command === 'resolve-account') {
-    // Accept the entered account ID. If the token is active but rejected for that
-    // account, use the only account the token can access (when exactly one exists).
+    // Never redirect a deployment to another account. The requested destination
+    // must itself pass both D1 and Workers Scripts access checks.
     checkAccountId(arg1);
     const requested = arg1;
-    const first = await verifyAccountAccess(requested);
-    if (first.ok) {
-      process.stdout.write(requested);
-      console.log('Account ID accepted and D1 Read/Edit and Workers Scripts Edit access confirmed; credentials are hidden.');
-      return;
-    }
-    if (first.status === 401 || first.status === 403) {
-      const list = await listAccessibleAccounts();
-      if (list.length === 1) {
-        const chosen = String(list[0].id);
-        checkAccountId(chosen);
-        const second = await verifyAccountAccess(chosen);
-        if (second.ok) {
-          process.stderr.write(`Requested account ${requested} was rejected by this token with HTTP ${first.status}. The token can access exactly one account (${list[0].name || 'unnamed'}: ${chosen}); using that account.\n`);
-          process.stdout.write(chosen);
-          console.log('D1 Read/Edit and Workers Scripts Edit access confirmed for the token account; credentials are hidden.');
-          return;
-        }
-        await reportAccountFailure(chosen, second);
-      }
-      if (list.length > 1) {
-        printAccounts('Accounts available to this token:', list);
-        showApiError(first.label, first.status, first.payload);
-        process.stderr.write('The token can access more than one account. Run the workflow again with one of the listed account IDs in cloudflare_account_id.\n');
-        process.exit(1);
-      }
-    }
-    await reportAccountFailure(requested, first);
+    const result = await verifyAccountAccess(requested);
+    if (!result.ok) await reportAccountFailure(requested, result);
+    process.stdout.write(requested);
+    console.log('Requested destination account accepted; D1 and Workers Scripts access confirmed; credentials are hidden.');
+    return;
   }
 
   if (command === 'd1-find') {
