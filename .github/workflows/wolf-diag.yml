@@ -13,7 +13,7 @@ jobs:
         with:
           node-version: "22"
       - run: npm install --no-audit --no-fund
-      - name: Deploy minimal repro
+      - name: Deploy bisect workers
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
@@ -21,29 +21,30 @@ jobs:
           W="$GITHUB_WORKSPACE/node_modules/.bin/wrangler"
           mkdir -p /tmp/fresh
           cd /tmp/fresh
-          cat > m0.js <<'EOF'
-          export function obfuscateSourceForUpdate(sourceCode) {
-            let code = sourceCode;
-            const verRegex = new RegExp("(?:const|let|var)\\s+CURRENT_" + "VERSION\\s*=\\s*(['\"])([0-9.]+)\\1");
-            const exportRegex = new RegExp("export\\s+" + "default\\s*\\{");
-            return `import { connect } from "cloudflare:sockets";\r\n` + `var _x=new Function("connect", code)(connect);\r\n` + code + exportRegex.source;
-          }
-          EOF
-          cat > m1.js <<'EOF'
-          export function obfuscateSourceForUpdate(sourceCode) {
-            return `var _x=new Function("connect", code)(connect);` + sourceCode;
-          }
-          EOF
-          cat > e0.js <<'EOF'
-          export default { async fetch() { try { const m = await import("./m0.js"); return new Response("y0 ok " + typeof m.obfuscateSourceForUpdate); } catch (e) { return new Response("Y0 ERR " + (e && e.stack ? e.stack : String(e)), { status: 500 }); } } };
-          EOF
-          cat > e1.js <<'EOF'
-          export default { async fetch() { try { const m = await import("./m1.js"); return new Response("y1 ok " + typeof m.obfuscateSourceForUpdate); } catch (e) { return new Response("Y1 ERR " + (e && e.stack ? e.stack : String(e)), { status: 500 }); } } };
-          EOF
-          for n in 0 1; do
+          node -e '
+          const fs = require("fs");
+          const lines = fs.readFileSync(process.env.GITHUB_WORKSPACE + "/vendor/wolf-core/worker.js", "utf8").split(/\r?\n/);
+          const fix = (arr) => { const a = arr.slice(); a[0] = "const connect = null;"; return a.join("\n"); };
+          const arr = lines.slice(0, 2317);
+          const start = arr.findIndex(l => l.startsWith("function obfuscateSourceForUpdate"));
+          let end = start; for (let i = start + 1; i < arr.length; i++) { if (/^}$/.test(arr[i])) { end = i; break; } }
+          const variants = [];
+          variants.push(arr.slice(0, start).concat(["function obfuscateSourceForUpdate(s) { return \"x\"; }"]).concat(arr.slice(end + 1)));
+          const simple = "function obfuscateSourceForUpdate(s) { const r = new RegExp(\"export\\\\s+default\"); return `import { connect } from \\\"cloudflare:sockets\\\";\\r\\n` + `var _x=new Function(\"connect\", code)(connect);\\r\\n` + r.source + s; }";
+          variants.push(arr.slice(0, start).concat([simple]).concat(arr.slice(end + 1)));
+          const noReturn = arr.slice(0, start + 22).concat(["\treturn \"\";", "}"]).concat(arr.slice(end + 1));
+          variants.push(noReturn);
+          const noFnLine = arr.slice(); noFnLine[709] = "\t\t`var _89056b=0;\\r\\n` +";
+          variants.push(noFnLine);
+          variants.forEach((v, idx) => {
+            fs.writeFileSync("z" + idx + ".js", fix(v.concat(["}", "const HTML_TEMPLATES = {};"])));
+            fs.writeFileSync("ez" + idx + ".js", `export default { async fetch() { try { const m = await import("./z${idx}.js"); return new Response("z${idx} ok " + typeof m.default.fetch); } catch (e) { return new Response("Z${idx} ERROR: " + (e && e.stack ? e.stack : String(e)), { status: 500 }); } } };`);
+          });
+          '
+          for n in 0 1 2 3; do
             cat > wrangler.toml <<EOF
-          name = "wolf-y$n"
-          main = "/tmp/fresh/e$n.js"
+          name = "wolf-z$n"
+          main = "/tmp/fresh/ez$n.js"
           compatibility_date = "2024-11-06"
           compatibility_flags = ["nodejs_compat"]
           account_id = "6eab8193afc93a3ffea6d18d01bda477"
