@@ -11,7 +11,7 @@ const OLD_WRONG_ACCOUNT_ID = '90b167a62cd32cbadc577515649e328d';
 
 function hintFor(status) {
   if (status === 400) return 'The request was rejected. Error 6003 means the token value is malformed. Check that the CLOUDFLARE_API_TOKEN secret contains only the token.';
-  if (status === 401) return 'The API token is invalid, expired, or revoked. Create a new token and update the CLOUDFLARE_API_TOKEN secret.';
+  if (status === 401) return 'The API token is invalid, expired, revoked, or belongs to a different Cloudflare account than cloudflare_account_id. Create a new token in the same Cloudflare account and update the CLOUDFLARE_API_TOKEN secret.';
   if (status === 403) return 'The API token is valid but lacks a required permission. It needs Account / D1 / Read, Account / D1 / Edit and Account / Workers Scripts / Edit on this account.';
   if (status === 404) return 'The account ID was not found for this token. Check the cloudflare_account_id input and the token account scope.';
   if (status === 429) return 'Cloudflare rate limited this request. Wait and run the workflow again.';
@@ -88,8 +88,27 @@ async function main() {
   if (command === 'check-access') {
     checkAccountId(arg1);
     const accountId = arg1;
-    const d1 = await requireSuccess('D1 access check', 'GET', `/accounts/${accountId}/d1/database?per_page=1`);
-    if (!Array.isArray(d1.result)) fail('D1 access check did not return a database list.');
+    const d1 = await call('GET', `/accounts/${accountId}/d1/database?per_page=1`);
+    if (d1.status < 200 || d1.status >= 300 || !d1.payload || d1.payload.success !== true) {
+      if (d1.status === 401 || d1.status === 403) {
+        const accounts = await call('GET', '/accounts?per_page=50');
+        const list = accounts.status >= 200 && accounts.status < 300 && accounts.payload && accounts.payload.success === true && Array.isArray(accounts.payload.result)
+          ? accounts.payload.result
+          : [];
+        if (list.length > 0) {
+          process.stderr.write('Accounts available to this token:\n');
+          for (const account of list) {
+            process.stderr.write(`- ${account.name || 'unnamed'}: ${account.id}\n`);
+          }
+          const requested = accountId.toLowerCase();
+          if (!list.some((account) => String(account.id || '').toLowerCase() === requested)) {
+            process.stderr.write('The requested account ID is not in that list. Create the token inside that Cloudflare account, or set cloudflare_account_id to one of the listed account IDs.\n');
+          }
+        }
+      }
+      showApiError('D1 access check', d1.status, d1.payload);
+    }
+    if (!Array.isArray(d1.payload.result)) fail('D1 access check did not return a database list.');
     console.log('Account ID accepted and D1 Read/Edit access confirmed; credentials are hidden.');
     await requireSuccess('Workers Scripts access check', 'GET', `/accounts/${accountId}/workers/scripts?per_page=1`);
     console.log('Workers Scripts Edit access confirmed; credentials are hidden.');

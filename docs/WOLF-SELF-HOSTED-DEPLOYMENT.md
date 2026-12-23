@@ -29,7 +29,16 @@ Direct workflow link: https://github.com/PompNetMohammadOfficial/-MASTER-YOUSEF-
 3. Set `confirm_deploy` to `yes`. The `cloudflare_account_id` input is prefilled with the owner account `6eab8193afc93a3ffea6d18d01bda477`; replace it only when you deploy to a different account.
 4. Run the workflow and read the summary/log for the generated `workers.dev` URL (expected: `https://master-yousef-wolf-selfhosted.masteryousef125.workers.dev`).
 
-If the token check stops with `HTTP 401` or `10000: Authentication error`, the `CLOUDFLARE_API_TOKEN` secret is expired or revoked. Create a new token with the permissions above, update the secret in the `production` environment, and run the workflow again. The workflow never prints the token value.
+If the token check stops with `HTTP 401` or `10000: Authentication error`, the `CLOUDFLARE_API_TOKEN` secret is expired, revoked, or was created for a different Cloudflare account. Create a new token inside the cloudflare_account_id account with the permissions above, update the secret in the `production` environment, and run the workflow again. When possible, the error also lists the accounts the token can currently access. The workflow never prints the token value.
+
+Before any Cloudflare API call, the workflow runs `scripts/verify-worker-core.js`, the local D1 runtime test (`npm run check:wolf-staging`) and the installer safety test (`npm run check:self-hosted`). The generated deployment config must keep `compatibility_date = "2025-09-01"` and must not contain `nodejs_compat`; otherwise the workflow stops before uploading a Worker that could fail with Error 1101.
+
+## Deploy from a fork (any Cloudflare account)
+
+1. Fork this repository into your own GitHub account.
+2. In your fork open **Settings → Environments → production** and add `CLOUDFLARE_API_TOKEN` created inside your Cloudflare account with Account / D1 / Read, Account / D1 / Edit and Account / Workers Scripts / Edit.
+3. Open **Actions → Deploy MASTER YOUSEF WOLF to your own Cloudflare account**, pick `main`, set `confirm_deploy` to `yes`, and replace `cloudflare_account_id` with your own 32-character account ID.
+4. The workflow creates or reuses your own D1 database `master-yousef-wolf`, applies the WOLF migrations, deploys the separate Worker `master-yousef-wolf-selfhosted` in your account, and checks the live root, `/panel`, manifest, icon and service worker. It does not touch the owner account or any existing production Worker, KV namespace and Durable Object.
 
 The workflow creates or reuses a D1 database named `master-yousef-wolf` in the selected account, applies `migrations/wolf` and confirms that the `users` and `settings` tables exist, creates a temporary account-specific Wrangler config, deploys the independent Worker named `master-yousef-wolf-selfhosted` from `wolf-self-hosted-worker.js`, and checks the live root (including the WOLF theme style block), `/panel`, manifest, icon and service worker. If more than one D1 database has the name `master-yousef-wolf`, the workflow stops instead of guessing.
 

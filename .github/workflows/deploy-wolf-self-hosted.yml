@@ -12,7 +12,7 @@ on:
           - "yes"
         default: "no"
       cloudflare_account_id:
-        description: "32-character Cloudflare Account ID for the account that owns the token"
+        description: "32-character Cloudflare Account ID that owns the token (owner default; replace it with your own account ID when you deploy to another account)"
         required: true
         default: "6eab8193afc93a3ffea6d18d01bda477"
         type: string
@@ -43,6 +43,14 @@ jobs:
 
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+
+      - name: Validate WOLF code and local D1 runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/verify-worker-core.js
+          npm run check:wolf-staging
+          npm run check:self-hosted
 
       - name: Validate Cloudflare token, account and permissions
         id: cf
