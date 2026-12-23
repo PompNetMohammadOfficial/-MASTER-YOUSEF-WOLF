@@ -2332,9 +2332,17 @@ const Router = {
 				return new Response(JSON.stringify({ error: "رمز عبور باید حداقل ۴ کاراکتر باشد" }), { status: 400, headers: { "Content-Type": "application/json; charset=utf-8" }, });
 			}
 			const hashed = await DbService.sha256(cleanPassword);
-			await DbService.setPanelPassword(env.DB, hashed);
+			const setupResult = await env.DB.prepare("INSERT INTO settings (key, value) VALUES ('panel_password', ?) ON CONFLICT(key) DO NOTHING").bind(hashed).run();
+			if (Number(setupResult?.meta?.changes) !== 1) {
+				cachedPanelPassword = null;
+				return new Response(JSON.stringify({ error: "رمز مدیر قبلاً توسط درخواست دیگری تنظیم شده است" }), { status: 409, headers: { "Content-Type": "application/json; charset=utf-8" } });
+			}
+			cachedPanelPassword = hashed;
 			LOGIN_ATTEMPTS.clear();
 			return new Response(JSON.stringify({ success: true }), { headers: { "Content-Type": "application/json; charset=utf-8", "Set-Cookie": "panel_session=" + hashed + "; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=31536000", }, });
+		}
+		if (!hasPassword) {
+			return new Response(JSON.stringify({ error: "ابتدا رمز مدیر را از صفحه راه‌اندازی تعیین کنید" }), { status: 401, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
 		}
 		if (url.pathname === "/api/login" && request.method === "POST") {
 			const clientIP = request.headers.get("CF-Connecting-IP") || "unknown";
