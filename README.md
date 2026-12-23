@@ -143,6 +143,8 @@ Workflow قبل از انتشار، تست کامل محلی D1 را اجرا م
 ```bash
 npm install
 npm run dev
+
+`npm run dev` runs the isolated WOLF D1 staging Worker (`wrangler.wolf-staging.toml`) and applies its migrations locally. It does not start or overwrite the legacy KV/LiveCounter Worker. For production, use the manual GitHub Actions deployment workflow above. The optional local `npm run deploy` requires `ACCOUNT_ID` and `D1_ID` environment variables and deploys only the generated self-hosted config; it no longer targets the legacy default `wrangler.toml` Worker.
 ```
 
 برای بررسی کامل کیفیت، ساخت، Migration محلی D1، تست ورود و کاربران و اعتبارسنجی تنظیمات استقرار:
