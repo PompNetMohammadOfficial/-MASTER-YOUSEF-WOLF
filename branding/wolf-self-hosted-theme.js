@@ -96,4 +96,15 @@ html body ::selection{background:rgba(231,189,99,.32);color:#fff}
 @media (prefers-reduced-motion:reduce){
   html body *{transition:none!important;animation:none!important}
 }
+/* WOLF signature UI layer: CSS-only enhancements; no form, route or data mutations. */
+html body:has(input[type='password']) form{position:relative;padding-top:22px!important}
+html body:has(input[type='password']) form:before{content:'MASTER YOUSEF WOLF  /  SECURE ADMIN ACCESS';display:block;margin:0 0 18px;padding:13px 15px;border:1px solid rgba(231,189,99,.34);border-radius:14px;background:linear-gradient(110deg,rgba(231,189,99,.13),rgba(165,31,43,.10));color:var(--wolf-gold-2);font-size:12px;font-weight:800;letter-spacing:.7px;text-align:center}
+html body:has(input[type='password']) form:after{content:'ورود امن مدیر · نشست زمان‌دار · اطلاعات ورود را محرمانه نگه دارید';display:block;margin-top:14px;padding-top:12px;border-top:1px solid var(--wolf-line);color:var(--wolf-muted);font-size:11px;text-align:center;line-height:1.9}
+html body:has(nav a[href]) main,html body:has(nav a[href]) [role='main']{isolation:isolate}
+html body nav a[href]{transition:background .18s ease,border-color .18s ease,transform .18s ease}
+html body nav a[href]:hover{border-color:rgba(231,189,99,.5)!important;background:rgba(231,189,99,.09)!important;transform:translateY(-1px)}
+html body :is(.dashboard,.dashboard-content,#dashboard,[class*='dashboard']) :is(.card,.panel,.widget,.stat-card){position:relative;overflow:hidden}
+html body :is(.dashboard,.dashboard-content,#dashboard,[class*='dashboard']) :is(.card,.panel,.widget,.stat-card):before{content:'';position:absolute;inset:0 auto 0 0;width:2px;background:linear-gradient(180deg,transparent,var(--wolf-gold),transparent);opacity:.7;pointer-events:none}
+html body :is(.sidebar,.side-nav,aside) a[aria-current='page'],html body nav a[aria-current='page']{background:rgba(231,189,99,.12)!important;border-color:rgba(231,189,99,.4)!important;color:var(--wolf-gold-2)!important}
+@media(max-width:640px){html body:has(input[type='password']) form:before{font-size:10px;letter-spacing:.3px}}
 `;
