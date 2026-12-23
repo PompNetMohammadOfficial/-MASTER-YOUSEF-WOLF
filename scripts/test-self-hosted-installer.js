@@ -87,7 +87,7 @@ const legacyPasswordMigration = fs.readFileSync(path.join(root, 'migrations/wolf
 const publicDefaultHash = legacyPasswordMigration.match(/VALUES \('panel_password', '([a-f0-9]{64})'\)/)?.[1];
 assert.ok(publicDefaultHash, 'Legacy migration must expose a detectable hash for the known default so the next migration can remove it.');
 const passwordHardeningMigration = fs.readFileSync(path.join(root, 'migrations/wolf/0003_remove_public_admin_default.sql'), 'utf8');
-assert.match(passwordHardeningMigration, /DELETE FROM settings WHERE key = 'panel_password'/);
+assert.match(passwordHardeningMigration, /DELETE FROM settings\\s+WHERE key = 'panel_password'/);
 assert.ok(passwordHardeningMigration.includes(publicDefaultHash), 'Hardening migration must remove only the known public default hash.');
 
 assert.doesNotMatch(passwordHardeningMigration, /DELETE FROM settings WHERE key = 'panel_password';/);
