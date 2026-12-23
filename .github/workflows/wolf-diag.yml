@@ -21,15 +21,20 @@ jobs:
           W="$GITHUB_WORKSPACE/node_modules/.bin/wrangler"
           mkdir -p /tmp/fresh
           cd /tmp/fresh
-          cat > q.js <<'EOF'
-          function f() { return new Function("return 1")(); }
-          export default { async fetch() { try { return new Response("ok " + (typeof env.DB)); } catch (e) { return new Response("ERR " + (e && e.stack ? e.stack : String(e)), { status: 500 }); } } };
-          EOF
-          for mode in nod1 d1; do
-            if [ "$mode" = "d1" ]; then
-              cat > wrangler.toml <<EOF
-          name = "wolf-q$mode"
-          main = "/tmp/fresh/q.js"
+          node -e '
+          const fs = require("fs");
+          const lines = fs.readFileSync(process.env.GITHUB_WORKSPACE + "/vendor/wolf-core/worker.js", "utf8").split(/\r?\n/);
+          const start = lines.findIndex(l => l.startsWith("function obfuscateSourceForUpdate"));
+          let end = start; for (let i = start + 1; i < lines.length; i++) { if (/^}$/.test(lines[i])) { end = i; break; } }
+          const fn = lines.slice(start, end + 1).join("\n");
+          const enc = "const TEXT_ENCODER = new TextEncoder();\n";
+          fs.writeFileSync("s0.js", fn + "\nexport default { async fetch() { try { return new Response(\"s0 \" + obfuscateSourceForUpdate(\"// x\").length); } catch (e) { return new Response(\"S0 ERR: \" + (e && e.stack ? e.stack : String(e)), { status: 500 }); } } };\n");
+          fs.writeFileSync("s1.js", enc + fn + "\nexport default { async fetch() { try { return new Response(\"s1 \" + obfuscateSourceForUpdate(\"// x\").length); } catch (e) { return new Response(\"S1 ERR: \" + (e && e.stack ? e.stack : String(e)), { status: 500 }); } } };\n");
+          '
+          for n in 0 1; do
+            cat > wrangler.toml <<EOF
+          name = "wolf-s$n"
+          main = "/tmp/fresh/s$n.js"
           compatibility_date = "2024-11-06"
           compatibility_flags = ["nodejs_compat"]
           account_id = "6eab8193afc93a3ffea6d18d01bda477"
@@ -39,15 +44,5 @@ jobs:
           database_name = "master-yousef-wolf"
           database_id = "e3185474-acf3-4c51-8abc-f9a3edff7451"
           EOF
-            else
-              cat > wrangler.toml <<EOF
-          name = "wolf-q$mode"
-          main = "/tmp/fresh/q.js"
-          compatibility_date = "2024-11-06"
-          compatibility_flags = ["nodejs_compat"]
-          account_id = "6eab8193afc93a3ffea6d18d01bda477"
-          workers_dev = true
-          EOF
-            fi
             "$W" deploy
           done
