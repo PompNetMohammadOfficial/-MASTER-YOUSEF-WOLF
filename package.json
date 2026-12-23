@@ -10,7 +10,7 @@
     "check": "node scripts/verify-worker-core.js && node scripts/repair-worker.js && node scripts/verify-wolf.js && node scripts/test-wolf-capabilities.js && npm run build && wrangler deploy --dry-run && npm run check:wolf-staging && npm run check:self-hosted",
     "build": "node scripts/build-pages.js",
     "check:wolf-staging": "node -e \"require('node:fs').rmSync('.wrangler/state-wolf-staging',{recursive:true,force:true})\" && wrangler d1 migrations apply master-yousef-wolf-staging --local --persist-to .wrangler/state-wolf-staging --config wrangler.wolf-staging.toml && node scripts/test-wolf-staging.js && wrangler deploy --dry-run --config wrangler.wolf-staging.toml",
-    "check:self-hosted": "node scripts/test-self-hosted-installer.js"
+    "check:self-hosted": "node scripts/test-self-hosted-installer.js && node scripts/test-admin-password-init.js"
   },
   "devDependencies": {
     "wrangler": "^4.0.0"
