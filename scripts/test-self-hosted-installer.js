@@ -26,6 +26,10 @@ assert.match(generated, new RegExp('^database_id = "' + databaseId + '"$', 'm'))
 assert.match(generated, /^binding = "DB"$/m);
 assert.match(generated, /^migrations_dir = "migrations\/wolf"$/m);
 assert.match(generated, /workers_dev = true/);
+assert.match(generated, /^compatibility_date = "2025-09-01"$/m);
+assert.doesNotMatch(generated, /nodejs_compat/);
+assert.match(template, /^compatibility_date = "2025-09-01"$/m);
+assert.doesNotMatch(template, /nodejs_compat/);
 assert.match(template, /master-yousef-wolf-staging/);
 assert.match(production, /main = "panel-silence-worker.js"/);
 assert.match(production, /binding = "KV"/);
@@ -59,6 +63,16 @@ assert.match(docs, /does not import.*KV users/i);
 
 assert.throws(() => buildConfig(template, 'bad-account', databaseId), /CLOUDFLARE_ACCOUNT_ID/);
 assert.throws(() => buildConfig(template, accountId, 'bad-db'), /D1 database ID/);
+assert.throws(
+  () => buildConfig(template.replace('compatibility_date = "2025-09-01"', 'compatibility_date = "2024-11-06"'), accountId, databaseId),
+  /runtime safety checks/,
+  'Old compatibility_date must be rejected to prevent the Cloudflare 1101 runtime error.'
+);
+assert.throws(
+  () => buildConfig(template + '\ncompatibility_flags = ["nodejs_compat"]\n', accountId, databaseId),
+  /runtime safety checks/,
+  'nodejs_compat must be rejected for the self-hosted WOLF Worker.'
+);
 
 const passwordMigration = fs.readFileSync(path.join(root, 'migrations/wolf/0002_admin_password.sql'), 'utf8');
 const expectedHash = crypto.createHash('sha256').update('ADMIN_tanel9990').digest('hex');

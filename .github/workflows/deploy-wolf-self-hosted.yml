@@ -14,6 +14,7 @@ on:
       cloudflare_account_id:
         description: "32-character Cloudflare Account ID for the account that owns the token"
         required: true
+        default: "6eab8193afc93a3ffea6d18d01bda477"
         type: string
 
 permissions:

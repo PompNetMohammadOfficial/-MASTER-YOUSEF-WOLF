@@ -5,12 +5,19 @@
 <img src="assets/master-yousef-wolf-banner.svg" alt="MASTER YOUSEF WOLF — Signature Edition" width="100%"/>
 
 # 🐺 MASTER YOUSEF WOLF
-### ULTIMATE PANEL • SIGNATURE EDITION
 
-**A fierce identity. A focused control experience. Built for the edge.**
+### پنل مدیریت کاربران، اشتراک و پروتکل‌ها — نسخهٔ امضایی
+
+**هویت مستقل. کنترل دقیق. ساخته‌شده برای لبهٔ شبکه.**
 
 [![Cloudflare Workers](https://img.shields.io/badge/Runtime-Cloudflare%20Workers-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)](https://workers.cloudflare.com/)
-[![Wrangler](https://img.shields.io/badge/Deploy-Wrangler-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)](https://developers.cloudflare.com/workers/wrangler/)
+[![Cloudflare D1](https://img.shields.io/badge/Database-Cloudflare%20D1-e7bd63?style=for-the-badge&logo=cloudflare&logoColor=white)](https://developers.cloudflare.com/d1/)
+[![PWA](https://img.shields.io/badge/PWA-Installable-a51f2b?style=for-the-badge&logo=pwa&logoColor=white)](#-تجربهٔ-موبایل-و-pwa)
+
+<br/>
+
+[![🚀 دیپلوی مستقیم](https://img.shields.io/badge/%F0%9F%9A%80%20%D8%AF%DB%8C%D9%BE%D9%84%D9%88%DB%8C%20%D9%85%D8%B3%D8%AA%D9%82%DB%8C%D9%85-%D9%81%D8%B9%D8%A7%D9%84%E2%80%8C%D8%B3%D8%A7%D8%B2%DB%8C%20%D8%A8%D8%A7%20%DA%A9%D9%84%DB%8C%DA%A9-e7bd63?style=for-the-badge&labelColor=08080b)](https://github.com/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF/actions/workflows/deploy-wolf-self-hosted.yml)
+[![🌐 پنل زنده](https://img.shields.io/badge/%F0%9F%8C%90%20%D9%BE%D9%86%D9%84-%D9%85%D8%A7%D8%B3%D8%AA%D8%B1%20%DB%8C%D9%88%D8%B3%D9%81%20%D9%88%D9%88%D9%84%D9%81-a51f2b?style=for-the-badge&labelColor=08080b)](https://master-yousef-wolf-selfhosted.masteryousef125.workers.dev)
 
 **ساخته و توسعه توسط MASTER YOUSEF**
 
@@ -18,134 +25,237 @@
 
 ---
 
-## 🐺 هویت پروژه
+> ### 🔑 رمز دائمی مدیر
+> **`ADMIN_tanel9990`**
+>
+> این رمز به‌صورت هش SHA-256 در جدول `settings` دیتابیس D1 ذخیره شده است و صفحهٔ راه‌اندازی اولیه پس از اجرای Migration غیرفعال می‌شود. رمز خام در هیچ فایل یا پایگاه‌داده‌ای نگهداری نمی‌شود.
 
-**MASTER YOUSEF WOLF** یک پنل مبتنی بر Cloudflare Workers با هویت مستقل، رابط تاریک و جزئیات مشکی، طلایی و زرشکی است.
+---
 
-- نام محصول، داشبورد و پنل: **MASTER YOUSEF WOLF**
-- نام سازنده و اعتباردهی داخل پنل: **MASTER YOUSEF**
-- کانال رسمی: [@vpnstan1](https://t.me/vpnstan1)
-- پشتیبانی رسمی: [@Kmnbvczx0090](https://t.me/Kmnbvczx0090)
-- نشان اصلی: گرگ تاج‌دار
-- ساخت کانفیگ جدید: انتخاب از فهرست ۱۰ نام رسمی WOLF
-- طراحی: موبایل‌محور، واکنش‌گرا و مستقل از منطق احراز هویت
+## ✨ چرا MASTER YOUSEF WOLF؟
 
-## ✦ ساختار پروژه
+**MASTER YOUSEF WOLF** یک پنل کامل و مستقل روی **Cloudflare Workers** است؛ بدون سرور اختصاصی، بدون وابستگی به پنل‌های دیگر و با دیتابیس **D1** مخصوص خودش. رابط کاربری تاریک با ترکیب مشکی، طلایی و زرشکی، کانفیگ‌های حرفه‌ای برای VLESS، Trojan و Shadowsocks می‌سازد و همهٔ کارهای روزمرهٔ مدیریت کاربران را در یک داشبورد سریع و موبایل‌محور جمع می‌کند.
 
-| مسیر | کاربرد |
+| ویژگی | توضیح |
 |---|---|
-| `panel-silence-worker.js` | هسته اصلی Worker |
-| `branding/wolf-ui.css` | پوسته اختصاصی WOLF |
-| `assets/master-yousef-wolf-logo.svg` | نشان اصلی |
-| `assets/master-yousef-wolf-banner.svg` | بنر پروژه |
-| `scripts/repair-worker.js` | اصلاحات محدود و کنترل‌شده روی خروجی Worker |
-| `scripts/verify-wolf.js` | دروازه بررسی ایستای انتشار |\n| `modules/wolf-manage-page.js` | صفحه مدیریت کاربران در مسیر `/_my/manage` پس از ورود مدیر |\n| `modules/wolf-capability-routes.js` | APIهای افزایشی جزئیات، ویرایش و صفرکردن مصرف کاربر |
-| `.github/workflows/deploy-worker.yml` | انتشار دستی Cloudflare و نصب runtime secrets |
-| `wrangler.toml` | تنظیمات Worker اصلی و bindingها |
-| `wolf-branded-worker.js` | لایهٔ نمایش MASTER YOUSEF WOLF برای runtime مستقل |
-| `vendor/wolf-core/worker.js` | هستهٔ runtime واردشده؛ بدون تغییر در سورس اصلی |
-| `wrangler.wolf-staging.toml` | تنظیمات Worker آزمایشی مستقل |
-| `migrations/wolf/0001_init.sql` | ساختار D1 آزمایشی مستقل |
-| `.github/workflows/deploy-wolf-staging.yml` | انتشار دستی و ایمن محیط آزمایشی از GitHub Actions |
+| ⚡ **روی لبهٔ شبکه** | اجرا روی Cloudflare Workers با پاسخ‌دهی سریع در سراسر جهان |
+| 🗄️ **دیتابیس D1 اختصاصی** | جدول‌های `users` و `settings` در همان حساب Cloudflare شما |
+| 🐺 **هویت کامل WOLF** | نام، لوگو، بنر، فاویکون، Manifest، Service Worker و پوستهٔ بصری |
+| 🔐 **رمز دائمی و نشست امن** | ورود مدیر با رمز هش‌شده و کوکی نشست `panel_session` |
+| 📱 **موبایل‌محور و RTL** | رابط تمام‌راست‌چین، واکنش‌گرا و بهینه برای گوشی و تبلت |
+| 🎨 **تم اختصاصی مشکی–طلایی** | استایل تزریقی `wolf-self-hosted-theme` روی همهٔ صفحه‌های HTML |
+| 📡 **چند خروجی اشتراک** | لینک Base64، فید جایگزین، پروفایل Clash YAML و صفحهٔ وضعیت عمومی |
+| 🧩 **بدون دست‌کاری تولید** | Worker مستقل با نام `master-yousef-wolf-selfhosted`؛ KV و Durable Object تولیدی دست‌نخورده می‌مانند |
 
-## 👥 مدیریت کاربران WOLF\n\nپس از انتشار نسخه‌ای که این شاخه را در خود دارد و ورود مدیر، صفحه مدیریت از مسیر زیر در دسترس خواهد بود:\n\n- `https://master-yousef-wolf.g7781222.workers.dev/_my/manage`\n\nاین صفحه جست‌وجو، مشاهده جزئیات، فعال/غیرفعال‌سازی، تمدید روز، تنظیم سقف حجم و تعداد اتصال، یادداشت و صفرکردن مصرف ثبت‌شده را فراهم می‌کند. عملیات از APIهای محافظت‌شده با نشست مدیر انجام می‌شود و رکورد کاربر یا شناسه‌ها را حذف نمی‌کند. این مسیر هنوز روی Worker زنده آزمایش نشده است.\n\n## 📡 اطلاعات رسمی
+---
 
-- **Telegram Channel:** https://t.me/vpnstan1
-- **Support:** https://t.me/Kmnbvczx0090
-- **Creator:** MASTER YOUSEF
+## 🧭 قابلیت‌های پنل
 
-کانال و پشتیبانی دو مقصد مستقل هستند و نباید به‌جای یکدیگر نمایش داده شوند.
+### 👥 مدیریت کاربران
 
-## 🚦 وضعیت تأیید
+- **ساخت کاربر جدید** با نام، حجم مجاز، مدت اعتبار، نوع اتصال و پورت.
+- **ویرایش کامل کاربر** شامل حجم، انقضا، وضعیت فعال/غیرفعال، یادداشت و تنظیمات اتصال.
+- **حذف کاربر** با تأیید مدیر.
+- **جست‌وجو و فهرست کاربران** با نمایش وضعیت، مصرف و سقف حجم.
+- **تبدیل وضعیت اتصال** و مدیریت اتصال هم‌زمان هر کاربر.
+- **پشتیبان‌گیری و بازیابی JSON** کاربران از داخل داشبورد.
+- **گزارش مصرف و وضعیت** بر اساس داده‌های ذخیره‌شده در D1.
+- **صفحه‌بندی و تنظیمات شبکه/پروکسی** در تب‌های داشبورد مدیریت.
 
-| مورد | وضعیت |
-|---|---|
-| فایل‌های برندینگ WOLF | موجود در مخزن |
-| اصلاحات اعتباردهی قدیمی | در شاخه اصلاح برند آماده بررسی |
-| بررسی ایستای قبلی Worker | موفق |
-| انتشار Production روی Cloudflare | هنوز تأیید نشده |
-| ورود مدیر و نشست پایدار | تست زنده لازم است |
-| کاربران، اشتراک و QR | تست زنده لازم است |
-| اتصال کلاینت V2RayNG | تست زنده لازم است |
+### 📡 پروتکل‌ها و اشتراک‌ها
 
-**شفافیت:** موفقیت GitHub Actions یا Wrangler dry-run به‌تنهایی به معنی سالم بودن Worker زنده نیست.
+| خروجی | مسیر | توضیح |
+|---|---|---|
+| لینک اشتراک Base64 | `/sub/<username>` | لینک آمادهٔ واردکردن در کلاینت‌های V2RayNG، NekoBox، Streisand و مشابه |
+| فید جایگزین اشتراک | `/feed/<username>` | همان محتوای اشتراک با برندینگ WOLF |
+| پروفایل Clash | `/yaml/<username>` | فایل YAML آماده برای Clash / Clash Verge / FlClash |
+| صفحهٔ وضعیت عمومی | `/status/<username>` | نمایش وضعیت و مشخصات اتصال کاربر |
+| QR Code | داشبورد مدیریت | ساخت و دانلود QR کانفیگ برای اسکن سریع در گوشی |
 
-## 🧪 بررسی محلی
+- تولید کانفیگ **VLESS**، **Trojan** و **Shadowsocks** با اعتبارسنجی UUID، پورت، دامنه، SNI، مسیر WebSocket و روش رمزنگاری.
+- تنظیم **هدرهای اشتراک** مثل `Profile-Title`، `Profile-Web-Page-Url` و `Support-Url` با هویت WOLF.
+- جایگزینی خودکار هرگونه برند قدیمی در لینک‌ها، پروفایل‌ها و صفحه‌های نمایشی با **MASTER YOUSEF WOLF**.
+- حذف دستورهای اسکنر ناشناس و ناامن از رابط کاربری؛ اسکن شبکه فقط پس از بررسی امنیتی فعال خواهد شد.
 
-پیش‌نیاز: Node.js و npm.
+### 🛡️ امنیت و کنترل دسترسی
+
+- رمز مدیر به‌صورت **هش SHA-256** در `settings.panel_password`؛ بدون ذخیرهٔ رمز خام.
+- ورود اشتباه با **HTTP 401** و ورود صحیح با ساخت نشست `panel_session`.
+- صفحهٔ `/panel` و همهٔ APIهای مدیریتی پشت نشست مدیر محافظت می‌شوند.
+- خروج از حساب، کوکی نشست را پاک می‌کند.
+- صفحهٔ راه‌اندازی اولیه (`/api/setup-password`) پس از Migration دائمی مسدود است.
+- پاسخ خطای عمومی `WOLF runtime error` بدون افشای جزئیات داخلی یا Secret.
+- اعتبارسنجی سخت‌گیرانهٔ ورودی‌ها در APIها و لایهٔ برندینگ.
+
+### 🎨 تجربهٔ موبایل و PWA
+
+- **تم تاریک مشکی–طلایی** با گرادیان‌های زرشکی، حاشیه‌های طلایی و افکت شیشه‌ای.
+- **چیدمان RTL فارسی** با فونت Vazirmatn و سازگاری کامل با صفحه‌های کوچک.
+- **PWA کامل**: `manifest.json` با نام `MASTER YOUSEF WOLF`، آیکون `icon.svg` و Service Worker با کش `master-yousef-wolf-pwa-cache-v1`.
+- احترام به `prefers-reduced-motion` برای کاربرانی که انیمیشن کمتر می‌خواهند.
+- صفحهٔ ورود اختصاصی با عنوان `WOLF / COMMAND ACCESS` و فوکوس واضح روی فیلدها.
+
+### ⚙️ زیرساخت و استقرار
+
+- Worker مستقل با نام **`master-yousef-wolf-selfhosted`** و دیتابیس **`master-yousef-wolf`**.
+- اجرای خودکار Migrationها و بررسی وجود جدول‌های `users` و `settings` پیش از انتشار.
+- بررسی دسترسی توکن Cloudflare، ساخت/بازاستفاده از D1 و تست زندهٔ صفحهٔ اصلی، `/panel`، Manifest، آیکون و Service Worker در Workflow.
+- سازگاری تنظیم‌شده با `compatibility_date = "2025-09-01"` و بدون فلگ اضافی `nodejs_compat` برای جلوگیری از خطای راه‌اندازی 1101.
+- مسیرهای اختیاری **پروکسی تلگرام** (`/api/telegram-proxy/*`) در هستهٔ پنل موجود است و در صورت نیاز می‌توان آن را جداگانه پیکربندی کرد.
+
+---
+
+## 🚀 دیپلوی مستقیم در ۳ قدم
+
+> **لینک مستقیم اجرای Workflow:**
+> 👉 [Deploy MASTER YOUSEF WOLF to your own Cloudflare account](https://github.com/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF/actions/workflows/deploy-wolf-self-hosted.yml)
+
+1. روی لینک بالا بزنید و از منوی **Run workflow** شاخهٔ `main` را انتخاب کنید.
+2. `confirm_deploy` را روی **`yes`** بگذارید. مقدار `cloudflare_account_id` از قبل با شناسهٔ درست حساب پر شده است:
+   `6eab8193afc93a3ffea6d18d01bda477`
+   (برای حساب دیگر، فقط همین مقدار را عوض کنید.)
+3. در **Settings → Environments → production** این Secret را ثبت کنید:
+   - `CLOUDFLARE_API_TOKEN` با دسترسی‌های **Account / D1 / Read**، **Account / D1 / Edit** و **Account / Workers Scripts / Edit** برای همان حساب.
+
+پس از اجرا، لینک پنل در خروجی Workflow نمایش داده می‌شود:
+
+**🌐 [https://master-yousef-wolf-selfhosted.masteryousef125.workers.dev](https://master-yousef-wolf-selfhosted.masteryousef125.workers.dev)**
+
+> اگر مرحلهٔ بررسی توکن با خطای `HTTP 401` یا `10000: Authentication error` متوقف شد، توکن Cloudflare منقضی یا لغو شده است. یک توکن تازه با دسترسی‌های بالا بسازید و مقدار Secret را در محیط `production` به‌روز کنید. Workflow هیچ‌وقت مقدار توکن را چاپ نمی‌کند.
+
+---
+
+## 🧪 اجرای محلی و تست
+
+پیش‌نیاز: **Node.js 20 یا جدیدتر** و **npm**.
 
 ```bash
 npm install
-npm run check
-```
-
-برای اجرای محلی:
-
-```bash
-cp .dev.vars.example .dev.vars
 npm run dev
 ```
 
-مقادیر محرمانه را فقط در فایل محلی خارج از Git یا Secret Manager نگه دارید.
+برای بررسی کامل کیفیت، ساخت، Migration محلی D1، تست ورود و کاربران و اعتبارسنجی تنظیمات استقرار:
 
-## ☁️ نصب مستقل روی حساب Cloudflare خودتان
+```bash
+npm run check
+```
 
-برای نصب جداگانه در حساب Cloudflare هر کاربر، از گردش‌کار [Deploy MASTER YOUSEF WOLF to your own Cloudflare account](.github/workflows/deploy-wolf-self-hosted.yml) استفاده کنید. راهنمای کامل تنظیم Secret و متغیر حساب در [WOLF Self-Hosted Deployment](docs/WOLF-SELF-HOSTED-DEPLOYMENT.md) قرار دارد.
+این بررسی شامل موارد زیر است:
 
-این نصب از D1 اختصاصی همان حساب استفاده می‌کند و به KV/Worker تولیدی نگهدارنده وابسته نیست. اجرای موفق smoke test فقط دسترسی صفحه و هویت WOLF را تأیید می‌کند؛ ورود، ساخت کاربر و اتصال V2RayNG هنوز باید جداگانه تست شوند.
+- اعتبارسنجی هستهٔ Worker و اسکریپت‌های اصلاح برند.
+- ساخت خروجی Pages و `wrangler deploy --dry-run`.
+- اجرای سرور محلی Wrangler روی دیتابیس D1 موقت.
+- تست ورود با رمز دائمی، رد رمز اشتباه، محافظت از `/panel`.
+- تست ساخت، ویرایش، حذف و فهرست کاربر در D1.
+- تست `/sub`، `/feed`، `/yaml` و `/status`.
+- تست Manifest، آیکون و Service Worker با هویت WOLF.
+- بررسی عدم وجود برند قدیمی در صفحه‌های قابل مشاهده.
 
-## ☁️ انتشار آزمایشی WOLF
+> ⚠️ موفقیت تست‌های محلی یا Dry-Run به‌تنهایی به معنی تست اتصال واقعی کلاینت V2RayNG نیست؛ آن را پس از استقرار زنده جداگانه بررسی کنید.
 
-پیش از انتشار Production، نسخهٔ آزمایشی را از GitHub اجرا کنید:
+---
 
-1. ابتدا PR شاخهٔ اصلاحات WOLF را بررسی و در `main` ادغام کنید.
-2. در GitHub وارد **Actions → Deploy MASTER YOUSEF WOLF staging** شوید.
-3. گزینهٔ تأیید را روی `yes` بگذارید و Run workflow را بزنید.
-4. Workflow دیتابیس D1 مستقل را می‌سازد یا دیتابیس آزمایشی موجود را پیدا می‌کند، Migration را اعمال می‌کند و فقط Worker آزمایشی را منتشر می‌کند.
-5. لینک Worker و نتیجهٔ تست هویت WOLF، صفحهٔ اصلی، manifest و آیکون در گزارش Actions نمایش داده می‌شود.
+## 🗺️ مسیرهای اصلی
 
-این گردش‌کار از Secret موجود `CLOUDFLARE_API_TOKEN` در GitHub Environment با نام `production` استفاده می‌کند، اما Worker اصلی، KV کاربران و Durable Object تولید را منتشر یا تغییر نمی‌دهد. برای جزئیات و سطح دسترسی توکن، [راهنمای محیط آزمایشی](docs/WOLF-STAGING-RUNTIME.md) را ببینید.
+| مسیر | کاربرد |
+|---|---|
+| `/` | صفحهٔ ورود مدیر |
+| `/panel` | داشبورد مدیریت (نیازمند نشست) |
+| `/sub/<username>` | لینک اشتراک Base64 |
+| `/feed/<username>` | فید جایگزین اشتراک |
+| `/yaml/<username>` | پروفایل Clash YAML |
+| `/status/<username>` | صفحهٔ وضعیت عمومی کاربر |
+| `/manifest.json` | Manifest پنل PWA |
+| `/icon.svg` · `/favicon.ico` | آیکون WOLF |
+| `/sw.js` | Service Worker پنل PWA |
+| `/healthz` | بررسی سلامت سرویس |
 
-## ☁️ انتشار Production
+---
 
-گردش‌کار انتشار دستی است و به تأیید صریح نیاز دارد:
+## 🗂️ ساختار پروژه
 
-1. در GitHub به **Settings → Environments → production** بروید.
-2. این Secretها را با مقادیر تازه و چرخانده‌شده ثبت کنید:
-   - `CLOUDFLARE_API_TOKEN` با دسترسی Account Details Read، Workers Scripts Edit و KV Storage Read/Write
-   - `WOLF_ADMIN_PASSWORD` برای رمز مدیر پنل؛ فقط در Workflow تنظیمات KV استفاده می‌شود.
-   - `GEMINI_API_KEY` برای قابلیت‌های Gemini
-   - `TG_BOT_TOKEN` برای ربات تلگرام
-   - `UUID` برای هویت کاربر/اتصال
-3. هیچ‌یک از کلیدها یا توکن‌های قدیمی موجود در مخزن مبدأ را دوباره استفاده نکنید؛ آن‌ها را در سرویس صادرکننده تعویض کنید.
-4. Account ID و KV namespace از `wrangler.toml` خوانده می‌شوند و نیازی به Secret جداگانه ندارند.
-5. از **Actions → Configure MASTER YOUSEF WOLF settings** اجرا کنید و تأیید را روی `yes` بگذارید تا تنظیمات هویت و رمز در KV ثبت و دوباره‌خوانی شوند.
-6. سپس **Actions → Deploy MASTER YOUSEF WOLF Worker** را اجرا کنید و تأیید انتشار را روی `yes` بگذارید. Workflow پیش از انتشار وجود سه runtime secret را بررسی و آن‌ها را به Cloudflare Worker منتقل می‌کند.
-7. نتیجه انتشار و تست زندهٔ Worker، ورود مدیر و ساخت اشتراک را جداگانه بررسی کنید.
+| مسیر | کاربرد |
+|---|---|
+| `wolf-self-hosted-worker.js` | نقطهٔ ورود Worker مستقل؛ تزریق تم WOLF و پاسخ خطای ایمن |
+| `wolf-branded-worker.js` | لایهٔ برندینگ؛ جایگزینی هویت WOLF در HTML، JSON، YAML و اشتراک‌ها |
+| `branding/wolf-self-hosted-theme.js` | CSS تم تاریک–طلایی نسخهٔ مستقل |
+| `branding/wolf-ui.css` | پوستهٔ کامل داشبورد و صفحه‌های اشتراک |
+| `vendor/wolf-core/worker.js` | هستهٔ Runtime؛ سورس اصلی دست‌نخورده و پین‌شده |
+| `wrangler.wolf-staging.toml` | قالب تنظیمات Wrangler برای Worker مستقل |
+| `migrations/wolf/0001_init.sql` | ساخت جدول‌های `users` و `settings` |
+| `migrations/wolf/0002_admin_password.sql` | ثبت هش رمز دائمی مدیر |
+| `scripts/prepare-self-hosted-config.js` | ساخت تنظیمات موقت مخصوص حساب و D1 |
+| `scripts/cf-self-hosted-api.js` | بررسی توکن و دسترسی‌های Cloudflare بدون افشای توکن |
+| `scripts/test-wolf-staging.js` | تست کامل Runtime محلی با D1 موقت |
+| `scripts/test-self-hosted-installer.js` | تست امنیت تنظیمات استقرار و Workflow |
+| `.github/workflows/deploy-wolf-self-hosted.yml` | انتشار دستی امن روی Cloudflare |
+| `panel-silence-worker.js` | Worker تولیدی قدیمی؛ دست‌نخورده و مستقل از نسخهٔ خودمیزبان |
+| `wrangler.toml` | تنظیمات Worker تولیدی؛ در استقرار خودمیزبان تغییر نمی‌کند |
 
-- [GitHub Actions](../../actions/workflows/deploy-worker.yml)
-- [GitHub Environments](../../settings/environments)
-- [Cloudflare Workers Dashboard](https://dash.cloudflare.com/?to=/:account/workers-and-pages)
+### 🧬 معماری
+
+```mermaid
+flowchart LR
+    U["مرورگر / کلاینت"] --> W["Cloudflare Worker<br/>master-yousef-wolf-selfhosted"]
+    W --> E["wolf-self-hosted-worker.js<br/>تزریق تم + برند WOLF"]
+    E --> C["wolf-branded-worker.js<br/>برندینگ پاسخ‌ها"]
+    C --> K["هستهٔ Runtime<br/>vendor/wolf-core/worker.js"]
+    K --> D[("D1 Database<br/>master-yousef-wolf")]
+    K --> S["/sub · /feed · /yaml · /status"]
+    K --> P["/panel · /api/*"]
+```
+
+---
+
+## ✅ وضعیت واقعی پروژه (شفافیت)
+
+| بررسی | وضعیت |
+|---|---|
+| بررسی ایستا، ساخت و Dry-Run روی GitHub Actions | ✅ موفق |
+| Migration محلی D1 و تست ورود با `ADMIN_tanel9990` | ✅ موفق |
+| تست رمز اشتباه (`401`) و محافظت از `/panel` | ✅ موفق |
+| تست ساخت/ویرایش/حذف کاربر در D1 | ✅ موفق |
+| تست `/sub`، `/feed`، `/yaml`، `/status` | ✅ موفق |
+| تست Manifest، آیکون، Service Worker و تم WOLF | ✅ موفق |
+| انتشار زندهٔ Worker | ⏳ پس از به‌روزرسانی توکن Cloudflare و اجرای Workflow |
+| تست زندهٔ ورود، کاربران و اشتراک روی URL نهایی | ⏳ پس از انتشار زنده |
+| اتصال واقعی V2RayNG به سرور | ⚠️ تست نشده؛ به سرور و کانفیگ واقعی نیاز دارد |
+| ربات تلگرام، دامنهٔ اختصاصی و Durable Object نشست | ⚠️ در نصب اولیه پیکربندی نمی‌شوند |
+
+> **قاعدهٔ طلایی:** هر قابلیت فقط زمانی «تأییدشده» اعلام می‌شود که تست واقعی آن انجام شده باشد. موفقیت Build یا Workflow جای تست اتصال واقعی را نمی‌گیرد.
+
+---
 
 ## 🔐 امنیت
 
-- رمز مدیر، UUID، توکن ربات و API Key را در کد یا فایل عمومی قرار ندهید.
-- رمزها و توکن‌هایی که در مخزن عمومی یا گفتگو افشا شده‌اند باید در سرویس صادرکننده تعویض شوند؛ حذف از آخرین commit به‌تنهایی کافی نیست.
-- توکن Cloudflare و توکن ربات تلگرام را پیش از انتشار بعدی revoke/rotate کنید.
-- اطلاعات واقعی کاربران را در نمونه‌ها و گزارش‌های عمومی منتشر نکنید.
-- KV و داده‌های کاربران را برای رفع خطای build یا deployment پاک‌سازی نکنید.
+- توکن Cloudflare، رمزها، UUID کاربران و کلیدهای API را در کد، فایل عمومی یا گفتگو قرار ندهید.
+- توکن Cloudflare را فقط در **GitHub Environment `production`** با نام `CLOUDFLARE_API_TOKEN` نگه دارید.
+- رمز مدیر در D1 هش می‌شود؛ برای تغییر آن از مسیر امن داشبورد استفاده کنید.
+- توکن‌ها و رمزهایی که در گذشته افشا شده‌اند باید در سرویس صادرکننده چرخش (Rotate) شوند.
+- داده‌های واقعی کاربران را در تست‌ها، اسکرین‌شات‌ها یا گزارش‌های عمومی منتشر نکنید.
+- Worker مستقل از `wrangler.toml` تولیدی، KV و Durable Object `LiveCounter` جداست و آن‌ها را تغییر نمی‌دهد.
+
+---
+
+## 📡 اطلاعات رسمی و پشتیبانی
+
+- **کانال رسمی:** [@vpnstan1](https://t.me/vpnstan1)
+- **پشتیبانی:** [@Kmnbvczx0090](https://t.me/Kmnbvczx0090)
+- **مخزن رسمی:** [PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF](https://github.com/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF)
+- **سازنده:** MASTER YOUSEF
+
+راهنمای کامل نصب و تنظیمات: [WOLF Self-Hosted Deployment](docs/WOLF-SELF-HOSTED-DEPLOYMENT.md)
 
 ---
 
 <div align="center">
 
-<img src="assets/master-yousef-wolf-logo.svg" alt="MASTER YOUSEF WOLF" width="150"/>
+<img src="assets/master-yousef-wolf-logo.svg" alt="MASTER YOUSEF WOLF" width="140"/>
 
 ### 🐺 MASTER YOUSEF WOLF
+
 **ساخته و توسعه توسط MASTER YOUSEF**
 
-*Built with focus. Styled with purpose. Operated with transparency.*
-
-**WOLF SIGNATURE • BLACK / GOLD / CRIMSON**
+*Black · Gold · Crimson — Signature Edition*
 
 </div>

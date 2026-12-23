@@ -22,16 +22,24 @@ Do not paste tokens into source code, issues, pull requests, or chat. Use a toke
 
 ## Run
 
+Direct workflow link: https://github.com/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF/actions/workflows/deploy-wolf-self-hosted.yml
+
 1. Open **Actions → Deploy MASTER YOUSEF WOLF to your own Cloudflare account**.
-2. Select the repository's default branch.
-3. Set `confirm_deploy` to `yes` and run the workflow.
-4. Read the workflow summary/log for the generated `workers.dev` URL.
+2. Select the repository's default branch (`main`).
+3. Set `confirm_deploy` to `yes`. The `cloudflare_account_id` input is prefilled with the owner account `6eab8193afc93a3ffea6d18d01bda477`; replace it only when you deploy to a different account.
+4. Run the workflow and read the summary/log for the generated `workers.dev` URL (expected: `https://master-yousef-wolf-selfhosted.masteryousef125.workers.dev`).
+
+If the token check stops with `HTTP 401` or `10000: Authentication error`, the `CLOUDFLARE_API_TOKEN` secret is expired or revoked. Create a new token with the permissions above, update the secret in the `production` environment, and run the workflow again. The workflow never prints the token value.
 
 The workflow creates or reuses a D1 database named `master-yousef-wolf` in the selected account, applies `migrations/wolf` and confirms that the `users` and `settings` tables exist, creates a temporary account-specific Wrangler config, deploys the independent Worker named `master-yousef-wolf-selfhosted` from `wolf-self-hosted-worker.js`, and checks the live root (including the WOLF theme style block), `/panel`, manifest, icon and service worker. If more than one D1 database has the name `master-yousef-wolf`, the workflow stops instead of guessing.
 
 ## Admin password
 
 The migration `migrations/wolf/0002_admin_password.sql` sets the permanent default admin password to `ADMIN_tanel9990` (stored as a SHA-256 hash in `settings.panel_password`). The setup screen is skipped after this migration. The login page and dashboard use the MASTER YOUSEF WOLF dark-gold theme from `branding/wolf-self-hosted-theme.js`, injected by `wolf-self-hosted-worker.js`.
+
+## Runtime compatibility
+
+`wrangler.wolf-staging.toml` and the generated deployment config use `compatibility_date = "2025-09-01"` and do not set `compatibility_flags = ["nodejs_compat"]`. The older `2024-11-06` date caused Error 1101 at isolate startup in production. `scripts/prepare-self-hosted-config.js` and `scripts/test-self-hosted-installer.js` reject the old date or `nodejs_compat` so the broken configuration cannot be deployed again.
 
 ## Important boundaries
 

@@ -24,6 +24,8 @@ function buildConfig(source, accountId, databaseId) {
       config.includes('00000000-0000-0000-0000-000000000000') ||
       !/^name = "master-yousef-wolf-selfhosted"$/m.test(config) ||
       !/^main = "wolf-self-hosted-worker.js"$/m.test(config) ||
+      !/^compatibility_date = "2025-09-01"$/m.test(config) ||
+      /nodejs_compat/.test(config) ||
       !accountLine.test(config) ||
       !/^database_name = "master-yousef-wolf"$/m.test(config) ||
       !databaseLine.test(config) ||
