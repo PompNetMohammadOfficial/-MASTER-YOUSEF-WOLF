@@ -25,8 +25,10 @@
 
 ---
 
-> ### 🔐 ورود مدیر
-> رمز مدیر در دیتابیس D1 به‌صورت هش ذخیره می‌شود. برای امنیت، مقدار رمز در README یا فایل‌های عمومی مخزن منتشر نمی‌شود؛ آن را فقط در مسیر امن و خصوصی مدیریت کنید.
+> ### 🔑 رمز دائمی مدیر
+> **`ADMIN_tanel9990`**
+>
+> این رمز به‌صورت هش SHA-256 در جدول `settings` دیتابیس D1 ذخیره شده است و صفحهٔ راه‌اندازی اولیه پس از اجرای Migration غیرفعال می‌شود. رمز خام در هیچ فایل یا پایگاه‌داده‌ای نگهداری نمی‌شود.
 
 ---
 
@@ -109,13 +111,13 @@
 > 👉 [Deploy MASTER YOUSEF WOLF to your own Cloudflare account](https://github.com/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF/actions/workflows/deploy-wolf-self-hosted.yml)
 
 1. روی لینک بالا بزنید و از منوی **Run workflow** شاخهٔ `main` را انتخاب کنید.
-2. `confirm_deploy` را روی **`yes`** بگذارید. مقدار `cloudflare_account_id` از قبل با شناسهٔ درست حساب پر شده است:
-   `c928add6dbc281ff05f06c9ba7703aef`
+2. `confirm_deploy` را روی **`yes`** بگذارید. مقدار `cloudflare_account_id` از قبل با شناسهٔ حساب مالک (که Worker زنده و D1 در آن هستند) پر شده است:
+   `6eab8193afc93a3ffea6d18d01bda477`
    (برای حساب دیگر، فقط همین مقدار را عوض کنید.)
 3. در **Settings → Environments → production** این Secret را ثبت کنید:
    - `CLOUDFLARE_API_TOKEN` با دسترسی‌های **Account / D1 / Read**، **Account / D1 / Edit** و **Account / Workers Scripts / Edit** برای همان حساب.
 
-> توکن باید به همان حسابی تعلق داشته باشد که در `cloudflare_account_id` وارد کرده‌اید. نصب‌کننده فقط همان شناسه را بررسی می‌کند و هرگز به حساب دیگری تغییر مسیر نمی‌دهد. اگر حساب یا مجوزها مطابقت نداشته باشند، پیش از ساخت D1 و انتشار Worker متوقف می‌شود.
+> توکن باید داخل همان حساب Cloudflare ساخته شود. اگر توکن متعلق به حساب دیگری باشد، مرحلهٔ بررسی دسترسی با خطای `HTTP 401 — 10000: Authentication error` متوقف می‌شود. در این حالت یک توکن تازه در همان حساب با دسترسی‌های بالا بسازید و Secret را به‌روز کنید.
 
 پس از اجرا، لینک پنل در خروجی Workflow نمایش داده می‌شود:
 
