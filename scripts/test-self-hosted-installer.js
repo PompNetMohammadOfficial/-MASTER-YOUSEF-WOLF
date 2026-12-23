@@ -42,7 +42,7 @@ assert.match(workflow, /inputs\.cloudflare_account_id/);
 assert.match(workflow, /node scripts\/verify-worker-core\.js/);
 assert.match(workflow, /npm run check:wolf-staging/);
 assert.match(workflow, /npm run check:self-hosted/);
-assert.match(workflow, /default: "c928add6dbc281ff05f06c9ba7703aef"/);
+assert.doesNotMatch(workflow, /default: "[a-fA-F0-9]{32}"/, 'Deploy must require each installer to enter their own Cloudflare Account ID.');
 assert.match(workflow, /node scripts\/prepare-self-hosted-config\.js/);
 assert.match(packageJson.scripts.dev, /wrangler dev --config wrangler\.wolf-staging\.toml/);
 assert.match(packageJson.scripts.deploy, /wrangler deploy --config wrangler\.self-hosted\.deploy\.toml/);
