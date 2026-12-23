@@ -39,7 +39,7 @@
 | ⚡ **روی لبهٔ شبکه** | اجرا روی Cloudflare Workers با پاسخ‌دهی سریع در سراسر جهان |
 | 🗄️ **دیتابیس D1 اختصاصی** | جدول‌های `users` و `settings` در همان حساب Cloudflare شما |
 | 🐺 **هویت کامل WOLF** | نام، لوگو، بنر، فاویکون، Manifest، Service Worker و پوستهٔ بصری |
-| 🔐 **رمز دائمی و نشست امن** | ورود مدیر با رمز هش‌شده و کوکی نشست `panel_session` |
+| 🔐 **ورود مدیر** | رمز اختصاصی با هش ذخیره‌شده و کوکی `HttpOnly` و `Secure` |
 | 📱 **موبایل‌محور و RTL** | رابط تمام‌راست‌چین، واکنش‌گرا و بهینه برای گوشی و تبلت |
 | 🎨 **تم اختصاصی مشکی–طلایی** | استایل تزریقی `wolf-self-hosted-theme` روی همهٔ صفحه‌های HTML |
 | 📡 **چند خروجی اشتراک** | لینک Base64، فید جایگزین، پروفایل Clash YAML و صفحهٔ وضعیت عمومی |
@@ -158,7 +158,7 @@ npm run check
 - اعتبارسنجی هستهٔ Worker و اسکریپت‌های اصلاح برند.
 - ساخت خروجی Pages و `wrangler deploy --dry-run`.
 - اجرای سرور محلی Wrangler روی دیتابیس D1 موقت.
-- تست ورود با رمز دائمی، رد رمز اشتباه، محافظت از `/panel`.
+- تست تعیین رمز خصوصی اولیه، رد رمز اشتباه و محافظت از `/panel`.
 - تست ساخت، ویرایش، حذف و فهرست کاربر در D1.
 - تست `/sub`، `/feed`، `/yaml` و `/status`.
 - تست Manifest، آیکون و Service Worker با هویت WOLF.
@@ -193,7 +193,7 @@ npm run check
 | `wolf-branded-worker.js` | لایهٔ برندینگ؛ جایگزینی هویت WOLF در HTML، JSON، YAML و اشتراک‌ها |
 | `branding/wolf-self-hosted-theme.js` | CSS تم تاریک–طلایی نسخهٔ مستقل |
 | `branding/wolf-ui.css` | پوستهٔ کامل داشبورد و صفحه‌های اشتراک |
-| `vendor/wolf-core/worker.js` | هستهٔ Runtime؛ سورس اصلی دست‌نخورده و پین‌شده |
+| `vendor/wolf-core/worker.js` | هستهٔ Runtime بازبینی‌شده و پین‌شده؛ شامل اصلاح fail-closed برای D1 |
 | `wrangler.wolf-staging.toml` | قالب تنظیمات Wrangler برای Worker مستقل |
 | `migrations/wolf/0001_init.sql` | ساخت جدول‌های `users` و `settings` |
 | `migrations/wolf/0002_admin_password.sql` | Migration سازگاری قدیمی؛ مقدار عمومی آن در Migration بعدی حذف می‌شود |
@@ -226,7 +226,7 @@ flowchart LR
 | بررسی | وضعیت |
 |---|---|
 | بررسی ایستا، ساخت و Dry-Run روی GitHub Actions | ✅ موفق |
-| Migration محلی D1 و آزمون تعیین رمز اختصاصی مدیر | ⏳ پس از اجرای CI جدید |
+| Migration محلی D1 و آزمون تعیین رمز اختصاصی مدیر | ✅ موفق در GitHub Actions |
 | تست رمز اشتباه (`401`) و محافظت از `/panel` | ✅ موفق |
 | تست ساخت/ویرایش/حذف کاربر در D1 | ✅ موفق |
 | تست `/sub`، `/feed`، `/yaml`، `/status` | ✅ موفق |
