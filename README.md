@@ -77,6 +77,52 @@
 - [گزارش خطا و درخواست قابلیت](https://github.com/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF/issues)
 - [درخواست‌های ادغام](https://github.com/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF/pulls)
 
+## 🐺 مجموعهٔ WOLF | امضای یک فرماندهی مستقل
+
+<div align="center">
+
+**یک نام، یک هویت، یک مرکز کنترل.**
+
+*WOLF COLLECTION — BUILT TO STAY SHARP.*
+
+</div>
+
+مجموعهٔ **MASTER YOUSEF WOLF** با الهام از ویژگی‌های گرگ طراحی شده است: هوشیاری در پایش، نظم در مدیریت، استقلال در اجرا و پایداری در مسیر. این بخش معرفی هویت و فلسفهٔ طراحی پروژه است؛ نه ادعای وجود قابلیت‌هایی که هنوز در هسته پیاده‌سازی یا در محیط زنده آزمایش نشده‌اند.
+
+| نشان مجموعه | مفهوم در تجربهٔ WOLF |
+|---|---|
+| 🐺 **WOLF IDENTITY** | هویت بصری مستقل، نشان اختصاصی و زبان طراحی یکپارچه |
+| 👁️ **WATCHTOWER** | دسترسی سریع به وضعیت واقعی GitHub Actions، تغییرات و درخواست‌ها |
+| 🛡️ **GUARD MODE** | تمرکز بر نشست امن مدیر، نگهداری Secretها و حفاظت از داده‌ها |
+| ⚙️ **CONTROL CORE** | معماری Worker و پایگاه دادهٔ D1 برای مدیریت متمرکز |
+| 🌑 **NIGHT INTERFACE** | رابط تیره، فارسی، راست‌چین و سازگار با نمایشگر موبایل |
+| 🔗 **INDEPENDENT DEPLOY** | مسیر استقرار مستقل روی حساب Cloudflare مالک پروژه |
+
+### ⚡ تابلوی زندهٔ مخزن
+
+<div align="center">
+
+<a href="https://github.com/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF/releases"><img src="https://img.shields.io/github/v/release/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF?style=for-the-badge&logo=github&label=LATEST%20RELEASE" alt="Latest release" /></a>
+<a href="https://github.com/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF/network/members"><img src="https://img.shields.io/github/forks/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF?style=for-the-badge&logo=github&label=FORKS" alt="Repository forks" /></a>
+<a href="https://github.com/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF/watchers"><img src="https://img.shields.io/github/watchers/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF?style=for-the-badge&logo=github&label=WATCHERS" alt="Repository watchers" /></a>
+<a href="https://img.shields.io/github/contributors/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF"><img src="https://img.shields.io/github/contributors/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF?style=for-the-badge&label=CONTRIBUTORS" alt="Repository contributors" /></a>
+<a href="https://github.com/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF/issues?q=is%3Aissue+is%3Aclosed"><img src="https://img.shields.io/github/issues-closed/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF?style=for-the-badge&label=CLOSED%20ISSUES" alt="Closed issues" /></a>
+<a href="https://github.com/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF/commits/main"><img src="https://img.shields.io/github/commit-activity/y/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF?style=for-the-badge&label=YEARLY%20PULSE" alt="Yearly commit activity" /></a>
+
+</div>
+
+### 🛰️ مسیرهای زنده برای رصد پروژه
+
+- **[اتاق عملیات Actions](https://github.com/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF/actions):** نتیجهٔ آخرین اجراهای CI و Deploy را ببینید.
+- **[نقشهٔ انتشارها](https://github.com/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF/releases):** نسخه‌ها و یادداشت‌های انتشار منتشرشده.
+- **[ردپای Commitها](https://github.com/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF/commits/main):** تاریخچهٔ تغییرات شاخهٔ اصلی.
+- **[رادار Issues](https://github.com/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF/issues):** مشکلات و پیشنهادهای ثبت‌شده.
+- **[مسیر Pull Requestها](https://github.com/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF/pulls):** تغییرات در انتظار بررسی یا ادغام.
+
+> نشان‌های این قسمت داده‌های عمومی مخزن GitHub را نمایش می‌دهند و با تغییر داده‌های GitHub به‌روزرسانی می‌شوند. مقدار خالی یا صفر به معنی نبود دادهٔ متناظر است؛ این نشان‌ها آنلاین‌بودن Worker، سلامت دیتابیس، کیفیت اتصال یا فعالیت کاربران پنل را اندازه‌گیری نمی‌کنند. نشان انتشار نیز فقط پس از ایجاد Release در GitHub مقدار می‌گیرد.
+
+---
+
 ## ✨ امکانات اصلی
 
 | بخش | قابلیت‌ها |
