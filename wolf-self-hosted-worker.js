@@ -116,6 +116,7 @@ export default {
       const headClose = body.toLowerCase().indexOf("</head>");
       body = headClose >= 0
         ? body.slice(0, headClose) + themeStyle + body.slice(headClose)
+        : "<head>" + themeStyle + "</head>" + body;
 
       const headers = new Headers(sessionResponse.headers);
       headers.delete("content-length");
