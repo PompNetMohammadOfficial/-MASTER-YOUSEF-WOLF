@@ -37,12 +37,20 @@ try {
   const healthData = await healthResponse.json();
   assert(healthResponse.status === 200 && healthData.ok === true && healthData.database === "ok", "D1 health endpoint must execute a real SELECT 1 query; got " + healthResponse.status + " " + JSON.stringify(healthData));
 
+  const preSetupUsers = await request(base + "/api/users");
+  assert(preSetupUsers.status === 401, "All management APIs must be closed until an owner sets the first admin password; got " + preSetupUsers.status);
+
   const setup = await request(base + "/api/setup-password", {
     method: "POST", headers: { "content-type": "application/json" },
     body: JSON.stringify({ password: TEST_ADMIN_PASSWORD })
   });
   const setupBody = await setup.json();
   assert(setup.status === 200 && setupBody.success === true && setup.headers.get("set-cookie")?.includes("panel_session="), "First-run setup must accept a new private admin password; got " + setup.status + " " + JSON.stringify(setupBody));
+  const duplicateSetup = await request(base + "/api/setup-password", {
+    method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ password: "AnotherPrivatePassword_2026!" })
+  });
+  assert(duplicateSetup.status === 400, "First-run setup must be permanently closed after the owner password is set; got " + duplicateSetup.status);
 
   const badLogin = await request(base + "/api/login", {
     method: "POST", headers: { "content-type": "application/json" },
