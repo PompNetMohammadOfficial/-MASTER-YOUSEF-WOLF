@@ -19,7 +19,7 @@ function randomSessionToken() {
   const bytes = crypto.getRandomValues(new Uint8Array(32));
   let binary = "";
   for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/=/g, "").replace(/\\+/g, "-").replace(/\\//g, "_");
+  return btoa(binary).replaceAll("=", "").replaceAll("+", "-").replaceAll("/", "_");
 }
 
 function replaceCookie(request, token) {
@@ -58,9 +58,10 @@ async function resolveAdminSession(request, env) {
 async function rotateAdminSession(response, env, previousTokenHash) {
   const headers = new Headers(response.headers);
   const setCookie = headers.get("set-cookie") || "";
-  if (!/\\bpanel_session=/.test(setCookie)) return response;
+  if (!setCookie.includes("panel_session=")) return response;
 
-  const cookieValue = setCookie.match(/(?:^|[,;]\\s*)panel_session=([^;]*)/i)?.[1] || "";
+  const cookiePair = setCookie.split(";")[0].trim();
+  const cookieValue = cookiePair.startsWith("panel_session=") ? cookiePair.slice(14) : "";
   if (!cookieValue) {
     if (previousTokenHash) {
       await env.DB.prepare("DELETE FROM wolf_admin_sessions WHERE token_hash = ?").bind(previousTokenHash).run();
@@ -112,7 +113,10 @@ export default {
       if (/id="wolf-self-hosted-theme"/.test(body)) return new Response(body, sessionResponse);
 
       const themeStyle = '<style id="wolf-self-hosted-theme">' + WOLF_THEME_CSS + "</style>";
-      body = /<\\/head>/i.test(body)
+      const headClose = body.toLowerCase().indexOf("</head>");
+      body = headClose >= 0
+        ? body.slice(0, headClose) + themeStyle + body.slice(headClose)
+        : "<head>" + themeStyle + "</head>" + body;
         ? body.replace(/<\\/head>/i, themeStyle + "</head>")
         : "<head>" + themeStyle + "</head>" + body;
 
