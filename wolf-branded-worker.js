@@ -54,6 +54,16 @@ function brandText(input) {
     .replaceAll("پنل مدیریت پیشرفته کانفیگ و کاربران زئوس", "پنل مدیریت MASTER YOUSEF WOLF")
     .replace(/<div class="text-xs text-gray-600 dark:text-gray-300 mb-4 leading-relaxed font-medium text-justify space-y-2">[\s\S]*?<\/div>/, '<div class="text-xs text-gray-600 dark:text-gray-300 mb-4 leading-relaxed font-medium text-justify space-y-2"><p>به پنل رسمی MASTER YOUSEF WOLF خوش آمدید. این پنل برای مدیریت کاربران و سرویس‌های شبکه طراحی شده است.</p><p>سورس‌کد و تغییرات پروژه در مخزن رسمی GitHub نگهداری می‌شود و وضعیت قابلیت‌ها باید بر اساس تست واقعی اعلام شود.</p><p class="text-amber-600 dark:text-amber-400 font-bold text-center mt-2 border-t border-gray-100 dark:border-amoled-border/50 pt-2.5">MASTER YOUSEF WOLF — توسعه و نگهداری مستقل.</p></div>')
     .replace(/function downloadZeusSource\(\)\s*\{[\s\S]*?\n\}/, "function downloadZeusSource() { window.open('" + REPOSITORY + "','_blank'); }");
+     // Keep the panel visible identity limited to MASTER YOUSEF WOLF and its official contacts.
+     .replaceAll("PANEL_ZEUS@", "کانال رسمی")
+     .replaceAll("ساخت رایگان پـنـل", "پشتیبانی")
+     .replaceAll("ساخت رایگان پنل", "پشتیبانی")
+     .replaceAll("دونیت", "پشتیبانی")
+     .replaceAll("https://donatonion.ir-netlify.workers.dev", SUPPORT)
+     .replaceAll("https://t.me/PANEL_ZEUS", CHANNEL)
+     .replaceAll("https://t.me/ZEUS_PANEL_BOT", SUPPORT)
+     .replaceAll("ZEUS | ", "MASTER YOUSEF WOLF | ")
+     .replaceAll("PompNet", "MASTER YOUSEF WOLF");
 }
 
 function copyHeaders(source) {
@@ -158,6 +168,13 @@ async function transformResponse(request, response) {
       body = body.replace(/\b(title|aria-label|alt|placeholder)="([^"]*)"/gi, (match, attr, value) =>
         attr + '="' + value.replaceAll("ZEUS", "MASTER YOUSEF WOLF").replaceAll("زئوس", "MASTER YOUSEF WOLF") + '"');
       body = body.replace(/__WOLF_HELD_BLOCK_(\d+)__/g, (match, index) => heldBlocks[Number(index)] || "");
+      // Remove old promotional cards while preserving the application routes and handlers.
+      body = body.replace(/<a\b(?=[^>]*href="https:\/\/github\.com\/panel-zeus\/Z-E-U-S")[\s\S]*?<\/a>/gi, "");
+      body = body.replace(/<a\b(?=[^>]*href="https:\/\/donatonion\.ir-netlify\.workers\.dev")[\s\S]*?<\/a>/gi, "");
+      body = body.replace(/>(\s*)PANEL_ZEUS@(\s*)</g, ">$1کانال رسمی$2<");
+      body = body.replace(/>(\s*)ساخت رایگان پـنـل(\s*)</g, ">$1پشتیبانی$2<");
+      body = body.replace(/>(\s*)ساخت رایگان پنل(\s*)</g, ">$1پشتیبانی$2<");
+      body = body.replace(/>(\s*)دونیت(\s*)</g, ">$1پشتیبانی$2<");
     }
     if (isYaml) {
       const title = "base64:" + encodeBase64Utf8("MASTER YOUSEF WOLF");
