@@ -6,41 +6,29 @@ jobs:
   diag:
     runs-on: ubuntu-latest
     environment: production
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - run: npm install --no-audit --no-fund
-      - name: Deploy no-compat variants
+      - name: Check Cloudflare credentials
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 6eab8193afc93a3ffea6d18d01bda477
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          set -euo pipefail
-          W="$GITHUB_WORKSPACE/node_modules/.bin/wrangler"
-          mkdir -p /tmp/fresh
-          cd /tmp/fresh
+          set +e
+          { node scripts/cf-self-hosted-api.js verify-token; echo "verify_exit=$?"; node scripts/cf-self-hosted-api.js check-access "$CLOUDFLARE_ACCOUNT_ID"; echo "access_exit=$?"; } > /tmp/diag-error.log 2>&1
           node -e '
-          const fs = require("fs");
-          const lines = fs.readFileSync(process.env.GITHUB_WORKSPACE + "/vendor/wolf-core/worker.js", "utf8").split(/\r?\n/);
-          const fix = (arr) => { const a = arr.slice(); a[0] = "const connect = null;"; return a.join("\n"); };
-          const arr = lines.slice(0, 2317);
-          fs.writeFileSync("aa.js", fix(arr.concat(["}", "const HTML_TEMPLATES = {};"])));
-          fs.writeFileSync("eaa.js", `export default { async fetch() { try { const m = await import("./aa.js"); return new Response("aa ok " + typeof m.default.fetch); } catch (e) { return new Response("AA ERROR: " + (e && e.stack ? e.stack : String(e)), { status: 500 }); } } };`);
+          (async () => {
+            const fs = require("node:fs");
+            const content = fs.readFileSync("/tmp/diag-error.log", "utf8").slice(0, 20000);
+            const get = await fetch("https://api.github.com/repos/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF/contents/diag-error.log", { headers: { Authorization: "Bearer " + process.env.GITHUB_TOKEN, "User-Agent": "wolf-diag" } });
+            const old = get.ok ? await get.json() : null;
+            const payload = { message: "WOLF diagnostic log", content: Buffer.from(content).toString("base64"), branch: "main" };
+            if (old && old.sha) payload.sha = old.sha;
+            const res = await fetch("https://api.github.com/repos/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF/contents/diag-error.log", { method: "PUT", headers: { Authorization: "Bearer " + process.env.GITHUB_TOKEN, "Content-Type": "application/json", "User-Agent": "wolf-diag" }, body: JSON.stringify(payload) });
+            console.log("upload status", res.status);
+          })();
           '
-          for n in 0 1; do
-            if [ "$n" = "0" ]; then CD=2024-11-06; else CD=2025-09-01; fi
-            cat > wrangler.toml <<EOF
-          name = "wolf-aa$n"
-          main = "/tmp/fresh/eaa.js"
-          compatibility_date = "$CD"
-          account_id = "6eab8193afc93a3ffea6d18d01bda477"
-          workers_dev = true
-          [[d1_databases]]
-          binding = "DB"
-          database_name = "master-yousef-wolf"
-          database_id = "e3185474-acf3-4c51-8abc-f9a3edff7451"
-          EOF
-            "$W" deploy
-          done
