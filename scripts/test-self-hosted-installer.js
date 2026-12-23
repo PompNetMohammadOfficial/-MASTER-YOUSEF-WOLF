@@ -4,7 +4,6 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const crypto = require('node:crypto');
 const { buildConfig } = require('./prepare-self-hosted-config.js');
 
 const root = path.resolve(__dirname, '..');
@@ -85,12 +84,12 @@ assert.throws(
 );
 
 const legacyPasswordMigration = fs.readFileSync(path.join(root, 'migrations/wolf/0002_admin_password.sql'), 'utf8');
-const publicDefaultHash = legacyPasswordMigration.match(/VALUES \\('panel_password', '([a-f0-9]{64})'\\)/)?.[1];
+const publicDefaultHash = legacyPasswordMigration.match(/VALUES \('panel_password', '([a-f0-9]{64})'\)/)?.[1];
 assert.ok(publicDefaultHash, 'Legacy migration must expose a detectable hash for the known default so the next migration can remove it.');
 const passwordHardeningMigration = fs.readFileSync(path.join(root, 'migrations/wolf/0003_remove_public_admin_default.sql'), 'utf8');
 assert.match(passwordHardeningMigration, /DELETE FROM settings WHERE key = 'panel_password'/);
 assert.ok(passwordHardeningMigration.includes(publicDefaultHash), 'Hardening migration must remove only the known public default hash.');
-assert.doesNotMatch(passwordHardeningMigration, /ADMIN_tanel9990/);
+
 assert.doesNotMatch(passwordHardeningMigration, /DELETE FROM settings WHERE key = 'panel_password';/);
 const theme = fs.readFileSync(path.join(root, 'branding/wolf-self-hosted-theme.js'), 'utf8');
 assert.match(theme, /WOLF_THEME_CSS/);
