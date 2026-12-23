@@ -13,7 +13,7 @@ jobs:
         with:
           node-version: "22"
       - run: npm install --no-audit --no-fund
-      - name: Deploy bisect workers
+      - name: Deploy no-compat variants
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
@@ -26,29 +26,21 @@ jobs:
           const lines = fs.readFileSync(process.env.GITHUB_WORKSPACE + "/vendor/wolf-core/worker.js", "utf8").split(/\r?\n/);
           const fix = (arr) => { const a = arr.slice(); a[0] = "const connect = null;"; return a.join("\n"); };
           const arr = lines.slice(0, 2317);
-          const start = arr.findIndex(l => l.startsWith("function obfuscateSourceForUpdate"));
-          let end = start; for (let i = start + 1; i < arr.length; i++) { if (/^}$/.test(arr[i])) { end = i; break; } }
-          const variants = [];
-          variants.push(arr.slice(0, start).concat(["function obfuscateSourceForUpdate(s) { return \"x\"; }"]).concat(arr.slice(end + 1)));
-          const simple = "function obfuscateSourceForUpdate(s) { const r = new RegExp(\"export\\\\s+default\"); return `import { connect } from \\\"cloudflare:sockets\\\";\\r\\n` + `var _x=new Function(\"connect\", code)(connect);\\r\\n` + r.source + s; }";
-          variants.push(arr.slice(0, start).concat([simple]).concat(arr.slice(end + 1)));
-          const noReturn = arr.slice(0, start + 22).concat(["\treturn \"\";", "}"]).concat(arr.slice(end + 1));
-          variants.push(noReturn);
-          const noFnLine = arr.slice(); noFnLine[709] = "\t\t`var _89056b=0;\\r\\n` +";
-          variants.push(noFnLine);
-          variants.forEach((v, idx) => {
-            fs.writeFileSync("z" + idx + ".js", fix(v.concat(["}", "const HTML_TEMPLATES = {};"])));
-            fs.writeFileSync("ez" + idx + ".js", `export default { async fetch() { try { const m = await import("./z${idx}.js"); return new Response("z${idx} ok " + typeof m.default.fetch); } catch (e) { return new Response("Z${idx} ERROR: " + (e && e.stack ? e.stack : String(e)), { status: 500 }); } } };`);
-          });
+          fs.writeFileSync("aa.js", fix(arr.concat(["}", "const HTML_TEMPLATES = {};"])));
+          fs.writeFileSync("eaa.js", `export default { async fetch() { try { const m = await import("./aa.js"); return new Response("aa ok " + typeof m.default.fetch); } catch (e) { return new Response("AA ERROR: " + (e && e.stack ? e.stack : String(e)), { status: 500 }); } } };`);
           '
-          for n in 0 1 2 3; do
+          for n in 0 1; do
+            if [ "$n" = "0" ]; then CD=2024-11-06; else CD=2025-09-01; fi
             cat > wrangler.toml <<EOF
-          name = "wolf-z$n"
-          main = "/tmp/fresh/ez$n.js"
-          compatibility_date = "2024-11-06"
-          compatibility_flags = ["nodejs_compat"]
+          name = "wolf-aa$n"
+          main = "/tmp/fresh/eaa.js"
+          compatibility_date = "$CD"
           account_id = "6eab8193afc93a3ffea6d18d01bda477"
           workers_dev = true
+          [[d1_databases]]
+          binding = "DB"
+          database_name = "master-yousef-wolf"
+          database_id = "e3185474-acf3-4c51-8abc-f9a3edff7451"
           EOF
             "$W" deploy
           done
