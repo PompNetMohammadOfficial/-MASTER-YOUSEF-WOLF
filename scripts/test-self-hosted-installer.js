@@ -104,7 +104,7 @@ assert.match(theme, /SECURE ADMIN ACCESS/);
 assert.match(theme, /ورود امن مدیر/);
 assert.match(theme, /dashboard-content/);
 assert.match(theme, /CSS-only enhancements/);
-assert.doesNotMatch(theme, /<script|addEventListener|fetch\\(/, 'Visual theme must not inject scripts or alter runtime routes.');
+assert.doesNotMatch(theme, /<script|addEventListener|fetch\(/, 'Visual theme must not inject scripts or alter runtime routes.');
 const sessionMigration = fs.readFileSync(path.join(root, 'migrations/wolf/0004_admin_sessions.sql'), 'utf8');
 assert.match(sessionMigration, /CREATE TABLE IF NOT EXISTS wolf_admin_sessions/);
 assert.match(sessionMigration, /token_hash TEXT PRIMARY KEY/);
