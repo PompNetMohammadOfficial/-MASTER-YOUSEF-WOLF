@@ -56,10 +56,15 @@ jobs:
         id: cf
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          WOLF_ADMIN_PASSWORD: ${{ secrets.WOLF_ADMIN_PASSWORD }}
           CLOUDFLARE_ACCOUNT_ID: ${{ inputs.cloudflare_account_id }}
         shell: bash
         run: |
           set -euo pipefail
+          if [[ -z "${WOLF_ADMIN_PASSWORD:-}" ]]; then
+            echo "::error::Add WOLF_ADMIN_PASSWORD as a secret in the GitHub environment 'production'. The value is never printed."
+            exit 1
+          fi
           if [[ -z "${CLOUDFLARE_API_TOKEN:-}" ]]; then
             echo "::error::Add CLOUDFLARE_API_TOKEN as a secret in the GitHub environment 'production'. Never paste it into source files or chat."
             exit 1
@@ -127,6 +132,14 @@ jobs:
           }
           console.log("D1 schema check passed: users and settings tables exist.");
           NODE
+
+      - name: Initialize admin password only when unset
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          WOLF_ADMIN_PASSWORD: ${{ secrets.WOLF_ADMIN_PASSWORD }}
+          ACCOUNT_ID: ${{ steps.cf.outputs.account_id }}
+          D1_ID: ${{ steps.d1.outputs.database_id }}
+        run: node scripts/initialize-wolf-admin-password.js
 
       - name: Deploy WOLF Worker
         id: deploy
