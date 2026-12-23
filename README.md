@@ -117,11 +117,24 @@
 3. در **Settings → Environments → production** این Secret را ثبت کنید:
    - `CLOUDFLARE_API_TOKEN` با دسترسی‌های **Account / D1 / Read**، **Account / D1 / Edit** و **Account / Workers Scripts / Edit** برای همان حساب.
 
+> توکن باید داخل همان حساب Cloudflare ساخته شود. اگر توکن برای حساب دیگری باشد، مرحلهٔ بررسی دسترسی با خطای `HTTP 401 — 10000: Authentication error` متوقف می‌شود.
+
 پس از اجرا، لینک پنل در خروجی Workflow نمایش داده می‌شود:
 
 **🌐 [https://master-yousef-wolf-selfhosted.masteryousef125.workers.dev](https://master-yousef-wolf-selfhosted.masteryousef125.workers.dev)**
 
-> اگر مرحلهٔ بررسی توکن با خطای `HTTP 401` یا `10000: Authentication error` متوقف شد، توکن Cloudflare منقضی یا لغو شده است. یک توکن تازه با دسترسی‌های بالا بسازید و مقدار Secret را در محیط `production` به‌روز کنید. Workflow هیچ‌وقت مقدار توکن را چاپ نمی‌کند.
+> اگر مرحلهٔ بررسی توکن با خطای `HTTP 401` یا `10000: Authentication error` متوقف شد، توکن منقضی یا لغو شده یا برای حساب دیگری ساخته شده است. یک توکن تازه در همان حساب با دسترسی‌های بالا بسازید و مقدار Secret را در محیط `production` به‌روز کنید. Workflow هیچ‌وقت مقدار توکن را چاپ نمی‌کند.
+
+### 🍴 دیپلوی برای حساب‌های دیگر (Fork)
+
+هر کس می‌تواند نسخهٔ مستقل خودش را روی حساب Cloudflare خودش اجرا کند؛ بدون دست‌کاری Worker یا داده‌های مالک:
+
+1. مخزن را **Fork** کنید.
+2. در Fork خودتان به **Settings → Environments → production** بروید و Secret با نام `CLOUDFLARE_API_TOKEN` را با توکن حساب خودتان ثبت کنید (دسترسی‌های D1 Read/Edit و Workers Scripts Edit).
+3. در Fork به **Actions → Deploy MASTER YOUSEF WOLF to your own Cloudflare account** بروید.
+4. شاخه `main` را انتخاب کنید، `confirm_deploy` را `yes` بگذارید و `cloudflare_account_id` را با شناسهٔ ۳۲ رقمی حساب خودتان عوض کنید.
+
+Workflow قبل از انتشار، تست کامل محلی D1 را اجرا می‌کند، تنظیمات ناامن (تاریخ سازگاری قدیمی یا `nodejs_compat`) را رد می‌کند، دیتابیس D1 مستقل `master-yousef-wolf` را می‌سازد یا بازاستفاده می‌کند و Worker مستقل `master-yousef-wolf-selfhosted` را در همان حساب منتشر می‌کند. اگر بیش از یک دیتابیس با نام `master-yousef-wolf` در آن حساب باشد، Workflow متوقف می‌شود.
 
 ---
 
