@@ -26,10 +26,10 @@ Direct workflow link: https://github.com/PompNetMohammadOfficial/-MASTER-YOUSEF-
 
 1. Open **Actions → Deploy MASTER YOUSEF WOLF to your own Cloudflare account**.
 2. Select the repository's default branch (`main`).
-3. Set `confirm_deploy` to `yes`. The `cloudflare_account_id` input is prefilled with the destination account `c928add6dbc281ff05f06c9ba7703aef`; replace it only when you deploy to a different account.
+3. Set `confirm_deploy` to `yes`. The `cloudflare_account_id` input is prefilled with the owner account `6eab8193afc93a3ffea6d18d01bda477` (where the live Worker and D1 database are); replace it only when you deploy to a different account.
 4. Run the workflow and read the summary/log for the generated `workers.dev` URL (expected: `https://master-yousef-wolf-selfhosted.masteryousef125.workers.dev`).
 
-The preflight checks the token with `/user/tokens/verify`, then checks D1 and Workers Scripts access on the exact requested destination account. It never redirects deployment to another account. If the account is rejected with `HTTP 401` or `10000: Authentication error`, the workflow stops and lists accounts the token can access (when Cloudflare allows that lookup). Create `CLOUDFLARE_API_TOKEN` inside the requested destination account with the permissions above and update the secret in the `production` environment. The workflow never prints the token value.
+The preflight checks the token with `/user/tokens/verify`, then checks D1 and Workers Scripts access on the entered account. If the account check stops with `HTTP 401` or `10000: Authentication error`, the `CLOUDFLARE_API_TOKEN` secret is active but was created for a different Cloudflare account than `cloudflare_account_id`. Cloudflare does not return an account list for that token. Create a new token inside the cloudflare_account_id account with the permissions above, update the secret in the `production` environment, and run the workflow again. The workflow never prints the token value.
 
 Before any Cloudflare API call, the workflow runs `scripts/verify-worker-core.js`, the local D1 runtime test (`npm run check:wolf-staging`) and the installer safety test (`npm run check:self-hosted`). The generated deployment config must keep `compatibility_date = "2025-09-01"` and must not contain `nodejs_compat`; otherwise the workflow stops before uploading a Worker that could fail with Error 1101.
 
