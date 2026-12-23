@@ -15,7 +15,9 @@ This document tracks a **non-destructive, independent implementation** of capabi
 
 | Capability area | Required WOLF behavior | Status |
 |---|---|---|
-| Protocol generation | VLESS, Trojan, Shadowsocks URI preview, Base64 subscription and Clash YAML serialization with validated input and isolated tests; node provisioning, health validation, QR and client import remain pending | URI preview implemented on PR branch; live runtime/client verification pending |
+| Admin bootstrap and API lock | One-time private password setup; management APIs denied until setup; atomic first-password write | Implemented and locally tested in GitHub Actions |
+| D1 schema and health | Fail-closed schema initialization, retry after failure, and real D1-backed `/health` and `/healthz` queries | Implemented and locally tested in GitHub Actions |
+| Protocol generation | VLESS, Trojan, Shadowsocks URI preview, Base64 subscription and Clash YAML serialization with validated input and isolated tests; node provisioning, health validation, QR and client import remain pending | URI preview and local subscription tests are merged to main; QR, live node health, and client connectivity remain pending |
 | Telegram WebProxy | Optional Worker-backed WebProxy with secret handling, usage limits, and health checks | Not implemented/verified |
 | Region and placement | Region selection and explicit runtime placement configuration | Not implemented/verified |
 | Single-location quick build | Select a location, test candidate endpoints, return the measured best candidate | Not implemented/verified |
@@ -36,15 +38,18 @@ This document tracks a **non-destructive, independent implementation** of capabi
 | Backup/restore | Encrypted/export-safe backup, restore validation, and documented rollback | Not implemented/verified |
 | Subscription formats | Base64, Clash/Sing-box YAML, QR, and correct subscription headers | Not implemented/verified |
 | Themes and accessibility | AMOLED/dark/light/grayscale, reduced motion, responsive mobile layout | Partially present in WOLF CSS; runtime review required |
-| PWA | Installable manifest, icons, offline-safe shell, and update strategy | Not implemented/verified |
+| PWA | Installable manifest, icons, offline-safe shell, and update strategy | Manifest, icon, and service-worker endpoints are present and locally smoke-tested; offline/update behavior still needs review |
 | Telegram automation | WOLF-branded bot workflows for setup and notifications with scoped tokens | Not implemented/verified |
 | SOCKS5 relay | Optional independently implemented relay deployment helper with security hardening | Not implemented/verified |
-| Cloudflare deployment | Reproducible Worker/Pages builds, environment validation, preview and production smoke tests | Worker validation and Cloudflare Pages branch preview pass on current PR head; production smoke tests pending |
+| Cloudflare deployment | Reproducible Worker builds, environment validation, preview and production smoke tests | Main-branch CI and local D1/Wrangler checks pass; production deployment and live smoke tests pending |
 
-## Current additive implementation in the WOLF PR branch\n\n- Added `modules/wolf-manage-page.js`, a mobile-friendly admin page at `/_my/manage`.
+## Current additive implementation on main\n\n- Added `modules/wolf-manage-page.js`, a mobile-friendly admin page at `/_my/manage`.
 - Added an admin-only protocol preview for VLESS, Trojan, and Shadowsocks, Base64 subscription output, Clash YAML serialization, and up to 8 combined endpoint locations, with hostname, port, UUID, password, TLS, SNI, and WebSocket input validation. It does not create nodes, rotate endpoints, or claim connectivity.\n- Added `modules/wolf-capability-routes.js` with admin-gated detail/update/reset-usage/bulk-status endpoints, usage summary, ticket handling, and a read-only KV health probe. The usage summary reports persisted `panel_users.used` counters only; it is not a live network-traffic or provider-egress measurement.
 - Added browser-side backup encryption (PBKDF2-SHA-256 + AES-256-GCM) before downloading the authenticated JSON export; the passphrase is never sent to the Worker.\n- `scripts/repair-worker.js` injects these additions into the existing Worker router and dispatches the management page without changing the Worker entry point.\n- `scripts/verify-wolf.js` checks that the new modules, route guards, encrypted backup, bulk controls, and Pages build command are present.
-- `scripts/build-pages.js` creates a WOLF static entry page for common Pages output folders while keeping the actual admin application on the existing Worker.\n- User records are updated in place. UUID, subscription token, account identity, existing KV keys, and existing routes are not replaced. No delete endpoint was introduced.\n- This is not yet a full ZEUS capability match: node provisioning, location health/failover, ECH/fragmentation, QR serializers, PWA, real latency/traffic monitoring, quota enforcement parity, and validated restore still require implementation and tests.\n\n## Implementation order
+- `scripts/build-pages.js` creates a WOLF static entry page for common Pages output folders while keeping the actual admin application on the existing Worker.\n- User records are updated in place. UUID, subscription token, account identity, existing KV keys, and existing routes are not replaced. No delete endpoint was introduced.\n- This is not yet a full ZEUS capability match: node provisioning, location health/failover, ECH/fragmentation, QR serializers, PWA, real latency/traffic monitoring, quota enforcement parity, and validated restore still require implementation and tests.\n\n
+> Architecture note: `modules/wolf-manage-page.js` and `modules/wolf-capability-routes.js` are additive routes for the separate legacy KV Worker (`panel-silence-worker.js`). They are not imported by the self-hosted D1 Worker. Do not describe those KV-backed routes as active in the D1 deployment unless they are deliberately reimplemented against D1 and covered by tests.
+
+## Implementation order
 
 ### Phase 0 — Baseline and preservation
 - Capture current Worker routes, bindings, KV key patterns, auth/session behavior, and deployment settings.
