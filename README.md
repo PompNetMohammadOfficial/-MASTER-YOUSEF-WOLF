@@ -35,6 +35,39 @@
 
 > **اصل مهم پروژه:** داده‌های موجود نباید بی‌دلیل بازنویسی شوند. نصب‌کننده از دیتابیس اختصاصی WOLF استفاده می‌کند و رمز مدیر موجود را حفظ می‌کند.
 
+## ✨ مرکز فرماندهی زندهٔ WOLF
+
+<div align="center">
+
+<a href="https://github.com/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF/actions"><img src="https://img.shields.io/github/actions/workflow/status/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF/validate-worker.yml?branch=main&style=for-the-badge&label=BUILD%20%26%20CI" alt="Build and CI status" /></a>
+<a href="https://github.com/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF/commits/main"><img src="https://img.shields.io/github/commit-activity/m/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF?style=for-the-badge&label=MONTHLY%20ACTIVITY" alt="Monthly commit activity" /></a>
+<a href="https://github.com/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF"><img src="https://img.shields.io/github/languages/top/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF?style=for-the-badge&label=MAIN%20LANGUAGE" alt="Main language" /></a>
+
+<img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=700&size=20&duration=2800&pause=900&color=D6B66C&center=true&vCenter=true&width=720&lines=MASTER+YOUSEF+WOLF;SECURE+%E2%80%A2+INDEPENDENT+%E2%80%A2+SELF-HOSTED;BUILT+FOR+CONTROL.+DESIGNED+FOR+CLARITY." alt="Animated WOLF tagline" />
+
+</div>
+
+### 📈 نبض فعالیت مخزن
+
+<div align="center">
+
+<img src="https://github-readme-activity-graph.vercel.app/graph?username=PompNetMohammadOfficial&repo=-MASTER-YOUSEF-WOLF&theme=github-compact&bg_color=0d1117&color=d6b66c&line=bd8b45&point=ffffff&area=true&hide_border=true" alt="GitHub activity graph" width="100%" />
+
+</div>
+
+> نمودار و نشان‌های این بخش از سرویس‌های عمومی GitHub و ارائه‌دهندگان ثالث دریافت می‌شوند؛ ممکن است با تأخیر بارگذاری شوند یا موقتاً در دسترس نباشند. آن‌ها صرفاً فعالیت مخزن را نمایش می‌دهند و شاخص سلامت Worker یا سرویس Cloudflare نیستند.
+
+### 🧭 دسترسی سریع
+
+| مقصد | توضیح |
+|---|---|
+| [⚡ اجرای CI و Deploy](https://github.com/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF/actions) | مشاهدهٔ اجراها و نتیجهٔ Workflowها |
+| [🧬 تاریخچهٔ تغییرات](https://github.com/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF/commits/main) | دنبال‌کردن Commitهای شاخهٔ اصلی |
+| [🧩 قابلیت‌ها و درخواست‌ها](https://github.com/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF/issues) | ثبت و پیگیری پیشنهادها و مشکلات |
+| [🔀 Pull Requests](https://github.com/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF/pulls) | بررسی تغییرات پیشنهادی |
+
+---
+
 ## 📡 وضعیت زندهٔ مخزن
 
 نشان‌های بالای صفحه از GitHub خوانده می‌شوند و با تغییر وضعیت مخزن به‌روزرسانی خواهند شد؛ وضعیت Workflow به اجرای واقعی همان Workflow وابسته است. این نشان‌ها وضعیت آنلاین خود پنل Cloudflare یا سلامت اتصال کاربران را گزارش نمی‌کنند.
