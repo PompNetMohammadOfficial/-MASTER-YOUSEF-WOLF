@@ -6,34 +6,41 @@ jobs:
   diag:
     runs-on: ubuntu-latest
     environment: production
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - name: Download deployed scripts
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install --no-audit --no-fund
+      - name: Deploy padded worker
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          set -uo pipefail
-          curl -sS -m 30 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/6eab8193afc93a3ffea6d18d01bda477/workers/scripts/wolf-l2" -o /tmp/l2.txt
-          curl -sS -m 30 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/6eab8193afc93a3ffea6d18d01bda477/workers/scripts/wolf-l0" -o /tmp/l0.txt
-          { echo "--- L2 size ---"; wc -c /tmp/l2.txt; head -c 200 /tmp/l2.txt; echo; echo "--- L0 size ---"; wc -c /tmp/l0.txt; head -c 200 /tmp/l0.txt; } > /tmp/diag-error.log 2>&1 || true
+          set -euo pipefail
+          W="$GITHUB_WORKSPACE/node_modules/.bin/wrangler"
+          mkdir -p /tmp/fresh
+          cd /tmp/fresh
           node -e '
-          (async () => {
-            const fs = require("node:fs");
-            const content = fs.readFileSync("/tmp/diag-error.log", "utf8").slice(0, 20000);
-            const get = await fetch("https://api.github.com/repos/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF/contents/diag-error.log", { headers: { Authorization: "Bearer " + process.env.GITHUB_TOKEN, "User-Agent": "wolf-diag" } });
-            const old = get.ok ? await get.json() : null;
-            const payload = { message: "WOLF diagnostic log", content: Buffer.from(content).toString("base64"), branch: "main" };
-            if (old && old.sha) payload.sha = old.sha;
-            await fetch("https://api.github.com/repos/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF/contents/diag-error.log", { method: "PUT", headers: { Authorization: "Bearer " + process.env.GITHUB_TOKEN, "Content-Type": "application/json", "User-Agent": "wolf-diag" }, body: JSON.stringify(payload) });
-            for (const n of ["l2", "l0"]) {
-              const raw = fs.readFileSync("/tmp/" + n + ".txt");
-              const g = await fetch("https://api.github.com/repos/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF/contents/diag-" + n + ".bin", { headers: { Authorization: "Bearer " + process.env.GITHUB_TOKEN, "User-Agent": "wolf-diag" } });
-              const o = g.ok ? await g.json() : null;
-              const body = { message: "WOLF diagnostic " + n, content: raw.toString("base64"), branch: "main" };
-              if (o && o.sha) body.sha = o.sha;
-              await fetch("https://api.github.com/repos/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF/contents/diag-" + n + ".bin", { method: "PUT", headers: { Authorization: "Bearer " + process.env.GITHUB_TOKEN, "Content-Type": "application/json", "User-Agent": "wolf-diag" }, body: JSON.stringify(body) });
-            }
-          })();
+          const fs = require("fs");
+          const lines = fs.readFileSync(process.env.GITHUB_WORKSPACE + "/vendor/wolf-core/worker.js", "utf8").split(/\r?\n/);
+          const fix = (arr) => { const a = arr.slice(); a[0] = "const connect = null;"; return a.join("\n"); };
+          const arr = lines.slice(0, 2317);
+          const l0 = arr.slice(0, 2262).concat(arr.slice(2274));
+          const pad = [];
+          pad.push("function padFunc() { let x = 0;");
+          for (let i = 0; i < 400; i++) pad.push("  x += " + (i % 7) + ";");
+          pad.push("  return x; }");
+          pad.push("globalThis.__padFunc = padFunc;");
+          fs.writeFileSync("u0.js", fix(l0.concat(["}", "const HTML_TEMPLATES = {};"])) + "\n" + pad.join("\n") + "\n");
+          fs.writeFileSync("eu0.js", `export default { async fetch() { try { const m = await import("./u0.js"); return new Response("u0 ok " + typeof m.default.fetch); } catch (e) { return new Response("U0 ERROR: " + (e && e.stack ? e.stack : String(e)), { status: 500 }); } } };`);
           '
+          cat > wrangler.toml <<EOF
+          name = "wolf-u0"
+          main = "/tmp/fresh/eu0.js"
+          compatibility_date = "2024-11-06"
+          compatibility_flags = ["nodejs_compat"]
+          account_id = "6eab8193afc93a3ffea6d18d01bda477"
+          workers_dev = true
+          EOF
+          "$W" deploy
