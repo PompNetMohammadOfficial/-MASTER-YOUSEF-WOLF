@@ -7,6 +7,7 @@ This workflow deploys a separate MASTER YOUSEF WOLF Worker into the Cloudflare a
 In GitHub, open **Settings → Environments → production** (create the environment if it does not exist). You can also use a repository-level Actions secret.
 
 - Add secret `CLOUDFLARE_API_TOKEN`.
+- Add secret `WOLF_ADMIN_PASSWORD` with the private admin password you choose. Never put this value in source code or chat.
 - When starting the workflow, enter the 32-character Cloudflare Account ID in the `cloudflare_account_id` input.
 
 The workflow explicitly uses the `production` environment so an existing environment-scoped Cloudflare token can be used. The entered account ID must belong to the same account as that token; it is not a secret.
@@ -44,7 +45,7 @@ The workflow creates or reuses a D1 database named `master-yousef-wolf` in the s
 
 ## Admin password and browser sessions
 
-The historical migration `0002_admin_password.sql` contains a previously published default hash for compatibility. Migration `0003_remove_public_admin_default.sql` removes only that exact known hash and preserves any custom admin password already stored in D1. On a fresh database, the first-run setup screen remains available so the owner can choose a private password.
+The historical migration `0002_admin_password.sql` contains a previously published default hash for compatibility. Migration `0003_remove_public_admin_default.sql` removes only that exact known hash and preserves any custom admin password already stored in D1. On a fresh database, the workflow initializes `settings.panel_password` from the protected `WOLF_ADMIN_PASSWORD` secret after migrations and before Worker deployment. It hashes the value with SHA-256, uses parameterized D1 queries, and never prints or stores the plaintext. If a password already exists, it is preserved without modification; existing sessions remain valid because the password hash does not change. An empty/missing secret stops the workflow before deployment.
 
 Migration `0004_admin_sessions.sql` creates the D1-backed `wolf_admin_sessions` registry. The self-hosted entry adapter issues a cryptographically random 256-bit browser token, stores only its SHA-256 digest, enforces a 12-hour expiry, and checks that the session still matches the current admin-password hash. The legacy core’s password-hash cookie is translated only inside the Worker request boundary; the password hash is not sent to the browser. Logout revokes the current session, and changing/resetting the admin password invalidates old sessions. The login page and dashboard use the MASTER YOUSEF WOLF dark-gold theme from `branding/wolf-self-hosted-theme.js`, injected by `wolf-self-hosted-worker.js`.
 
