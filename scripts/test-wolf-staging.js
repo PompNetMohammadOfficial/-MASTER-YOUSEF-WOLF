@@ -33,6 +33,10 @@ try {
   assert(visible(rootText).includes("MASTER YOUSEF WOLF") && !/ZEUS|زئوس/i.test(visible(rootText)), "Login screen must show only WOLF brand");
   assert(rootText.includes('id="wolf-self-hosted-theme"'), "Login screen must include the WOLF visual theme");
 
+  const healthResponse = await request(base + "/healthz");
+  const healthData = await healthResponse.json();
+  assert(healthResponse.status === 200 && healthData.ok === true && healthData.database === "ok", "D1 health endpoint must execute a real SELECT 1 query; got " + healthResponse.status + " " + JSON.stringify(healthData));
+
   const setup = await request(base + "/api/setup-password", {
     method: "POST", headers: { "content-type": "application/json" },
     body: JSON.stringify({ password: TEST_ADMIN_PASSWORD })
