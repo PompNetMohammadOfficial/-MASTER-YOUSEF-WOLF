@@ -10,6 +10,7 @@ const root = path.resolve(__dirname, '..');
 const template = fs.readFileSync(path.join(root, 'wrangler.wolf-staging.toml'), 'utf8');
 const production = fs.readFileSync(path.join(root, 'wrangler.toml'), 'utf8');
 const workflow = fs.readFileSync(path.join(root, '.github/workflows/deploy-wolf-self-hosted.yml'), 'utf8');
+const packageJson = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 const docs = fs.readFileSync(path.join(root, 'docs/WOLF-SELF-HOSTED-DEPLOYMENT.md'), 'utf8');
 
 const accountId = 'c928add6dbc281ff05f06c9ba7703aef';
@@ -40,6 +41,9 @@ assert.match(workflow, /npm run check:wolf-staging/);
 assert.match(workflow, /npm run check:self-hosted/);
 assert.match(workflow, /default: "c928add6dbc281ff05f06c9ba7703aef"/);
 assert.match(workflow, /node scripts\/prepare-self-hosted-config\.js/);
+assert.match(packageJson.scripts.dev, /wrangler dev --config wrangler\.wolf-staging\.toml/);
+assert.match(packageJson.scripts.deploy, /wrangler deploy --config wrangler\.self-hosted\.deploy\.toml/);
+assert.doesNotMatch(packageJson.scripts.deploy, /wrangler deploy(?! --config)/);
 assert.match(workflow, /wrangler deploy --config wrangler\.self-hosted\.deploy\.toml/);
 assert.match(workflow, /rm -f wrangler\.self-hosted\.deploy\.toml/);
 assert.match(workflow, /node scripts\/cf-self-hosted-api\.js verify-token/);
