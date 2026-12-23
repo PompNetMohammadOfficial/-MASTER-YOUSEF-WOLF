@@ -12,6 +12,13 @@
 [![Cloudflare D1](https://img.shields.io/badge/Database-Cloudflare%20D1-F48120?style=for-the-badge&logo=cloudflare&logoColor=white)](https://developers.cloudflare.com/d1/)
 [![PWA](https://img.shields.io/badge/Interface-PWA-7B61FF?style=for-the-badge&logo=pwa&logoColor=white)](#-تجربه-کاربری)
 
+[![Validate Worker](https://github.com/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF/actions/workflows/validate-worker.yml/badge.svg?branch=main)](https://github.com/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF/actions)
+[![Last Commit](https://img.shields.io/github/last-commit/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF?style=flat-square)](https://github.com/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF/commits/main)
+[![Repo Size](https://img.shields.io/github/repo-size/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF?style=flat-square)](https://github.com/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF)
+[![Open Issues](https://img.shields.io/github/issues/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF?style=flat-square)](https://github.com/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF/issues)
+[![Pull Requests](https://img.shields.io/github/issues-pr/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF?style=flat-square)](https://github.com/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF/pulls)
+[![Stars](https://img.shields.io/github/stars/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF?style=flat-square)](https://github.com/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF/stargazers)
+
 [🚀 راهنمای استقرار](#-استقرار-روی-cloudflare) · [🛡️ امنیت](#-امنیت-مدیر) · [🧪 تست‌ها](#-اعتبارسنجی-و-وضعیت)
 
 **طراحی و توسعه: MASTER YOUSEF**
@@ -27,6 +34,15 @@
 این مخزن با هویت بصری اختصاصی WOLF، رابط فارسی و راست‌چین، ساختار مناسب موبایل و مسیر استقرار مستقل ارائه می‌شود. نصب خودمیزبان از Worker و D1 جداگانه استفاده می‌کند و برای انتشار آن نیازی به جایگزین‌کردن Worker قدیمی حساب نیست.
 
 > **اصل مهم پروژه:** داده‌های موجود نباید بی‌دلیل بازنویسی شوند. نصب‌کننده از دیتابیس اختصاصی WOLF استفاده می‌کند و رمز مدیر موجود را حفظ می‌کند.
+
+## 📡 وضعیت زندهٔ مخزن
+
+نشان‌های بالای صفحه از GitHub خوانده می‌شوند و با تغییر وضعیت مخزن به‌روزرسانی خواهند شد؛ وضعیت Workflow به اجرای واقعی همان Workflow وابسته است. این نشان‌ها وضعیت آنلاین خود پنل Cloudflare یا سلامت اتصال کاربران را گزارش نمی‌کنند.
+
+- [مشاهدهٔ آخرین اجراهای CI و Deploy](https://github.com/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF/actions)
+- [مشاهدهٔ تغییرات و Commitهای اخیر](https://github.com/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF/commits/main)
+- [گزارش خطا و درخواست قابلیت](https://github.com/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF/issues)
+- [درخواست‌های ادغام](https://github.com/PompNetMohammadOfficial/-MASTER-YOUSEF-WOLF/pulls)
 
 ## ✨ امکانات اصلی
 
