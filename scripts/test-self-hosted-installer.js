@@ -99,4 +99,4 @@ assert.match(brandedWorker, /WOLF_THEME_CSS/);
 assert.match(brandedWorker, /wolf-self-hosted-theme/);
 assert.match(brandedWorker, /wolf-branded-worker\.js/);
 
-console.log('PASS: self-hosted config generation, account isolation, D1 binding, deployment workflow, permanent admin password and WOLF theme.');
+console.log('PASS: self-hosted config generation, account isolation, D1 binding, deployment workflow, first-run admin password hardening and WOLF theme.');
