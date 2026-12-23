@@ -1,6 +1,0 @@
-Cloudflare API token is active; token value is hidden.
-verify_exit=0
-::error::D1 access check failed with HTTP 401.
-Cloudflare API message: 10000: Authentication error
-Cause: The API token is invalid, expired, or revoked. Create a new token and update the CLOUDFLARE_API_TOKEN secret.
-access_exit=1

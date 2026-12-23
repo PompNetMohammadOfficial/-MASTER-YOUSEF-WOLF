@@ -28,10 +28,9 @@ export default {
       headers.set("cache-control", "no-store");
       return new Response(body, { status: response.status, statusText: response.statusText, headers });
     } catch (error) {
-      const detail = error && error.stack ? String(error.stack) : String(error);
-      return new Response(JSON.stringify({ ok: false, error: "WOLF runtime error", detail: detail.slice(0, 800) }), {
+      return new Response("WOLF runtime error", {
         status: 500,
-        headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
+        headers: { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" }
       });
     }
   }
